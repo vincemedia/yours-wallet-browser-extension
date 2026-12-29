@@ -1,3 +1,4 @@
+import { AnimatedNumber } from '@/components/animated-number';
 import { validate } from 'bitcoin-address-validation';
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -96,7 +97,7 @@ export const BsvWallet = () => {
   const { handleSelect, query } = useBottomMenu();
   const isReload = urlParams.get('reload') === 'true' || query === 'reload';
   urlParams.delete('reload');
-  const [pageState, setPageState] = useState<PageState>('main');
+  const [pageState, setPageState] = useState<PageState>(query === 'receive' ? 'receive' : 'main');
   const [sendSource, setSendSource] = useState<PageState>('main');
   const [satSendAmount, setSatSendAmount] = useState<number | null>(null);
   const { addSnackbar } = useSnackbar();
@@ -142,6 +143,8 @@ export const BsvWallet = () => {
   const [bsvBalance, setBsvBalance] = useState<number>(0);
   const [exchangeRate, setExchangeRate] = useState<number>(0);
   const [balanceLoading, setBalanceLoading] = useState(true);
+  const [balanceError, setBalanceError] = useState(false);
+  const [addressError, setAddressError] = useState(false);
   const [lockData, setLockData] = useState<LockData>();
   const [isSendAllBsv, setIsSendAllBsv] = useState(false);
   const [showWelcome, setShowWelcome] = useState(false);
@@ -394,28 +397,30 @@ export const BsvWallet = () => {
       setKeysAlreadyBackedUp(!!acct?.settings?.keysBackedUp);
       setShowBackupPromo(!dismissed && !hasRemotes);
       setShowMigrationBanner(!acct?.settings?.sweepStarted && !acct?.settings?.sweepCompleted);
+      setAccount(acct);
       if (obj?.selectedAccount) {
-        await getAndSetAccountAndBsv21s();
+        await getAndSetAccountAndBsv21s().catch(() => addSnackbar('Token balances unavailable', 'error'));
       }
     })();
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Fetch receive address from service worker
+  // An unavailable worker must never produce an empty copy target or QR code.
+  const requestAddress = async () => {
+    setAddressError(false);
+    try {
+      const result = await sendMessageAsync<{ success: boolean; data?: string }>({
+        action: YoursEventName.GET_RECEIVE_ADDRESS,
+      });
+      if (!result?.success || !result.data) throw new Error('Missing receive address');
+      setReceiveAddress(result.data);
+    } catch {
+      setAddressError(true);
+    }
+  };
   useEffect(() => {
-    (async () => {
-      try {
-        const response = await sendMessageAsync<{ success: boolean; data?: string }>({
-          action: YoursEventName.GET_RECEIVE_ADDRESS,
-        });
-        if (response?.success && response.data) {
-          setReceiveAddress(response.data);
-        }
-      } catch (error) {
-        console.error('Failed to get receive address:', error);
-      }
-    })();
+    void requestAddress();
   }, []);
 
   useEffect(() => {
@@ -423,13 +428,19 @@ export const BsvWallet = () => {
     setIsSendAllBsv(satSendAmount === bsvBalanceInSats);
   }, [satSendAmount, bsvBalance]);
 
-  const getAndSetBsvBalance = async (): Promise<number> => {
-    const satoshis = await getWalletBalance();
-    setBsvBalance(satoshis / 100_000_000);
-    const rate = await fetchExchangeRate(apiContext.chain, apiContext.wocApiKey);
-    setExchangeRate(rate);
-    setBalanceLoading(false);
-    return satoshis;
+  const getAndSetBsvBalance = async (): Promise<number | undefined> => {
+    try {
+      const satoshis = await getWalletBalance();
+      setBsvBalance(satoshis / 100_000_000);
+      setBalanceError(false);
+      void fetchExchangeRate(apiContext.chain, apiContext.wocApiKey).then(setExchangeRate);
+      return satoshis;
+    } catch {
+      setBalanceError(true);
+      return undefined;
+    } finally {
+      setBalanceLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -445,8 +456,11 @@ export const BsvWallet = () => {
   }, [isReload]);
 
   const loadLocks = async () => {
-    const lockData = await getLockData.execute(apiContext, {});
-    setLockData(lockData);
+    try {
+      setLockData(await getLockData.execute(apiContext, {}));
+    } catch {
+      setLockData(undefined);
+    }
   };
 
   useEffect(() => {
@@ -577,6 +591,8 @@ export const BsvWallet = () => {
       if (notifyIfUnchanged && synced && unchanged) {
         addSnackbar('Balances are up to date. Incoming transactions can take one confirmation to appear.', 'info');
       }
+    } catch {
+      addSnackbar('Unable to refresh balances. Check your connection and retry.', 'error');
     } finally {
       showLoad && setIsProcessing(false);
       setIsRefreshing(false);
@@ -989,70 +1005,89 @@ export const BsvWallet = () => {
         </h2>
       </div>
 
-      {/* QR code */}
-      <QrCode address={receiveAddress} onClick={handleCopyToClipboard} />
-
-      {/* Address copy row */}
-      <motion.button
-        whileHover={{ scale: 1.01 }}
-        whileTap={{ scale: 0.98 }}
-        onClick={handleCopyToClipboard}
-        className="flex items-center gap-2 mt-5 px-4 py-3 rounded-xl w-full border-0 outline-none cursor-pointer text-left"
-        style={{ background: theme.color.global.row }}
-      >
-        <AnimatePresence mode="wait">
-          {copiedAddress ? (
-            <motion.div
-              key="check"
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0 }}
-              transition={{ duration: 0.18 }}
-            >
-              <Check size={16} style={{ color: theme.color.component.primaryButtonLeftGradient }} />
-            </motion.div>
+      {!receiveAddress ? (
+        <div role="status" className="flex flex-col items-center gap-3 rounded-3xl bg-surface p-6 text-center">
+          {addressError ? (
+            <>
+              Receive address unavailable. Check your connection and try again.
+              <button onClick={() => void requestAddress()} className="rounded-full bg-brand px-5 py-2 font-semibold">
+                Retry
+              </button>
+            </>
           ) : (
-            <motion.div
-              key="copy"
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0 }}
-              transition={{ duration: 0.18 }}
-            >
-              <Copy size={16} style={{ color: theme.color.global.gray }} />
-            </motion.div>
+            <>
+              <Loader2 className="animate-spin" />
+              Loading receive address…
+            </>
           )}
-        </AnimatePresence>
-        <span className="text-xs font-mono truncate flex-1" style={{ color: theme.color.global.contrast }}>
-          {receiveAddress}
-        </span>
-        <span className="text-xs shrink-0" style={{ color: theme.color.global.gray }}>
-          {copiedAddress ? 'Copied!' : 'Copy'}
-        </span>
-      </motion.button>
+        </div>
+      ) : (
+        <>
+          {/* QR code */}
+          <QrCode address={receiveAddress} onClick={handleCopyToClipboard} />
 
-      {/* Info text */}
-      <Show
-        when={services.ordinals || services.bsv21}
-        whenFalseContent={
-          <p className="text-xs text-center mt-4 mb-2 max-w-[16rem]" style={{ color: theme.color.global.gray }}>
-            You may safely send{' '}
-            <span className="font-semibold" style={{ color: theme.color.component.primaryButtonLeftGradient }}>
-              Bitcoin SV (BSV)
-            </span>{' '}
-            to this address.
-          </p>
-        }
-      >
-        <p className="text-xs text-center mt-4 mb-2 max-w-[16rem]" style={{ color: theme.color.global.gray }}>
-          You may safely send{' '}
-          <span className="font-semibold" style={{ color: theme.color.component.primaryButtonLeftGradient }}>
-            BSV, MNEE, and Ordinals
-          </span>{' '}
-          to this address.
-        </p>
-      </Show>
+          {/* Address copy row */}
+          <motion.button
+            whileHover={{ scale: 1.01 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={handleCopyToClipboard}
+            className="flex items-center gap-2 mt-5 px-4 py-3 rounded-xl w-full border-0 outline-none cursor-pointer text-left"
+            style={{ background: theme.color.global.row }}
+          >
+            <AnimatePresence mode="wait">
+              {copiedAddress ? (
+                <motion.div
+                  key="check"
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  exit={{ scale: 0 }}
+                  transition={{ duration: 0.18 }}
+                >
+                  <Check size={16} style={{ color: theme.color.component.primaryButtonLeftGradient }} />
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="copy"
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  exit={{ scale: 0 }}
+                  transition={{ duration: 0.18 }}
+                >
+                  <Copy size={16} style={{ color: theme.color.global.gray }} />
+                </motion.div>
+              )}
+            </AnimatePresence>
+            <span className="text-xs font-mono truncate flex-1" style={{ color: theme.color.global.contrast }}>
+              {receiveAddress}
+            </span>
+            <span className="text-xs shrink-0" style={{ color: theme.color.global.gray }}>
+              {copiedAddress ? 'Copied!' : 'Copy'}
+            </span>
+          </motion.button>
 
+          {/* Info text */}
+          <Show
+            when={services.ordinals || services.bsv21}
+            whenFalseContent={
+              <p className="text-xs text-center mt-4 mb-2 max-w-[16rem]" style={{ color: theme.color.global.gray }}>
+                You may safely send{' '}
+                <span className="font-semibold" style={{ color: theme.color.component.primaryButtonLeftGradient }}>
+                  Bitcoin SV (BSV)
+                </span>{' '}
+                to this address.
+              </p>
+            }
+          >
+            <p className="text-xs text-center mt-4 mb-2 max-w-[16rem]" style={{ color: theme.color.global.gray }}>
+              You may safely send{' '}
+              <span className="font-semibold" style={{ color: theme.color.component.primaryButtonLeftGradient }}>
+                BSV, MNEE, and Ordinals
+              </span>{' '}
+              to this address.
+            </p>
+          </Show>
+        </>
+      )}
       {/* Deposit Addresses */}
       {depositAddresses.length > 0 && (
         <div className="w-full mt-6">
@@ -1127,7 +1162,7 @@ export const BsvWallet = () => {
   };
 
   const main = (
-    <MainContent>
+    <MainContent style={{ alignSelf: 'flex-start', height: '100%' }}>
       <motion.div
         initial="hidden"
         animate="visible"
@@ -1135,9 +1170,13 @@ export const BsvWallet = () => {
           hidden: {},
           visible: { transition: { staggerChildren: 0.07 } },
         }}
-        className="flex flex-col items-center w-full pt-14 pb-16 overflow-y-auto"
+        className="flex flex-col items-center w-full pt-14 pb-24 overflow-y-auto"
         style={{ minHeight: '100%' }}
       >
+        <div className="mb-3 w-full px-4 pt-2">
+          <p className="text-xs text-muted-foreground">{account?.name}</p>
+          <h1 className="text-display text-[28px] leading-tight">Cash</h1>
+        </div>
         {/* ── Legacy migration banner ── */}
         <AnimatePresence>
           {showMigrationBanner && (
@@ -1183,10 +1222,17 @@ export const BsvWallet = () => {
         <motion.div
           variants={{ hidden: { opacity: 0, y: 16 }, visible: { opacity: 1, y: 0 } }}
           transition={{ duration: 0.35, ease: 'easeOut' }}
-          className="flex flex-col items-center mt-1"
+          className="flex w-[92%] flex-col items-center rounded-[1.6rem] bg-[radial-gradient(ellipse_at_top_left,#1b3d31,#17191e_85%)] py-6"
         >
           <div className="flex items-center gap-2">
-            {balanceLoading ? (
+            {balanceError ? (
+              <div role="alert" className="text-center text-sm">
+                Balance unavailable
+                <button onClick={() => void getAndSetBsvBalance()} className="ml-3 text-brand-ink">
+                  Retry
+                </button>
+              </div>
+            ) : balanceLoading ? (
               <Loader2 size={28} className="animate-spin" style={{ color: theme.color.global.gray }} />
             ) : (
               <h1
@@ -1194,7 +1240,14 @@ export const BsvWallet = () => {
                 className="text-4xl font-bold tracking-tight select-none"
                 style={{ color: theme.color.global.contrast, letterSpacing: '-0.02em' }}
               >
-                {formatUSD(bsvBalance * exchangeRate + (services.mnee ? mneeBalance : 0))}
+                {exchangeRate > 0 ? (
+                  <AnimatedNumber
+                    value={bsvBalance * exchangeRate + (services.mnee ? mneeBalance : 0)}
+                    format={formatUSD}
+                  />
+                ) : (
+                  <span>{bsvBalance} BSV</span>
+                )}
               </h1>
             )}
             <AnimatePresence>
@@ -1212,7 +1265,7 @@ export const BsvWallet = () => {
                 </motion.div>
               )}
             </AnimatePresence>
-            {!isSyncing && !balanceLoading && (
+            {!isSyncing && !balanceLoading && !balanceError && (
               <motion.button
                 whileHover={{ opacity: 1 }}
                 whileTap={{ scale: 0.9 }}
@@ -1232,7 +1285,7 @@ export const BsvWallet = () => {
         <motion.div
           variants={{ hidden: { opacity: 0, y: 16 }, visible: { opacity: 1, y: 0 } }}
           transition={{ duration: 0.32, ease: 'easeOut' }}
-          className="flex items-center gap-4 mt-6 w-[88%]"
+          className="flex items-center gap-3 mt-3 w-[92%]"
         >
           <motion.button
             whileHover={{ scale: 1.03 }}
@@ -1252,8 +1305,9 @@ export const BsvWallet = () => {
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.96 }}
             transition={{ type: 'spring', stiffness: 400, damping: 28 }}
+            disabled={balanceError || balanceLoading}
             onClick={() => setPageState('asset-picker')}
-            className="flex flex-1 items-center justify-center gap-2 py-3 rounded-2xl font-semibold text-sm border-0 outline-none cursor-pointer"
+            className="disabled:opacity-50 disabled:cursor-not-allowed flex flex-1 items-center justify-center gap-2 py-3 rounded-2xl font-semibold text-sm border-0 outline-none cursor-pointer"
             style={{
               background: `linear-gradient(135deg, ${theme.color.component.primaryButtonLeftGradient}, ${theme.color.component.primaryButtonRightGradient})`,
               color: theme.color.component.primaryButtonText,
@@ -1264,117 +1318,120 @@ export const BsvWallet = () => {
           </motion.button>
         </motion.div>
 
-        {/* ── Assets section ── */}
-        <motion.div
-          variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0 } }}
-          transition={{ duration: 0.3, ease: 'easeOut' }}
-          className="w-full mt-6"
-        >
-          {/* Section header */}
-          <div className="flex items-center px-4 mb-2">
-            <span
-              className="text-xs font-semibold uppercase tracking-widest"
-              style={{ color: theme.color.global.gray }}
+        {!balanceError && !balanceLoading && (
+          <>
+            {/* ── Assets section ── */}
+            <motion.div
+              variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0 } }}
+              transition={{ duration: 0.3, ease: 'easeOut' }}
+              className="w-full mt-6"
             >
-              Assets
-            </span>
-            <div className="flex-1 ml-3 h-px opacity-20" style={{ backgroundColor: theme.color.global.gray }} />
-          </div>
+              {/* Section header */}
+              <div className="flex items-center px-4 mb-2">
+                <span
+                  className="text-xs font-semibold uppercase tracking-widest"
+                  style={{ color: theme.color.global.gray }}
+                >
+                  Assets
+                </span>
+                <div className="flex-1 ml-3 h-px opacity-20" style={{ backgroundColor: theme.color.global.gray }} />
+              </div>
 
-          <AssetRow
-            balance={bsvBalance}
-            icon={bsvCoin}
-            ticker="BSV"
-            decimals={8}
-            usdBalance={bsvBalance * exchangeRate}
-            showPointer={true}
-            onClick={() => {
-              setSendSource('main');
-              setPageState('send');
-            }}
-          />
-          <Show when={services.mnee}>
-            <AssetRow
-              balance={mneeBalance}
-              icon={MNEE_ICON_URL}
-              ticker="MNEE USD"
-              decimals={5}
-              usdBalance={mneeBalance}
-              showPointer={mneeBalance > 0 || legacyMneeBalance > 0}
-              isMNEE
-              onGetMneeClick={() => setPageState('getMNEE')}
-              onClick={() => {
-                if (legacyMneeBalance > 0) {
-                  setShowLegacyMneePrompt(true);
-                  return;
-                }
-                if (mneeBalance > 0) {
-                  setSendSource('main');
-                  setPageState('sendMNEE');
-                }
-              }}
-            />
-          </Show>
-          {lockData && (
-            <Show when={services.locks && lockData.totalLocked > 0}>
               <AssetRow
-                animate
-                ticker="Total Locked"
+                balance={bsvBalance}
+                icon={bsvCoin}
+                ticker="BSV"
+                decimals={8}
+                usdBalance={bsvBalance * exchangeRate}
                 showPointer={true}
-                balance={lockData.totalLocked / BSV_DECIMAL_CONVERSION}
-                usdBalance={Number((lockData.unlockable / BSV_DECIMAL_CONVERSION).toFixed(3))}
-                icon={lockIcon}
-                isLock
-                nextUnlock={lockData?.nextUnlock}
-                onClick={() => handleSelect('tools', 'pending-locks')}
-              />
-            </Show>
-          )}
-        </motion.div>
-
-        {/* ── Favorite tokens ── */}
-        <Show when={services.bsv21}>
-          <motion.div
-            variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0 } }}
-            transition={{ duration: 0.3, ease: 'easeOut' }}
-            className="w-full"
-          >
-            {filteredTokens.length > 0 && (
-              <Bsv21TokensList
-                key={randomKey}
-                hideStatusLabels
-                tokens={filteredTokens}
-                theme={theme}
-                onTokenClick={(t: Bsv21Balance) => {
+                onClick={() => {
                   setSendSource('main');
-                  handleTokenClick(t);
+                  setPageState('send');
                 }}
               />
-            )}
-          </motion.div>
-        </Show>
+              <Show when={services.mnee}>
+                <AssetRow
+                  balance={mneeBalance}
+                  icon={MNEE_ICON_URL}
+                  ticker="MNEE USD"
+                  decimals={5}
+                  usdBalance={mneeBalance}
+                  showPointer={mneeBalance > 0 || legacyMneeBalance > 0}
+                  isMNEE
+                  onGetMneeClick={() => setPageState('getMNEE')}
+                  onClick={() => {
+                    if (legacyMneeBalance > 0) {
+                      setShowLegacyMneePrompt(true);
+                      return;
+                    }
+                    if (mneeBalance > 0) {
+                      setSendSource('main');
+                      setPageState('sendMNEE');
+                    }
+                  }}
+                />
+              </Show>
+              {lockData && (
+                <Show when={services.locks && lockData.totalLocked > 0}>
+                  <AssetRow
+                    animate
+                    ticker="Total Locked"
+                    showPointer={true}
+                    balance={lockData.totalLocked / BSV_DECIMAL_CONVERSION}
+                    usdBalance={Number((lockData.unlockable / BSV_DECIMAL_CONVERSION).toFixed(3))}
+                    icon={lockIcon}
+                    isLock
+                    nextUnlock={lockData?.nextUnlock}
+                    onClick={() => handleSelect('tools', 'pending-locks')}
+                  />
+                </Show>
+              )}
+            </motion.div>
 
-        {/* ── Quick links (Manage Tokens) ── */}
-        <Show when={services.bsv21}>
-          <motion.div
-            variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0 } }}
-            transition={{ duration: 0.3, ease: 'easeOut' }}
-            className="w-full mt-4 px-4 flex flex-col gap-2"
-          >
-            <motion.button
-              whileTap={{ scale: 0.98 }}
-              onClick={() => setManageFavorites(!manageFavorites)}
-              className="flex items-center gap-3 w-full px-4 py-3 rounded-xl border text-left cursor-pointer outline-none transition-colors duration-150 bg-[#17191E] hover:bg-[#1f2128]"
-              style={listItemStyle}
-            >
-              <List size={16} color={theme.color.global.gray} />
-              <span className="text-sm font-semibold" style={{ color: theme.color.global.gray }}>
-                Manage Tokens List
-              </span>
-            </motion.button>
-          </motion.div>
-        </Show>
+            {/* ── Favorite tokens ── */}
+            <Show when={services.bsv21}>
+              <motion.div
+                variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0 } }}
+                transition={{ duration: 0.3, ease: 'easeOut' }}
+                className="w-full"
+              >
+                {filteredTokens.length > 0 && (
+                  <Bsv21TokensList
+                    key={randomKey}
+                    hideStatusLabels
+                    tokens={filteredTokens}
+                    theme={theme}
+                    onTokenClick={(t: Bsv21Balance) => {
+                      setSendSource('main');
+                      handleTokenClick(t);
+                    }}
+                  />
+                )}
+              </motion.div>
+            </Show>
 
+            {/* ── Quick links (Manage Tokens) ── */}
+            <Show when={services.bsv21}>
+              <motion.div
+                variants={{ hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0 } }}
+                transition={{ duration: 0.3, ease: 'easeOut' }}
+                className="w-full mt-4 px-4 flex flex-col gap-2"
+              >
+                <motion.button
+                  whileTap={{ scale: 0.98 }}
+                  onClick={() => setManageFavorites(!manageFavorites)}
+                  className="flex items-center gap-3 w-full px-4 py-3 rounded-xl border text-left cursor-pointer outline-none transition-colors duration-150 bg-[#17191E] hover:bg-[#1f2128]"
+                  style={listItemStyle}
+                >
+                  <List size={16} color={theme.color.global.gray} />
+                  <span className="text-sm font-semibold" style={{ color: theme.color.global.gray }}>
+                    Manage Tokens List
+                  </span>
+                </motion.button>
+              </motion.div>
+            </Show>
+          </>
+        )}
         {/* Bottom breathing room */}
         <div className="h-4" />
       </motion.div>

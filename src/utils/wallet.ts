@@ -12,7 +12,7 @@ export async function fetchExchangeRate(chain: string, wocApiKey?: string): Prom
   const headers: Record<string, string> = {};
   if (wocApiKey) headers['woc-api-key'] = wocApiKey;
   try {
-    const response = await fetch(`${baseUrl}/exchangerate`, { headers });
+    const response = await fetch(`${baseUrl}/exchangerate`, { headers, signal: AbortSignal.timeout(6000) });
     if (!response.ok) throw new Error(`Failed to fetch: ${response.statusText}`);
     const data = await response.json();
     const rate = Number(data.rate.toFixed(2));
@@ -30,5 +30,8 @@ export async function getWalletBalance(): Promise<number> {
   if (!response.success) {
     throw new Error(response.error || 'Failed to get balance');
   }
-  return response.data ?? 0;
+  if (typeof response.data !== 'number' || !Number.isSafeInteger(response.data) || response.data < 0) {
+    throw new Error('Invalid balance response');
+  }
+  return response.data;
 }

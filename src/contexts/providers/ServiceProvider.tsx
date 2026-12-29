@@ -75,7 +75,7 @@ export const ServiceProvider: React.FC<{ children: ReactNode }> = ({ children })
 
         if (account) {
           // Pre-fetch exchange rate to cache it
-          await fetchExchangeRate(apiContext.chain, apiContext.wocApiKey);
+          void fetchExchangeRate(apiContext.chain, apiContext.wocApiKey);
         }
 
         setServices({ ...initializedServices, isLocked, isReady, lockWallet });
