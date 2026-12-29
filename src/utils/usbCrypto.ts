@@ -299,3 +299,7 @@ export const base64ToBytes = (b64: string): Uint8Array => {
   for (let i = 0; i < binary.length; i++) out[i] = binary.charCodeAt(i);
   return out;
 };
+
+// Separate the disposable preview cache from wallet keys and USB backups.
+export const derivePreviewKey = async (passKeyHex: string): Promise<CryptoKey> =>
+  importAesKey(await hkdf(hexToBytes(passKeyHex), 'yours-deck-preview-v1', 'aes'));

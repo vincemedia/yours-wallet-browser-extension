@@ -14,6 +14,7 @@ import { useServiceContext } from '../hooks/useServiceContext';
 import { useTheme } from '../hooks/useTheme';
 import { useBottomMenu } from '../hooks/useBottomMenu';
 import { getOutputName, getTagValue, resolveOriginOutpoint } from '../utils/format';
+import { savePreview } from '../utils/deckPreview';
 import { asCard, snapshotKey } from '../utils/collectibles';
 import { Ordinal } from './Ordinal';
 import { InspectArt } from './InspectArt';
@@ -91,12 +92,22 @@ export function LiveCollection({
   );
   useEffect(() => {
     if (error || loading || !selectedAccount || !account) return;
-    const cards = entries.flatMap((e) => (e.card ? [e.card] : []));
-    void chrome.storage.session
-      .set({ [key]: { cards: cards.slice(0, 200), count: entries.length, updated: Date.now() } })
-      .catch(() => {
-        /* Preview is optional when storage is full. */
-      });
+    const controller = new AbortController();
+    const cards = entries.flatMap(({ card, output }) =>
+      card
+        ? [
+            {
+              ...card,
+              // Never persist a private label from customInstructions.
+              name: getTagValue(output.tags, 'name')?.slice(0, 120) || 'Ordinal ' + output.outpoint.slice(0, 8),
+            },
+          ]
+        : [],
+    );
+    void savePreview(key, { cards, count: entries.length, updated: Date.now() }, controller.signal).catch(() => {
+      // Preview storage is optional and must never block the live collection.
+    });
+    return () => controller.abort();
   }, [entries, key, error, loading, selectedAccount, account?.network]);
 
   const current = folders.find((f) => f.name === folder);

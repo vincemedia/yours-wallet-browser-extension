@@ -29,6 +29,8 @@ import {
   Wrench,
 } from 'lucide-react';
 import { FaDiscord } from 'react-icons/fa';
+import { removePreview } from '../utils/deckPreview';
+import { snapshotKey } from '../utils/collectibles';
 import { Button } from '../components/Button';
 import { Input } from '../components/Input';
 import { QrCode } from '../components/QrCode';
@@ -652,7 +654,14 @@ export const Settings = () => {
     }
     const key: keyof ChromeStorageObject = 'accounts';
     indexedDB.deleteDatabase(`txos-${selectedAccountIdentityAddress}-${chromeStorageService.getNetwork()}`);
+    const removed = res?.accounts?.[selectedAccountIdentityAddress];
     await chromeStorageService.removeNested(key, selectedAccountIdentityAddress);
+    if (removed) {
+      const preview = snapshotKey(removed.network, selectedAccountIdentityAddress);
+      await removePreview(preview).catch(() => {});
+      localStorage.removeItem(preview + ':folders');
+      localStorage.removeItem(preview + ':finish');
+    }
     await chromeStorageService.getAndSetStorage();
     accounts = chromeStorageService.getAllAccounts();
     await chromeStorageService.switchAccount(accounts[0].addresses.identityAddress);

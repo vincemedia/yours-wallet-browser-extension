@@ -7,6 +7,7 @@ import { useSwitchDeck } from '../hooks/useSwitchDeck';
 import { useBottomMenu } from '../hooks/useBottomMenu';
 import { TopNav } from '../components/TopNav';
 import { Demo } from '../components/Demo';
+import { loadPreview } from '../utils/deckPreview';
 import { snapshotKey, type Snapshot } from '../utils/collectibles';
 
 export function DemoPage() {
@@ -26,9 +27,11 @@ export function Decks() {
   const [snapshots, setSnapshots] = useState<Record<string, Snapshot>>({});
   useEffect(() => {
     let active = true;
-    void chrome.storage.session.get(key).then((data) => {
-      if (active) setSnapshots(data as Record<string, Snapshot>);
-    });
+    void loadPreview(key)
+      .catch(() => undefined)
+      .then((data) => {
+        if (active) setSnapshots(data ? { [key]: data } : {});
+      });
     return () => {
       active = false;
     };
@@ -74,7 +77,7 @@ export function Decks() {
       <p className="my-2 text-center text-xs text-muted-foreground" aria-live="polite">
         {viewingOther ? 'Read-only preview · ' : ''}
         {snapshot
-          ? snapshot.count + ' collectibles · ' + new Date(snapshot.updated).toLocaleTimeString()
+          ? snapshot.count + ' collectibles · ' + new Date(snapshot.updated).toLocaleString()
           : 'Open Collection in this deck to load its artwork.'}
       </p>
       <div className="flex flex-col gap-2">
@@ -97,9 +100,7 @@ export function Decks() {
                 <DeckAvatar account={a} size={40} />
                 <span className="min-w-0">
                   <span className="block truncate font-bold">{a.name}</span>
-                  <span className="block truncate text-xs text-muted-foreground">
-                    {a.network} · {a.balance ? a.balance.bsv + ' BSV cached' : 'Not synced'}
-                  </span>
+                  <span className="block truncate text-xs capitalize text-muted-foreground">{a.network}</span>
                 </span>
               </button>
               {active ? (
