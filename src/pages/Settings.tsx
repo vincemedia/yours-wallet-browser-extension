@@ -278,6 +278,7 @@ export const Settings = () => {
   // The USB Security Key page is reachable from two places; back returns to whichever opened it.
   const [usbBackTo, setUsbBackTo] = useState<SettingsPage>('main');
   const [page, setPage] = useState<SettingsPage>(() => {
+    if (query === 'permissions') return 'permissions';
     if (query === 'manage-accounts') return 'manage-accounts';
     if (query === 'create-account') return 'create-account';
     if (query === 'restore-account') return 'restore-account';
@@ -484,7 +485,8 @@ export const Settings = () => {
   // React to query deep-links (e.g. clicking "+ Add New Account" in the TopNav
   // wallet switcher while already on the Settings page).
   useEffect(() => {
-    if (query === 'manage-accounts') setPage('manage-accounts');
+    if (query === 'permissions') setPage('permissions');
+    else if (query === 'manage-accounts') setPage('manage-accounts');
     else if (query === 'create-account') setPage('create-account');
     else if (query === 'restore-account') setPage('restore-account');
     else if (query === 'storage') setPage('storage');
@@ -906,6 +908,7 @@ export const Settings = () => {
       exit="exit"
       className="w-full px-4 pb-20"
     >
+      <h1 className="text-display pt-2 text-[28px]">Settings</h1>
       {/* Account section */}
       <Section title="Account">
         <SettingRow

@@ -175,7 +175,7 @@ export const AppsAndTools = () => {
   const navigate = useNavigate();
   const menuContext = useBottomMenu();
   const { query } = menuContext;
-  const { keysService, chromeStorageService, apiContext } = useServiceContext();
+  const { keysService, apiContext } = useServiceContext();
   const { bsvAddress, ordAddress, identityAddress } = keysService;
   const [isProcessing, setIsProcessing] = useState(false);
   const [page, setPage] = useState<AppsPage>(query === 'pending-locks' ? 'unlock' : 'main');
@@ -381,7 +381,21 @@ export const AppsAndTools = () => {
         animate="visible"
         className="flex w-full flex-col gap-1"
       >
-        {/* Tools section */}
+        <h1 className="text-display pt-2 text-[28px]">Apps and tools</h1>
+        <RowGroup>
+          <MenuRow
+            icon={<Compass size={18} />}
+            title="Discover apps"
+            description="Explore apps that work with Yours"
+            onClick={() => setPage('discover-apps')}
+          />
+          <MenuRow
+            icon={<KeyRound size={18} />}
+            title="Connected apps"
+            description="Review and revoke permissions"
+            onClick={() => menuContext.handleSelect('settings', 'permissions')}
+          />
+        </RowGroup>
         <SectionLabel>Tools</SectionLabel>
         <RowGroup>
           <Show when={theme.settings.services.locks}>
@@ -422,21 +436,6 @@ export const AppsAndTools = () => {
             onClick={() => setPage('sweep-wif')}
           />
         </RowGroup>
-
-        {/* Apps section — temporarily hidden, may return in a different form */}
-        {/* <Show when={theme.settings.services.apps}>
-          <>
-            <SectionLabel>Apps</SectionLabel>
-            <RowGroup>
-              <MenuRow
-                icon={<Compass size={18} />}
-                title="Discover Apps"
-                description={`Meet the apps using ${theme.settings.walletName} Wallet`}
-                onClick={() => setPage('discover-apps')}
-              />
-            </RowGroup>
-          </>
-        </Show> */}
 
         {/* Support section */}
         <SectionLabel>Support</SectionLabel>
