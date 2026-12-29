@@ -1,0 +1,89 @@
+1
+00:00:00,000 --> 00:00:03,000
+[Ambient drum and bass]
+Your money. Your collection.
+
+2
+00:00:03,000 --> 00:00:06,000
+Yours Wallet brings Bitcoin SV and collectibles
+together in a self-custody Chrome extension.
+
+3
+00:00:06,000 --> 00:00:09,000
+Each account has a deck.
+Preview one before you switch.
+
+4
+00:00:09,000 --> 00:00:12,000
+[Page turns]
+Browse 127 items across nine sets in Demo.
+
+5
+00:00:12,000 --> 00:00:15,000
+Inspect a card and flip it over.
+
+6
+00:00:15,000 --> 00:00:18,000
+Open Cash to check your tokens
+and send or receive BSV.
+
+7
+00:00:18,000 --> 00:00:21,000
+Move BSV from Flexfolio to Trading
+using sample funds.
+
+8
+00:00:21,000 --> 00:00:24,000
+Enter 0.1 BSV and see the dollar value.
+
+9
+00:00:24,000 --> 00:00:27,000
+Choose the Trading deck.
+
+10
+00:00:27,000 --> 00:00:30,000
+Add a note. “For the next find.”
+
+11
+00:00:30,000 --> 00:00:34,500
+Check the amount and destination.
+Send 0.1 BSV to Trading.
+
+12
+00:00:34,500 --> 00:00:37,500
+[Music drops, confirmation chime]
+Delivered to Trading in Demo.
+
+13
+00:00:37,500 --> 00:00:40,500
+The receipt shows the sender and their note.
+
+14
+00:00:40,500 --> 00:00:43,500
+The balance goes from 0.4218 to 0.5218 BSV.
+
+15
+00:00:43,500 --> 00:00:46,500
+Review and revoke access in Connected apps.
+
+16
+00:00:46,500 --> 00:00:49,500
+Manage backups and export your keys.
+
+17
+00:00:49,500 --> 00:00:52,500
+Create a wallet. Set a password
+and save your recovery words.
+
+18
+00:00:52,500 --> 00:00:55,500
+Or restore with your phrase or private keys.
+
+19
+00:00:55,500 --> 00:00:58,500
+[Five wallet views fan out]
+
+20
+00:00:58,500 --> 00:01:02,300
+Yours Wallet. Try the demo in Chrome
+with sample data before setup.

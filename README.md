@@ -8,9 +8,9 @@
 
 [Install](#install-the-extension) · [Create a wallet](#create-a-wallet) · [Import keys](#import-keys) · [Developers](#build-with-yours)
 
-[![Yours Wallet tour showing Catalog, Collection, Cash, Decks, wallet creation, private key import, Apps and backup settings.](docs/images/wallet-tour.gif)](https://raw.githubusercontent.com/vincemedia/yours-wallet-browser-extension/ux-refresh/docs/images/wallet-tour.mp4)
+[![Meet Yours. A one-minute launch film about managing Bitcoin SV and collectibles in Chrome.](docs/trailer/Yours-Wallet.png)](https://raw.githubusercontent.com/vincemedia/yours-wallet-browser-extension/ux-refresh/docs/trailer/Yours-Wallet.mp4)
 
-[Watch with sound (MP4)](https://raw.githubusercontent.com/vincemedia/yours-wallet-browser-extension/ux-refresh/docs/images/wallet-tour.mp4) · [Illustrated guide](docs/ux-refresh.md)
+**[Watch the launch film](https://raw.githubusercontent.com/vincemedia/yours-wallet-browser-extension/ux-refresh/docs/trailer/Yours-Wallet.mp4)** · [English captions](docs/trailer/Yours-Wallet.en.srt) · [Setup walkthrough](docs/ux-refresh.md)
 
 </div>
 

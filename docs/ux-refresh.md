@@ -1,6 +1,8 @@
 # Yours Wallet walkthrough
 
-[Download the captioned tour](images/wallet-tour.mp4) or [install the extension in Chrome](../README.md#install-the-extension) to follow along. The first section uses sample data. The two setup examples use separate, unfunded Testnet accounts.
+[Watch the setup tutorial](https://raw.githubusercontent.com/vincemedia/yours-wallet-browser-extension/ux-refresh/docs/images/wallet-tour.mp4) · [Silent walkthrough](images/wallet-tour.gif) · [Install in Chrome](../README.md#install-the-extension)
+
+Follow along to create a wallet or import existing keys. The first section uses sample data. The two setup examples use separate, unfunded Testnet accounts.
 
 ## 0:00 · Explore the main views
 
