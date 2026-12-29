@@ -1,3 +1,4 @@
+import { WalletBackHeader } from './WalletSection';
 import { validDestination } from '../utils/recipients';
 import { useEffect, useRef, useState } from 'react';
 import { useServiceContext } from '../hooks/useServiceContext';
@@ -16,7 +17,7 @@ import { SpeedBump } from './SpeedBump';
 import { CoinHistory } from './CoinHistory';
 import { ONESAT_MAINNET_CONTENT_URL, fundBsv21Overlay, sendBsv21, type Bsv21Balance } from '@1sat/actions';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AlertTriangle, ArrowLeft, ShoppingCart, Send, Copy, Check, Plus, Trash2 } from 'lucide-react';
+import { AlertTriangle, ShoppingCart, Send, Copy, Check, Plus, Trash2 } from 'lucide-react';
 
 export interface Token {
   isConfirmed: boolean;
@@ -338,25 +339,17 @@ export const SendBsv21View = ({ token, onBack }: SendBsv21ViewProps) => {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 16 }}
           transition={{ type: 'spring', stiffness: 320, damping: 35 }}
-          className="flex flex-col w-full pt-14 pb-20 overflow-y-auto overflow-x-hidden self-start"
+          className="flex flex-col w-full pt-16 pb-24 overflow-y-auto overflow-x-hidden self-start"
           style={{ height: '100%', backgroundColor: theme.color.global.walletBackground }}
         >
-          {/* Header */}
-          <div className="flex items-center gap-3 px-4 mb-5">
-            <motion.button
-              whileTap={{ scale: 0.9 }}
-              onClick={() => {
+          <div className="w-full px-4">
+            <WalletBackHeader
+              title={`Send ${tokenName}`}
+              onBack={() => {
                 resetSendState();
-                onBack();
+                void onBack();
               }}
-              className="flex h-8 w-8 items-center justify-center rounded-lg flex-shrink-0 outline-none border-none cursor-pointer"
-              style={{ backgroundColor: '#17191E' }}
-            >
-              <ArrowLeft size={16} style={{ color: '#FFFFFF' }} />
-            </motion.button>
-            <span className="text-base font-bold" style={{ color: contrast }}>
-              Send {tokenName}
-            </span>
+            />
           </div>
 
           {/* Balance chip — matches the BSV / MNEE send views */}

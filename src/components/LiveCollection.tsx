@@ -111,15 +111,23 @@ export function LiveCollection({
   }, [entries, key, error, loading, selectedAccount, account?.network]);
 
   const current = folders.find((f) => f.name === folder);
-  const visible = entries.filter(
+  const query = search.trim().toLowerCase();
+  const matches = entries.filter((entry) =>
+    [entry.name, entry.origin, entry.output.outpoint, entry.card?.collection].join(' ').toLowerCase().includes(query),
+  );
+  const listed = matches.filter((entry) => entry.output.tags?.includes('ordlock')).length;
+  const origins = new Set(matches.map((entry) => entry.origin));
+  const filters = [
+    { id: '', count: matches.length },
+    { id: 'Listed', count: listed },
+    { id: 'Unlisted', count: matches.length - listed },
+    ...folders.map((f) => ({ id: f.name, count: f.items.filter((id) => origins.has(id)).length })),
+  ];
+  const visible = matches.filter(
     (e) =>
       (!current || current.items.includes(e.origin)) &&
       (folder !== 'Listed' || e.output.tags?.includes('ordlock')) &&
-      (folder !== 'Unlisted' || !e.output.tags?.includes('ordlock')) &&
-      [e.name, e.origin, e.output.outpoint, e.card?.collection]
-        .join(' ')
-        .toLowerCase()
-        .includes(search.trim().toLowerCase()),
+      (folder !== 'Unlisted' || !e.output.tags?.includes('ordlock')),
   );
   const cards = visible.flatMap((e) => (e.card ? [e.card] : []));
   const album = view === 'Album' && !selecting && cards.length > 0;
@@ -239,21 +247,32 @@ export function LiveCollection({
           }}
         />
       </label>
-      <div className="flex items-center gap-2">
-        <div className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto">
-          {['', 'Listed', 'Unlisted', ...folders.map((f) => f.name)].map((id) => (
-            <button
-              key={id}
-              onClick={() => filterFolder(id)}
-              aria-pressed={folder === id}
-              className={
-                'shrink-0 rounded-full px-3 py-2 text-xs font-semibold ' + (folder === id ? 'bg-brand' : 'bg-surface')
-              }
-            >
-              {id || 'All'}
-            </button>
-          ))}
-        </div>
+      <div role="group" aria-label="Filter collection" className="flex flex-wrap gap-1.5">
+        {filters.map(({ id, count }) => (
+          <button
+            key={id}
+            onClick={() => filterFolder(id)}
+            aria-label={id || 'All'}
+            aria-description={count + ' matching collectibles loaded'}
+            aria-pressed={folder === id}
+            className={
+              'flex min-h-9 min-w-0 max-w-full items-center gap-1.5 rounded-full px-3 text-xs font-semibold ' +
+              (folder === id ? 'bg-brand' : 'bg-surface-raised')
+            }
+          >
+            <span className="truncate">{id || 'All'}</span>
+            <span className="tabular-nums opacity-75">{count}</span>
+          </button>
+        ))}
+      </div>
+      <div className="my-3 flex items-center justify-between gap-1 text-xs text-muted-foreground">
+        <span>
+          {error
+            ? 'Sync unavailable'
+            : selecting
+              ? selected.length + ' selected'
+              : visible.length + ' collectible' + (visible.length === 1 ? '' : 's') + (hasMore ? ' loaded' : '')}
+        </span>
         <div className="flex rounded-full bg-surface p-1">
           {views.map(([label, Icon]) => (
             <button
@@ -274,27 +293,18 @@ export function LiveCollection({
           ))}
         </div>
       </div>
-      <div className="my-3 flex items-center justify-between gap-1 text-xs text-muted-foreground">
-        <span>
-          {error
-            ? 'Sync unavailable'
-            : selecting
-              ? selected.length + ' selected'
-              : visible.length + ' collectible' + (visible.length === 1 ? '' : 's') + (hasMore ? ' loaded' : '')}
-        </span>
-        {current && (
-          <button
-            className="flex items-center gap-1"
-            onClick={() => {
-              save(folders.filter((f) => f !== current));
-              filterFolder('');
-            }}
-          >
-            <Trash2 size={13} />
-            Remove folder
-          </button>
-        )}
-      </div>
+      {current && (
+        <button
+          className="mb-3 flex min-h-9 items-center gap-1 text-xs text-muted-foreground"
+          onClick={() => {
+            save(folders.filter((f) => f !== current));
+            filterFolder('');
+          }}
+        >
+          <Trash2 size={13} />
+          Remove folder
+        </button>
+      )}
       {error ? (
         <p role="alert" className="my-5 rounded-3xl bg-surface p-6 text-center text-sm">
           Unable to load collectibles. Check your connection or wallet storage.{' '}
@@ -419,7 +429,9 @@ export function LiveCollection({
                 inspect('');
               }}
             >
-              Select for transfer or folder
+              {visible.find((e) => e.output.outpoint === item.id)?.output.tags?.includes('ordlock')
+                ? 'Select listed collectible'
+                : 'Select for transfer or folder'}
             </button>
           )}
         />

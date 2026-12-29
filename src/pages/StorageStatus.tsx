@@ -1,8 +1,8 @@
+import { WalletBackHeader } from '../components/WalletSection';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   AlertTriangle,
-  ChevronLeft,
   ChevronDown,
   ChevronRight,
   ChevronUp,
@@ -151,7 +151,7 @@ export const StorageStatus = ({ onBack }: StorageStatusProps) => {
     _setSubView(view);
     // Scroll the parent scrollable container to top on view change
     requestAnimationFrame(() => {
-      containerRef.current?.closest('[style*="overflow"]')?.scrollTo(0, 0);
+      containerRef.current?.closest('main')?.scrollTo(0, 0);
     });
   };
 
@@ -291,7 +291,7 @@ export const StorageStatus = ({ onBack }: StorageStatusProps) => {
     const sync = isLocal ? null : syncStatusLabel(syncStates, url);
 
     return (
-      <div ref={containerRef} className="flex flex-col w-full py-2 pb-20 space-y-3">
+      <div ref={containerRef} className="flex flex-col w-full py-2 space-y-3">
         <SpeedBump
           theme={theme}
           message={
@@ -308,21 +308,10 @@ export const StorageStatus = ({ onBack }: StorageStatusProps) => {
           }}
         />
 
-        {/* Header */}
-        <div className="flex items-center gap-3 mb-5 w-full">
-          <motion.button
-            whileHover={{ scale: 1.08 }}
-            whileTap={{ scale: 0.92 }}
-            onClick={() => setSubView({ type: 'main' })}
-            className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 border-0 outline-none cursor-pointer"
-            style={{ backgroundColor: '#17191E', border: '1px solid rgba(152,162,179,0.15)' }}
-          >
-            <ChevronLeft size={18} color="#FFFFFF" />
-          </motion.button>
-          <h2 className="text-base font-bold" style={{ color: '#FFFFFF' }}>
-            {isLocal ? 'Local Storage' : hostFromUrl(url)}
-          </h2>
-        </div>
+        <WalletBackHeader
+          title={isLocal ? 'Local Storage' : hostFromUrl(url)}
+          onBack={() => setSubView({ type: 'main' })}
+        />
 
         {/* Header card */}
         <div
@@ -541,22 +530,8 @@ export const StorageStatus = ({ onBack }: StorageStatusProps) => {
   // ── Main view ──────────────────────────────────────────────────────────
 
   return (
-    <div className="flex flex-col items-center w-full py-2 pb-20 space-y-3">
-      {/* Header */}
-      <div className="flex items-center gap-3 mb-5 w-full">
-        <motion.button
-          whileHover={{ scale: 1.08 }}
-          whileTap={{ scale: 0.92 }}
-          onClick={handleBack}
-          className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 border-0 outline-none cursor-pointer"
-          style={{ backgroundColor: '#17191E', border: '1px solid rgba(152,162,179,0.15)' }}
-        >
-          <ChevronLeft size={18} color="#FFFFFF" />
-        </motion.button>
-        <h2 className="text-base font-bold" style={{ color: '#FFFFFF' }}>
-          Remote Backup
-        </h2>
-      </div>
+    <div className="flex flex-col items-center w-full py-2 space-y-3">
+      <WalletBackHeader title="Remote Backup" onBack={handleBack} />
 
       {/* Empty remotes: local-only, no backup configured. */}
       {localIsActive && remotes.length === 0 && (

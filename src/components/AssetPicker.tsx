@@ -1,5 +1,6 @@
+import { WalletBackHeader } from './WalletSection';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { Bsv21Balance } from '@1sat/actions';
 import { useTheme } from '../hooks/useTheme';
@@ -76,23 +77,10 @@ export const AssetPicker = ({ onBack, onSelect, assets }: AssetPickerProps) => {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -12 }}
       transition={{ duration: 0.28, ease: 'easeOut' }}
-      className="flex flex-col items-center w-full pt-14 pb-20 px-4 overflow-y-auto overflow-x-hidden self-start"
+      className="flex flex-col items-center w-full pt-16 pb-24 px-4 overflow-y-auto overflow-x-hidden self-start"
       style={{ height: '100%', backgroundColor: theme.color.global.walletBackground }}
     >
-      {/* Header */}
-      <div className="flex items-center gap-3 w-full mb-5">
-        <motion.button
-          whileTap={{ scale: 0.9 }}
-          onClick={onBack}
-          className="flex h-8 w-8 items-center justify-center rounded-lg flex-shrink-0 border-0 outline-none cursor-pointer"
-          style={{ background: '#17191E' }}
-        >
-          <ArrowLeft size={16} style={{ color: '#FFFFFF' }} />
-        </motion.button>
-        <h2 className="text-base font-bold tracking-tight flex-1" style={{ color: contrast }}>
-          Send
-        </h2>
-      </div>
+      <WalletBackHeader title="Send" onBack={onBack} />
 
       {/* Search */}
       <div className="relative w-full mb-4">

@@ -6,7 +6,7 @@ import { Check } from 'lucide-react';
 export type QrCodeProps = {
   address?: string;
   link?: string;
-  onClick?: () => void;
+  onClick?: () => Promise<boolean>;
 };
 
 export const QrCode = (props: QrCodeProps) => {
@@ -15,27 +15,40 @@ export const QrCode = (props: QrCodeProps) => {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    const uri = link ?? `${address}`;
+    let active = true;
+    setCopied(false);
+    setQrUrl(null);
+    const uri = link ?? address;
+    if (!uri) return;
     qr.toDataURL(uri, { margin: 2, width: 200, color: { dark: '#000000', light: '#ffffff' } }, (err, url) => {
+      if (!active) return;
       if (err) {
         console.error(err);
         return;
       }
       setQrUrl(url);
     });
+    return () => {
+      active = false;
+    };
   }, [address, link]);
 
-  const handleClick = () => {
-    onClick?.();
+  const handleClick = async () => {
+    if (!(await onClick?.())) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };
 
   if (!qrUrl) return null;
 
+  // Backup QR codes are display-only and must never copy key material.
+  if (!onClick) return <img className="size-40 rounded-lg" src={qrUrl} alt="Wallet backup QR code" />;
+
   return (
-    <motion.div
-      className="relative flex items-center justify-center cursor-pointer select-none"
+    <motion.button
+      type="button"
+      aria-label={link ? 'Copy MNEE link' : 'Copy receive address'}
+      className="relative flex shrink-0 items-center justify-center select-none"
       style={{ width: '10rem', height: '10rem' }}
       whileHover={{ scale: 1.02 }}
       whileTap={{ scale: 0.97 }}
@@ -49,7 +62,7 @@ export const QrCode = (props: QrCodeProps) => {
           backgroundColor: '#ffffff',
         }}
       >
-        <img src={qrUrl} alt="Bitcoin QR Code" className="block rounded-xl" style={{ width: '9rem', height: '9rem' }} />
+        <img src={qrUrl} alt="" className="block rounded-xl" style={{ width: '9rem', height: '9rem' }} />
       </div>
 
       <AnimatePresence>
@@ -66,6 +79,6 @@ export const QrCode = (props: QrCodeProps) => {
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.div>
+    </motion.button>
   );
 };

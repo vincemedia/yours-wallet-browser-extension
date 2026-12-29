@@ -1,3 +1,4 @@
+import { WalletBackHeader } from '../components/WalletSection';
 import { AnimatedNumber } from '@/components/animated-number';
 import { paymentAmounts, validDestination } from '../utils/recipients';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -6,7 +7,6 @@ import {
   List,
   ArrowDownToLine,
   ArrowUpFromLine,
-  ArrowLeft,
   ArrowRight,
   Copy,
   Check,
@@ -95,7 +95,7 @@ export const BsvWallet = () => {
   const location = useLocation();
   const { updateBalance, isSyncing } = useSyncTracker();
   const urlParams = new URLSearchParams(location.search);
-  const { handleSelect, query } = useBottomMenu();
+  const { handleSelect, query, clearSelection } = useBottomMenu();
   const isReload = urlParams.get('reload') === 'true' || query === 'reload';
   urlParams.delete('reload');
   const [pageState, setPageState] = useState<PageState>(query === 'receive' ? 'receive' : 'main');
@@ -620,18 +620,22 @@ export const BsvWallet = () => {
     resetRecipients();
   };
 
-  const handleCopyToClipboard = () => {
-    navigator.clipboard.writeText(receiveAddress).then(() => {
+  const copyAddress = async (value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
       addSnackbar('Copied!', 'success');
-      setCopiedAddress(true);
-      setTimeout(() => setCopiedAddress(false), 2000);
-    });
+      return true;
+    } catch {
+      addSnackbar('Copy failed', 'error');
+      return false;
+    }
   };
 
-  const copyAddress = (address: string) => {
-    navigator.clipboard.writeText(address).then(() => {
-      addSnackbar('Copied!', 'success');
-    });
+  const handleCopyToClipboard = async () => {
+    if (!receiveAddress || !(await copyAddress(receiveAddress))) return false;
+    setCopiedAddress(true);
+    setTimeout(() => setCopiedAddress(false), 2000);
+    return true;
   };
 
   const setPrimaryAddress = (address: string) => {
@@ -911,7 +915,8 @@ export const BsvWallet = () => {
         },
       });
     }
-    navigate('/sweep');
+    clearSelection();
+    navigate('/sweep', { state: { from: 'bsv' } });
   };
 
   const handleTokenClick = (token: Bsv21Balance) => {
@@ -971,26 +976,16 @@ export const BsvWallet = () => {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -12 }}
       transition={{ duration: 0.28, ease: 'easeOut' }}
-      className="flex flex-col items-center w-full pt-14 pb-20 px-4 overflow-y-auto overflow-x-hidden self-start"
+      className="flex flex-col items-center w-full pt-16 pb-24 px-4 overflow-y-auto overflow-x-hidden self-start"
       style={{ height: '100%', backgroundColor: theme.color.global.walletBackground }}
     >
-      {/* Header row */}
-      <div className="flex items-center gap-3 w-full mb-5">
-        <motion.button
-          whileTap={{ scale: 0.9 }}
-          onClick={() => {
-            setPageState('main');
-            getAndSetBsvBalance();
-          }}
-          className="flex h-8 w-8 items-center justify-center rounded-lg flex-shrink-0 border-0 outline-none cursor-pointer"
-          style={{ background: '#17191E' }}
-        >
-          <ArrowLeft size={16} style={{ color: '#FFFFFF' }} />
-        </motion.button>
-        <h2 className="text-base font-bold tracking-tight flex-1" style={{ color: theme.color.global.contrast }}>
-          Receive Assets
-        </h2>
-      </div>
+      <WalletBackHeader
+        title="Receive Assets"
+        onBack={() => {
+          setPageState('main');
+          getAndSetBsvBalance();
+        }}
+      />
 
       {!receiveAddress ? (
         <div role="status" className="flex flex-col items-center gap-3 rounded-3xl bg-surface p-6 text-center">
@@ -1493,29 +1488,16 @@ export const BsvWallet = () => {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -12 }}
       transition={{ duration: 0.28, ease: 'easeOut' }}
-      className="flex flex-col items-center w-full pt-14 pb-20 px-4 overflow-y-auto overflow-x-hidden self-start"
+      className="flex flex-col items-center w-full pt-16 pb-24 px-4 overflow-y-auto overflow-x-hidden self-start"
       style={{ height: '100%', backgroundColor: theme.color.global.walletBackground }}
     >
-      {/* Header */}
-      <div className="flex items-center gap-3 w-full mb-5">
-        <motion.button
-          whileTap={{ scale: 0.9 }}
-          onClick={() => {
-            setPageState(sendSource);
-            resetMneeRecipients();
-          }}
-          className="flex h-8 w-8 items-center justify-center rounded-lg flex-shrink-0 border-0 outline-none cursor-pointer"
-          style={{ background: '#17191E' }}
-        >
-          <ArrowLeft size={16} style={{ color: '#FFFFFF' }} />
-        </motion.button>
-        <div className="flex items-center gap-2 flex-1">
-          <img src={MNEE_ICON_URL} className="w-6 h-6 rounded-full" alt="MNEE" />
-          <h2 className="text-base font-bold tracking-tight" style={{ color: theme.color.global.contrast }}>
-            Send MNEE
-          </h2>
-        </div>
-      </div>
+      <WalletBackHeader
+        title="Send MNEE"
+        onBack={() => {
+          setPageState(sendSource);
+          resetMneeRecipients();
+        }}
+      />
 
       {/* Balance chip (display-only; per-recipient MAX is inside each card) */}
       <div
@@ -1677,24 +1659,10 @@ export const BsvWallet = () => {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -12 }}
       transition={{ duration: 0.28, ease: 'easeOut' }}
-      className="flex flex-col items-center w-full pt-14 pb-20 px-4 overflow-y-auto overflow-x-hidden self-start"
+      className="flex flex-col items-center w-full pt-16 pb-24 px-4 overflow-y-auto overflow-x-hidden self-start"
       style={{ height: '100%', backgroundColor: theme.color.global.walletBackground }}
     >
-      {/* Header */}
-      <div className="flex items-center w-full mb-5 mt-2">
-        <motion.button
-          whileHover={{ scale: 1.08 }}
-          whileTap={{ scale: 0.92 }}
-          onClick={() => setPageState('main')}
-          className="flex items-center justify-center w-8 h-8 rounded-full border-0 outline-none cursor-pointer mr-3"
-          style={{ background: theme.color.global.row, color: theme.color.global.gray }}
-        >
-          <ArrowLeft size={16} />
-        </motion.button>
-        <h2 className="text-base font-bold tracking-tight" style={{ color: theme.color.global.contrast }}>
-          Get MNEE
-        </h2>
-      </div>
+      <WalletBackHeader title="Get MNEE" onBack={() => setPageState('main')} />
 
       {/* Info card */}
       <div className="w-full rounded-2xl p-5 mb-5" style={{ background: theme.color.global.row }}>
@@ -1719,7 +1687,7 @@ export const BsvWallet = () => {
       </div>
 
       {/* QR code */}
-      <QrCode link={MNEE_MOBILE_REFERRAL_LINK} onClick={handleCopyToClipboard} />
+      <QrCode link={MNEE_MOBILE_REFERRAL_LINK} onClick={() => copyAddress(MNEE_MOBILE_REFERRAL_LINK)} />
 
       <p className="text-xs font-semibold mt-4 mb-5" style={{ color: theme.color.global.gray }}>
         Scan with your mobile device to get started
@@ -1733,29 +1701,17 @@ export const BsvWallet = () => {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -12 }}
       transition={{ duration: 0.28, ease: 'easeOut' }}
-      className="flex flex-col items-center w-full pt-14 pb-20 px-4 overflow-y-auto overflow-x-hidden self-start"
+      className="flex flex-col items-center w-full pt-16 pb-24 px-4 overflow-y-auto overflow-x-hidden self-start"
       style={{ height: '100%', backgroundColor: theme.color.global.walletBackground }}
     >
-      {/* Header */}
-      <div className="flex items-center gap-3 w-full mb-5">
-        <motion.button
-          whileTap={{ scale: 0.9 }}
-          onClick={() => {
-            setPageState(sendSource);
-            resetRecipients();
-            resetSendState();
-          }}
-          className="flex h-8 w-8 items-center justify-center rounded-lg flex-shrink-0 border-0 outline-none cursor-pointer"
-          style={{ background: '#17191E' }}
-        >
-          <ArrowLeft size={16} style={{ color: '#FFFFFF' }} />
-        </motion.button>
-        <div className="flex items-center gap-2 flex-1">
-          <h2 className="text-base font-bold tracking-tight" style={{ color: theme.color.global.contrast }}>
-            Send BSV
-          </h2>
-        </div>
-      </div>
+      <WalletBackHeader
+        title="Send BSV"
+        onBack={() => {
+          setPageState(sendSource);
+          resetRecipients();
+          resetSendState();
+        }}
+      />
 
       {/* Balance chip — MAX is single-recipient only */}
       {recipients.length > 1 ? (

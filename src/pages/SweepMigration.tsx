@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { PrivateKey } from '@bsv/sdk';
 import { prepareSweepInputs, sweepBsv, sweepOrdinals, sweepBsv21 } from '@1sat/actions';
 import { cancelOwnedOrdLockListings } from '../utils/cancelOrdLockListings';
@@ -60,7 +60,7 @@ const staggerContainer = {
 
 export const SweepMigration = () => {
   const { theme } = useTheme();
-  const navigate = useNavigate();
+  const { state } = useLocation();
   const menuContext = useContext(BottomMenuContext);
   const { chromeStorageService, apiContext } = useServiceContext();
 
@@ -90,13 +90,12 @@ export const SweepMigration = () => {
   const [sweepResults, setSweepResults] = useState<SweepTxResult[]>([]);
   const [currentSweepOp, setCurrentSweepOp] = useState('');
 
+  const hideMenu = menuContext?.hideMenu;
+  const showMenu = menuContext?.showMenu;
   useEffect(() => {
-    menuContext?.clearSelection();
-    menuContext?.hideMenu();
-    return () => {
-      menuContext?.showMenu();
-    };
-  }, [menuContext]);
+    hideMenu?.();
+    return () => showMenu?.();
+  }, [hideMenu, showMenu]);
 
   const handlePasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -335,12 +334,12 @@ export const SweepMigration = () => {
 
   const handleSkip = async () => {
     await persistSweepFlag('sweepCompleted');
-    navigate('/bsv-wallet');
+    menuContext?.handleSelect('bsv');
   };
 
   const handleDone = async () => {
     await persistSweepFlag('sweepCompleted');
-    navigate('/bsv-wallet');
+    menuContext?.handleSelect('bsv');
   };
 
   // ===================== SHARED LAYOUT =====================
@@ -391,7 +390,7 @@ export const SweepMigration = () => {
   // Step: Intro
   if (step === 'intro') {
     return (
-      <div className="min-h-screen flex flex-col" style={{ background: '#010101' }}>
+      <div className="size-full overflow-y-auto bg-background pt-14">
         <TopNav />
         <div className="flex-1 flex flex-col items-center px-5 py-6 max-w-lg mx-auto w-full">
           <StepProgress />
@@ -465,7 +464,12 @@ export const SweepMigration = () => {
                   chrome.tabs.create({ url: chrome.runtime.getURL('sweep-tab.html') });
                 }}
               />
-              <Button theme={theme} type="secondary-outline" label="Back" onClick={() => navigate(-1)} />
+              <Button
+                theme={theme}
+                type="secondary-outline"
+                label="Back"
+                onClick={() => menuContext?.handleSelect(state?.from === 'bsv' ? 'bsv' : 'tools')}
+              />
             </motion.div>
           </motion.div>
         </div>
@@ -476,7 +480,7 @@ export const SweepMigration = () => {
   // Step: Password
   if (step === 'password') {
     return (
-      <div className="min-h-screen flex flex-col" style={{ background: '#010101' }}>
+      <div className="size-full overflow-y-auto bg-background pt-14">
         <TopNav />
         <div className="flex-1 flex flex-col items-center px-5 py-6 max-w-lg mx-auto w-full">
           <StepProgress />
@@ -541,7 +545,7 @@ export const SweepMigration = () => {
     const allDone = scanStatuses.length > 0 && doneCount === scanStatuses.length;
 
     return (
-      <div className="min-h-screen flex flex-col" style={{ background: '#010101' }}>
+      <div className="size-full overflow-y-auto bg-background pt-14">
         <TopNav />
         <div className="flex-1 flex flex-col items-center px-5 py-6 max-w-lg mx-auto w-full">
           <StepProgress />
@@ -650,7 +654,7 @@ export const SweepMigration = () => {
   // Step: Review
   if (step === 'review') {
     return (
-      <div className="min-h-screen flex flex-col" style={{ background: '#010101' }}>
+      <div className="size-full overflow-y-auto bg-background pt-14">
         <TopNav />
         <div className="flex-1 flex flex-col items-center px-5 py-6 max-w-lg mx-auto w-full">
           <StepProgress />
@@ -990,7 +994,7 @@ export const SweepMigration = () => {
   // Step: Sweeping
   if (step === 'sweeping') {
     return (
-      <div className="min-h-screen flex flex-col" style={{ background: '#010101' }}>
+      <div className="size-full overflow-y-auto bg-background pt-14">
         <TopNav />
         <div className="flex-1 flex flex-col items-center px-5 py-6 max-w-lg mx-auto w-full">
           <StepProgress />
@@ -1066,7 +1070,7 @@ export const SweepMigration = () => {
     const allGood = failures.length === 0;
 
     return (
-      <div className="min-h-screen flex flex-col" style={{ background: '#010101' }}>
+      <div className="size-full overflow-y-auto bg-background pt-14">
         <TopNav />
         <div className="flex-1 flex flex-col items-center px-5 py-6 max-w-lg mx-auto w-full">
           <StepProgress />
