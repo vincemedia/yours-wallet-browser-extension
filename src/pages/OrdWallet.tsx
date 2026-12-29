@@ -16,7 +16,7 @@ import { TopNav } from '../components/TopNav';
 import { getErrorMessage } from '../utils/tools';
 import { LiveCollection } from '../components/LiveCollection';
 import { getTagValue, getOutputName, resolveOriginOutpoint } from '../utils/format';
-import { cancelOwnedOrdLockListings, ORDLOCK_LISTING_DISABLED_MESSAGE } from '../utils/cancelOrdLockListings';
+import { ORDLOCK_LISTING_DISABLED_MESSAGE } from '../utils/cancelOrdLockListings';
 
 type Addresses = Record<string, string>;
 type PageState = 'main' | 'transfer' | 'list' | 'cancel';
@@ -52,9 +52,6 @@ export const OrdWallet = () => {
   const { theme } = useTheme();
   const [pageState, setPageState] = useState<PageState>('main');
   const { apiContext } = useServiceContext();
-  // ORDLOCK_LISTING_DISABLED — auto-cancel session guard (once per OrdWallet mount).
-  const ordLockCancelSessionRef = useRef<string | null>(null);
-
   /** Build an ORDFS content URL via the 1sat client. Pass the outpoint through
    *  in its native `txid.vout` form. */
   const getContentUrl = (outpoint: string) => apiContext.services!.ordfs.getContentUrl(outpoint);
@@ -111,42 +108,7 @@ export const OrdWallet = () => {
     return false;
   };
 
-  // ── data loading (unchanged) ────────────────────────────────────────────────
-
-  // ORDLOCK transition (OPL-4696): cancel wallet-owned listings once per OrdWallet mount.
-  const maybeAutoCancelOrdLocks = async (outputs: WalletOutput[]) => {
-    if (!apiContext) return;
-    const listed = outputs.filter((o) => o.tags?.includes('ordlock'));
-    if (listed.length === 0) return;
-    if (!ordLockCancelSessionRef.current) {
-      ordLockCancelSessionRef.current = `ord-load-${Date.now()}`;
-    }
-    const res = await cancelOwnedOrdLockListings(apiContext, {
-      outputs: listed,
-      sessionKey: ordLockCancelSessionRef.current,
-    });
-    if (res.cancelled > 0) {
-      addSnackbar(
-        res.cancelled === 1
-          ? 'Cancelled 1 OrdLock listing and recovered the ordinal.'
-          : `Cancelled ${res.cancelled} OrdLock listings and recovered ordinals.`,
-        'success',
-      );
-      try {
-        const { outputs: again } = await listOrdinals.execute(apiContext, { limit: 50, offset: 0 });
-        const filteredAgain = again.filter((o) => {
-          const contentType = getTagValue(o.tags, 'type');
-          return contentType !== 'panda/tag' && contentType !== 'yours/tag';
-        });
-        setOrdinals(filteredAgain);
-        setOffset(again.length);
-        setHasMore(again.length === 50);
-      } catch (err) {
-        console.warn('[OrdWallet] post-cancel refresh failed', err);
-      }
-    }
-  };
-
+  // Collection also loads automatically on unlock. Only cancel a listing after confirmation.
   const loadOrdinals = useCallback(
     async (start = 0) => {
       const generation = ++loadGeneration.current;
@@ -184,14 +146,6 @@ export const OrdWallet = () => {
       loadGeneration.current++;
     };
   }, [loadOrdinals]);
-
-  // Once listed OrdLock outputs appear after load, cancel→recover (session-deduped).
-  useEffect(() => {
-    if (ordinals.some((o) => o.tags?.includes('ordlock'))) {
-      void maybeAutoCancelOrdLocks(ordinals);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ordinals]);
 
   // ── state helpers (unchanged) ───────────────────────────────────────────────
 

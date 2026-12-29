@@ -10,10 +10,12 @@ listings stay enabled.
   closed with a deprecation toast/error.
 - Sites marked `ORDLOCK_LISTING_DISABLED` (grep that string) should be restored
   when the replacement contract ships.
-- On OrdWallet load/refresh and before BSV sweep / send-all, the wallet
+- Opening or refreshing Collection leaves listings intact. Select a listed item
+  and confirm **Cancel Listing** to recover it.
+- Before BSV sweep / send-all, the wallet
   auto-cancels OrdLock-listed UTXOs it controls (`tags` include `ordlock`) via
   `cancelOwnedOrdLockListings` → `cancelOrdinalListing` (cancel→recover into
-  wallet). Runs once per load/sweep session; failures log and do not block the
+  wallet). Runs once per sweep session, failures log and do not block the
   wallet.
 
 ## Provider

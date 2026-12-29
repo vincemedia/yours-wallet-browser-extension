@@ -13,6 +13,7 @@ export function useSwitchDeck() {
     try {
       await wallet?.close?.();
       await chromeStorageService.switchAccount(identity);
+      sessionStorage.setItem('yours.switchedDeck', identity);
       window.location.reload();
     } catch {
       pending.current = false;

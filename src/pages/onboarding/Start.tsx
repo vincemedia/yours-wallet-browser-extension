@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { NetWork } from '../../services/types/provider.types';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, FlaskConical, RotateCcw } from 'lucide-react';
 import { AnimatedMark } from '@/components/brand/animated-mark';
@@ -21,13 +20,22 @@ export const Start = () => {
   useEffect(() => {
     if (account?.encryptedKeys) {
       showMenu();
-      // Opening Collection runs the existing OrdLock recovery process.
-      // Keep that an explicit navigation on mainnet.
-      handleSelect(account.network === NetWork.Testnet && theme.settings.services.ordinals ? 'ords' : 'bsv');
+      const switched = sessionStorage.getItem('yours.switchedDeck');
+      sessionStorage.removeItem('yours.switchedDeck');
+      handleSelect(
+        switched === account.addresses.identityAddress ? 'decks' : theme.settings.services.ordinals ? 'ords' : 'bsv',
+      );
       return;
     }
     hideMenu();
-  }, [account?.encryptedKeys, account?.network, hideMenu, showMenu, handleSelect, theme.settings.services.ordinals]);
+  }, [
+    account?.encryptedKeys,
+    account?.addresses.identityAddress,
+    hideMenu,
+    showMenu,
+    handleSelect,
+    theme.settings.services.ordinals,
+  ]);
 
   if (account?.encryptedKeys) return null;
   if (demo)
