@@ -1,6 +1,7 @@
 'use client';
 
 import { create } from 'zustand';
+import { useShallow } from 'zustand/react/shallow';
 import {
   accountById,
   accounts,
@@ -378,10 +379,10 @@ interface AppState {
   markInspected: (collectibleId: string) => void;
 
   /** Offers and listings the user has made this session. */
-  myOffers: { id: string; collection: string; collectibleId?: string; price: number; at: string }[];
+  myOffers: { accountId: string; id: string; collection: string; collectibleId?: string; price: number; at: string }[];
   makeOffer: (offer: { collection: string; collectibleId?: string; price: number }) => void;
   cancelOffer: (id: string) => void;
-  myListings: { id: string; collectibleId: string; price: number; at: string }[];
+  myListings: { accountId: string; id: string; collectibleId: string; price: number; at: string }[];
   listItem: (collectibleId: string, price: number) => void;
   cancelListing: (id: string) => void;
 
@@ -657,7 +658,7 @@ const uid = (prefix: string) =>
   `${prefix}_${Math.random().toString(36).slice(2, 9)}${Date.now().toString(36).slice(-4)}`;
 
 /**
- * Folders every account starts with, so the Collection tab is never bare.
+ * Folders the default account starts with, so the Collection tab is never bare.
  *
  * Two of them start with something in them. An empty shelf teaches you
  * nothing about what a shelf is for — you cannot see that a folder crosses
@@ -670,6 +671,7 @@ function seedFolders(): Folder[] {
   const pick = (from: number, count: number) => held.slice(from, from + count);
   return [
     {
+      accountId: defaultAccountId,
       id: 'f_favourites',
       name: 'Favourites',
       items: pick(0, 6),
@@ -677,6 +679,7 @@ function seedFolders(): Folder[] {
       createdAt: new Date(2026, 8, 2).toISOString(),
     },
     {
+      accountId: defaultAccountId,
       id: 'f_trade',
       name: 'For trade',
       items: [],
@@ -684,6 +687,7 @@ function seedFolders(): Folder[] {
       createdAt: new Date(2026, 8, 19).toISOString(),
     },
     {
+      accountId: defaultAccountId,
       id: 'f_grails',
       name: 'The good ones',
       items: pick(6, 9),
@@ -691,6 +695,7 @@ function seedFolders(): Folder[] {
       createdAt: new Date(2026, 7, 14).toISOString(),
     },
     {
+      accountId: defaultAccountId,
       id: 'f_pepes',
       name: 'Frogs, mostly',
       items: pick(15, 7),
@@ -700,6 +705,28 @@ function seedFolders(): Folder[] {
   ];
 }
 
+function updateFolder(folder: Folder, items: string[]): Folder {
+  return { ...folder, items, coverId: folder.coverId && items.includes(folder.coverId) ? folder.coverId : items[0] };
+}
+
+// When a card leaves, clear its display and sale state only in the sending deck.
+function removeFromDeck(s: AppState, accountId: string, ids: string[]) {
+  const gone = new Set(ids);
+  return {
+    equipped: ids.reduce((e, id) => unwear(e, accountId, id), s.equipped),
+    folders: s.folders.map((f) =>
+      f.accountId === accountId && f.items.some((id) => gone.has(id))
+        ? updateFolder(
+            f,
+            f.items.filter((id) => !gone.has(id)),
+          )
+        : f,
+    ),
+    myListings: s.myListings.filter((l) => l.accountId !== accountId || !gone.has(l.collectibleId)),
+    showcase: { ...s.showcase, [accountId]: (s.showcase[accountId] ?? []).filter((id) => !gone.has(id)) },
+  };
+}
+
 // Each sandbox gets a fresh in-memory store. Closing the iframe discards it.
 export const useApp = create<AppState>()((set, get) => ({
   activeAccountId: defaultAccountId,
@@ -707,7 +734,7 @@ export const useApp = create<AppState>()((set, get) => ({
     // A deck made in the app counts. Checking only the shipped three is
     // how a new deck becomes one you cannot switch into.
     const known = accounts.some((a) => a.id === id) || get().madeDecks.some((d) => d.id === id);
-    if (!known) return;
+    if (!known || get().forgotten.includes(id)) return;
     set({ activeAccountId: id, filters: emptyFilters });
   },
 
@@ -766,10 +793,7 @@ export const useApp = create<AppState>()((set, get) => ({
         ...s.acquired,
         [accountId]: (s.acquired[accountId] ?? []).filter((id) => id !== collectibleId),
       },
-      equipped: unwear(s.equipped, accountId, collectibleId),
-      folders: s.folders.map((f) =>
-        f.items.includes(collectibleId) ? { ...f, items: f.items.filter((id) => id !== collectibleId) } : f,
-      ),
+      ...removeFromDeck(s, accountId, [collectibleId]),
       log: [
         event(accountId, 'transfer-out', {
           collectibleId,
@@ -812,17 +836,14 @@ export const useApp = create<AppState>()((set, get) => ({
       swaps: s.swaps + 1,
       acquired: {
         ...s.acquired,
-        [accountId]: [...new Set([...(s.acquired[accountId] ?? []), gotId])],
+        [accountId]: [...new Set([...(s.acquired[accountId] ?? []).filter((id) => id !== gaveId), gotId])],
       },
       sold: {
         ...s.sold,
-        [accountId]: [...new Set([...(s.sold[accountId] ?? []), gaveId])],
+        [accountId]: [...new Set([...(s.sold[accountId] ?? []).filter((id) => id !== gotId), gaveId])],
       },
       ledger: applyDelta(s.ledger, accountId, 'bsv', -feeBsv),
-      equipped: unwear(s.equipped, accountId, gaveId),
-      folders: s.folders.map((f) =>
-        f.items.includes(gaveId) ? { ...f, items: f.items.filter((id) => id !== gaveId) } : f,
-      ),
+      ...removeFromDeck(s, accountId, [gaveId]),
       log: [event(accountId, 'swap', { collectibleId: gotId }), ...s.log],
     })),
 
@@ -834,19 +855,16 @@ export const useApp = create<AppState>()((set, get) => ({
         sold: {
           ...s.sold,
           [from]: [...new Set([...(s.sold[from] ?? []), ...ids])],
+          [to]: (s.sold[to] ?? []).filter((id) => !ids.includes(id)),
         },
         acquired: {
           ...s.acquired,
           [to]: [...new Set([...(s.acquired[to] ?? []), ...ids])],
+          [from]: (s.acquired[from] ?? []).filter((id) => !ids.includes(id)),
         },
-        // A card worn as a face it no longer holds is a claim the deck
-        // cannot support, so it comes off on the way out.
-        equipped: ids.reduce((e, id) => unwear(e, from, id), s.equipped),
-        // Folders are shelves inside one deck. A card that has left the
-        // deck cannot be on one of its shelves.
-        folders: s.folders.map((f) =>
-          f.items.some((id) => ids.includes(id)) ? { ...f, items: f.items.filter((id) => !ids.includes(id)) } : f,
-        ),
+
+        wanted: { ...s.wanted, [to]: (s.wanted[to] ?? []).filter((id) => !ids.includes(id)) },
+        ...removeFromDeck(s, from, ids),
         log: [
           ...ids.map((id) => event(to, 'transfer-in', { collectibleId: id })),
           ...ids.map((id) => event(from, 'transfer-out', { collectibleId: id })),
@@ -865,12 +883,8 @@ export const useApp = create<AppState>()((set, get) => ({
         ...s.acquired,
         [accountId]: (s.acquired[accountId] ?? []).filter((id) => id !== collectibleId),
       },
-      // Something that no longer exists has no business being anybody's
-      // face or sitting in a folder.
-      equipped: unwear(s.equipped, accountId, collectibleId),
-      folders: s.folders.map((f) =>
-        f.items.includes(collectibleId) ? { ...f, items: f.items.filter((id) => id !== collectibleId) } : f,
-      ),
+
+      ...removeFromDeck(s, accountId, [collectibleId]),
       log: [event(accountId, 'burn', { collectibleId }), ...s.log],
     })),
 
@@ -885,16 +899,8 @@ export const useApp = create<AppState>()((set, get) => ({
         [accountId]: (s.acquired[accountId] ?? []).filter((id) => id !== collectibleId),
       },
       ledger: applyDelta(s.ledger, accountId, 'bsv', proceeds),
-      // Sold is gone: it cannot still be somebody's face or sit in a
-      // folder, the same as burning it. That it stayed in both was only
-      // ever invisible because selling one you were wearing is rare.
-      equipped: unwear(s.equipped, accountId, collectibleId),
-      folders: s.folders.map((f) =>
-        f.items.includes(collectibleId) ? { ...f, items: f.items.filter((id) => id !== collectibleId) } : f,
-      ),
-      // A sold item cannot still be listed, and nobody should be able to
-      // cancel a listing for something they no longer hold.
-      myListings: s.myListings.filter((l) => l.collectibleId !== collectibleId),
+
+      ...removeFromDeck(s, accountId, [collectibleId]),
       log: [event(accountId, 'sell', { collectibleId, assetId: 'bsv', amount: proceeds }), ...s.log],
     })),
 
@@ -913,11 +919,7 @@ export const useApp = create<AppState>()((set, get) => ({
           [accountId]: (s.acquired[accountId] ?? []).filter((id) => !gone.has(id)),
         },
         ledger: applyDelta(s.ledger, accountId, 'bsv', proceeds),
-        equipped: ids.reduce((e, id) => unwear(e, accountId, id), s.equipped),
-        folders: s.folders.map((f) =>
-          f.items.some((id) => gone.has(id)) ? { ...f, items: f.items.filter((id) => !gone.has(id)) } : f,
-        ),
-        myListings: s.myListings.filter((l) => !gone.has(l.collectibleId)),
+        ...removeFromDeck(s, accountId, ids),
         log: [
           ...sales.map((x) =>
             event(accountId, 'sell', {
@@ -935,14 +937,14 @@ export const useApp = create<AppState>()((set, get) => ({
     set((s) => ({
       sold: {
         ...s.sold,
-        [accountId]: [...new Set([...(s.sold[accountId] ?? []), ...give])],
+        [accountId]: [...new Set([...(s.sold[accountId] ?? []).filter((id) => !take.includes(id)), ...give])],
       },
       acquired: {
         ...s.acquired,
         [accountId]: [...new Set([...(s.acquired[accountId] ?? []), ...take].filter((id) => !give.includes(id)))],
       },
       ledger: applyDelta(s.ledger, accountId, 'bsv', sweetener),
-      myListings: s.myListings.filter((l) => !give.includes(l.collectibleId)),
+      ...removeFromDeck(s, accountId, give),
       log: [
         ...take.map((id) => event(accountId, 'transfer-in', { collectibleId: id })),
         ...give.map((id) => event(accountId, 'transfer-out', { collectibleId: id })),
@@ -967,6 +969,7 @@ export const useApp = create<AppState>()((set, get) => ({
         {
           id,
           name,
+          accountId: s.activeAccountId,
           items: [],
           forTrade: opts?.forTrade ?? false,
           coverId: opts?.coverId,
@@ -978,36 +981,27 @@ export const useApp = create<AppState>()((set, get) => ({
   },
   renameFolder: (id, name) =>
     set((s) => ({
-      folders: s.folders.map((f) => (f.id === id ? { ...f, name } : f)),
+      folders: s.folders.map((f) => (f.accountId === s.activeAccountId && f.id === id ? { ...f, name } : f)),
     })),
-  deleteFolder: (id) => set((s) => ({ folders: s.folders.filter((f) => f.id !== id) })),
-  toggleInFolder: (folderId, collectibleId) =>
-    set((s) => ({
-      folders: s.folders.map((f) =>
-        f.id !== folderId
-          ? f
-          : {
-              ...f,
-              items: f.items.includes(collectibleId)
-                ? f.items.filter((i) => i !== collectibleId)
-                : [...f.items, collectibleId],
-              coverId: f.coverId ?? collectibleId,
-            },
-      ),
-    })),
+  deleteFolder: (id) =>
+    set((s) => ({ folders: s.folders.filter((f) => f.accountId !== s.activeAccountId || f.id !== id) })),
+  toggleInFolder: (folderId, collectibleId) => {
+    const folder = get().folders.find((f) => f.id === folderId && f.accountId === get().activeAccountId);
+    if (folder) get().fileInFolder(folderId, [collectibleId], !folder.items.includes(collectibleId));
+  },
   fileInFolder: (folderId, collectibleIds, inside) =>
     set((s) => ({
       folders: s.folders.map((f) => {
-        if (f.id !== folderId) return f;
+        if (f.accountId !== s.activeAccountId || f.id !== folderId) return f;
         const items = inside
           ? [...new Set([...f.items, ...collectibleIds])]
           : f.items.filter((i) => !collectibleIds.includes(i));
-        return { ...f, coverId: f.coverId ?? items[0], items };
+        return updateFolder(f, items);
       }),
     })),
   setFolderTrade: (id, forTrade) =>
     set((s) => ({
-      folders: s.folders.map((f) => (f.id === id ? { ...f, forTrade } : f)),
+      folders: s.folders.map((f) => (f.accountId === s.activeAccountId && f.id === id ? { ...f, forTrade } : f)),
     })),
 
   equipped: {},
@@ -1099,9 +1093,13 @@ export const useApp = create<AppState>()((set, get) => ({
   myOffers: [],
   makeOffer: (offer) =>
     set((s) => ({
-      myOffers: [{ ...offer, id: uid('mo'), at: new Date().toISOString() }, ...s.myOffers],
+      myOffers: [
+        { ...offer, accountId: s.activeAccountId, id: uid('mo'), at: new Date().toISOString() },
+        ...s.myOffers,
+      ],
     })),
-  cancelOffer: (id) => set((s) => ({ myOffers: s.myOffers.filter((o) => o.id !== id) })),
+  cancelOffer: (id) =>
+    set((s) => ({ myOffers: s.myOffers.filter((o) => o.accountId !== s.activeAccountId || o.id !== id) })),
 
   counters: {},
   counter: (tradeId, round) =>
@@ -1183,12 +1181,13 @@ export const useApp = create<AppState>()((set, get) => ({
   listItem: (collectibleId, price) =>
     set((s) => ({
       myListings: [
-        { id: uid('ml'), collectibleId, price, at: new Date().toISOString() },
-        ...s.myListings.filter((l) => l.collectibleId !== collectibleId),
+        { accountId: s.activeAccountId, id: uid('ml'), collectibleId, price, at: new Date().toISOString() },
+        ...s.myListings.filter((l) => l.accountId !== s.activeAccountId || l.collectibleId !== collectibleId),
       ],
       log: [event(s.activeAccountId, 'listing', { collectibleId, amount: price }), ...s.log],
     })),
-  cancelListing: (id) => set((s) => ({ myListings: s.myListings.filter((l) => l.id !== id) })),
+  cancelListing: (id) =>
+    set((s) => ({ myListings: s.myListings.filter((l) => l.accountId !== s.activeAccountId || l.id !== id) })),
 
   log: [],
 
@@ -1235,10 +1234,11 @@ export const useApp = create<AppState>()((set, get) => ({
     set((s) => {
       const forgotten = [...new Set([...s.forgotten, id])];
       // Standing on the deck you just forgot is standing on nothing.
-      const next = accounts.find((a) => !forgotten.includes(a.id));
+      const next = [...accounts, ...s.madeDecks].find((a) => !forgotten.includes(a.id));
+      if (!next) return s;
       return {
         forgotten,
-        activeAccountId: s.activeAccountId === id ? (next?.id ?? defaultAccountId) : s.activeAccountId,
+        activeAccountId: s.activeAccountId === id ? next.id : s.activeAccountId,
       };
     }),
   rememberDeck: (id) => set((s) => ({ forgotten: s.forgotten.filter((f) => f !== id) })),
@@ -1352,7 +1352,7 @@ export const useApp = create<AppState>()((set, get) => ({
             [accountId]: (s.acquired[accountId] ?? []).filter((id) => id !== item.id),
           },
           ledger: applyDelta(s.ledger, accountId, 'bsv', proceeds),
-          myListings: s.myListings.filter((l) => l.collectibleId !== item.id),
+          ...removeFromDeck(s, accountId, [item.id]),
           log: [
             event(accountId, 'sell', {
               collectibleId: item.id,
@@ -1554,3 +1554,10 @@ export const useApp = create<AppState>()((set, get) => ({
       standing: {},
     }),
 }));
+
+export const useDeckFolders = () =>
+  useApp(useShallow((s) => s.folders.filter((f) => f.accountId === s.activeAccountId)));
+export const useDeckListings = () =>
+  useApp(useShallow((s) => s.myListings.filter((l) => l.accountId === s.activeAccountId)));
+export const useDeckOffers = () =>
+  useApp(useShallow((s) => s.myOffers.filter((o) => o.accountId === s.activeAccountId)));

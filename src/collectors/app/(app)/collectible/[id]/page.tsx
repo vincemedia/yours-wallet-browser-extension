@@ -72,7 +72,7 @@ import { collectionSize, getCollectible, getCollection } from '@/lib/data/collec
 import { askingPrice, isListed, itemOffers, listingPrice, listingSeller, marketStats } from '@/lib/data/market';
 import { formatBsv, formatCompact, formatDate, formatPercent, ordinal, shortOutpoint } from '@/lib/format';
 import { costBasis } from '@/lib/data/market';
-import { useApp } from '@/lib/stores/app-store';
+import { useApp, useDeckListings } from '@/lib/stores/app-store';
 import { useAccount } from '@/lib/use-account';
 import { useEquip } from '@/lib/use-equip';
 import { cn } from '@/lib/utils';
@@ -101,7 +101,7 @@ export default function CollectibleDetail({ params }: { params: { id: string } }
   const item = getCollectible(decodeURIComponent(id));
   const account = useAccount();
   const openedPacks = useApp((s) => s.openedPacks);
-  const myListings = useApp((s) => s.myListings);
+  const myListings = useDeckListings();
   const cancelListing = useApp((s) => s.cancelListing);
 
   const [offering, setOffering] = useState(false);

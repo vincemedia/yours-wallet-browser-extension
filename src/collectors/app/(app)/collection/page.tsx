@@ -44,7 +44,7 @@ import { collectionSize, rarityLabels } from '@/lib/data/collections';
 import { askingPrice, isListed, marketStats } from '@/lib/data/market';
 import { useUnread } from '@/lib/use-inbox';
 import { formatBsv, formatCompact, formatPercent } from '@/lib/format';
-import { useApp } from '@/lib/stores/app-store';
+import { useApp, useDeckFolders } from '@/lib/stores/app-store';
 import {
   useAccount,
   useHoldings,
@@ -77,7 +77,7 @@ export default function CollectionPage() {
   const holdings = useHoldings();
   const owned = useOwnedItems();
   const watching = useWatchlist();
-  const folders = useApp((s) => s.folders);
+  const folders = useDeckFolders();
   const density = useApp((s) => s.view.density);
   const setDensity = useApp((s) => s.setDensity);
   const view = useApp((s) => s.view.collection);
@@ -116,10 +116,7 @@ export default function CollectionPage() {
   const filteredHoldings = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = holdings.filter(
-      (h) =>
-        !hidden.has(h.collection.slug) &&
-        (!q || h.collection.name.toLowerCase().includes(q)) &&
-        (sets.length === 0 || sets.includes(h.collection.slug)),
+      (h) => !hidden.has(h.collection.slug) && (!q || h.collection.name.toLowerCase().includes(q)),
     );
     // Pinned first, in the order they were pinned; everything else keeps the
     // shelf's own order underneath.
@@ -128,7 +125,7 @@ export default function CollectionPage() {
       return at === -1 ? pinned.length : at;
     };
     return [...list].sort((a, b) => rank(a.collection.slug) - rank(b.collection.slug));
-  }, [holdings, query, sets, hidden, pinned]);
+  }, [holdings, query, hidden, pinned]);
 
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -174,7 +171,10 @@ export default function CollectionPage() {
           hint: `${h.owned.length} of ${formatCompact(collectionSize(h.collection))}`,
         })),
       selected: sets,
-      onChange: setSets,
+      onChange: (next) => {
+        selection.clear();
+        setSets(next);
+      },
     },
     {
       id: 'rarity',
@@ -182,7 +182,10 @@ export default function CollectionPage() {
       icon: Sparkles,
       options: rarityLabels.map((r) => ({ value: r, label: r, art: <RarityDot label={r} /> })),
       selected: rarities,
-      onChange: setRarities,
+      onChange: (next) => {
+        selection.clear();
+        setRarities(next);
+      },
     },
     {
       id: 'sort',
@@ -240,7 +243,10 @@ export default function CollectionPage() {
               className="min-w-0 flex-1"
               value={query}
               onChange={setQuery}
-              onFocus={() => setSearching(true)}
+              onFocus={() => {
+                selection.stop();
+                setSearching(true);
+              }}
               onCancel={() => {
                 setQuery('');
                 setSearching(false);
@@ -275,7 +281,10 @@ export default function CollectionPage() {
               <button
                 key={id}
                 type="button"
-                onClick={() => setTab(id)}
+                onClick={() => {
+                  if (tab !== id) selection.stop();
+                  setTab(id);
+                }}
                 className={cn(
                   'flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-[0.85rem] font-semibold transition-colors',
                   tab === id
@@ -304,7 +313,12 @@ export default function CollectionPage() {
                   what this view does is turn pages. */}
               <ViewToggle
                 active={view === 'album'}
-                onClick={() => setView('album')}
+                onClick={() => {
+                  selection.stop();
+                  setSets([]);
+                  setRarities([]);
+                  setView('album');
+                }}
                 label="Album"
                 icon={<BookOpen className="size-4" />}
               />
@@ -314,6 +328,7 @@ export default function CollectionPage() {
             <FilterPills
               pills={pills}
               onClear={() => {
+                selection.clear();
                 setSets([]);
                 setRarities([]);
               }}
@@ -379,7 +394,7 @@ export default function CollectionPage() {
             worth saying to somebody with an empty shelf. */}
             <MysteryRow />
 
-            {empty ? (
+            {empty && (tab !== 'folders' || album) ? (
               /**
                * The first screen a new deck shows.
                *
@@ -546,7 +561,20 @@ export default function CollectionPage() {
                 ) : null}
 
                 {tab === 'all' && !album ? (
-                  view === 'list' ? (
+                  !filteredItems.length ? (
+                    <EmptyState
+                      title="No matching collectibles"
+                      body="Try another collection or rarity."
+                      action={{
+                        label: 'Clear filters',
+                        onClick: () => {
+                          selection.stop();
+                          setSets([]);
+                          setRarities([]);
+                        },
+                      }}
+                    />
+                  ) : view === 'list' ? (
                     <Stagger className="flex flex-col gap-1.5" whenVisible>
                       {filteredItems.map((item, i) => (
                         <StaggerItem key={item.id} index={i}>
@@ -590,8 +618,11 @@ export default function CollectionPage() {
         open={newFolder}
         onOpenChange={setNewFolder}
         onCreated={(id) => {
-          if (!selection.ids.length) return;
-          fileInFolder(id, selection.ids, true);
+          if (selection.ids.length) fileInFolder(id, selection.ids, true);
+          if (album) setView('grid');
+          setTab('folders');
+          setQuery('');
+          setSearching(false);
           selection.stop();
         }}
       />

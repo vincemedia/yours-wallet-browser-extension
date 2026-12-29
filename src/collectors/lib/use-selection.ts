@@ -21,7 +21,8 @@ export function useSelection() {
     toggle: (id: string) =>
       setIds((current) => (current.includes(id) ? current.filter((i) => i !== id) : [...current, id])),
     /** Select every one of `all`, or clear if they are already all selected. */
-    toggleAll: (all: string[]) => setIds((current) => (current.length === all.length ? [] : all)),
+    toggleAll: (all: string[]) =>
+      setIds((current) => (all.length === current.length && all.every((id) => current.includes(id)) ? [] : all)),
     clear: () => setIds([]),
     start: () => setActive(true),
     stop: () => {

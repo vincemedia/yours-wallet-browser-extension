@@ -46,9 +46,9 @@ export function NewDeckSheet({ open, onOpenChange }: { open: boolean; onOpenChan
     setName('');
     onOpenChange(false);
     toast.success(`${clean} is yours`, {
-      description: 'Write its twelve words down before you put anything in it.',
+      description: 'This sample deck lasts until you leave Demo.',
       action: {
-        label: 'Back it up',
+        label: 'Sample backup',
         onClick: () => router.push('/settings/backups'),
       },
     });
@@ -88,7 +88,7 @@ export function NewDeckSheet({ open, onOpenChange }: { open: boolean; onOpenChan
 
       <p className="flex items-start gap-2.5 px-1 text-[0.76rem] leading-snug text-pretty text-muted-foreground">
         <KeyRound className="mt-px size-3.5 shrink-0" />
-        Both come out of the deck&apos;s own key. It gets twelve words of its own, waiting in Keys and backup.
+        This is a demo address. It cannot receive real payments.
       </p>
 
       <Button variant="brand" size="xl" className="mt-1 w-full" disabled={!clean} onClick={submit}>

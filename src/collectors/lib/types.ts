@@ -362,6 +362,7 @@ export interface Drop {
 }
 
 export interface Folder {
+  accountId: string;
   id: string;
   name: string;
   /** Collectible ids the user has filed here. */

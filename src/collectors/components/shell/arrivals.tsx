@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 import { ArrivalToast } from '@/components/shell/arrival-toast';
 import { nextArrival } from '@/lib/arrivals';
-import { useApp } from '@/lib/stores/app-store';
+import { useApp, useDeckListings } from '@/lib/stores/app-store';
 import { usePhaseStore } from '@/lib/stores/phase-store';
 import { useAccount } from '@/lib/use-account';
 
@@ -39,7 +39,7 @@ const MOST = 5;
 export function Arrivals() {
   const account = useAccount();
   const arrive = useApp((s) => s.arrive);
-  const listings = useApp((s) => s.myListings);
+  const listings = useDeckListings();
   const on = usePhaseStore((s) => s.arrivals);
   const empty = usePhaseStore((s) => s.emptyDeck);
 

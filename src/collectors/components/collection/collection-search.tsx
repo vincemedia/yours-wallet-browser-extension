@@ -9,7 +9,7 @@ import { Thumb } from '@/components/collectible/thumb';
 import { EmptyState } from '@/components/empty-state';
 import { getCollectible, traitStats } from '@/lib/data/collections';
 import { formatCompact } from '@/lib/format';
-import { useApp } from '@/lib/stores/app-store';
+import { useApp, useDeckFolders } from '@/lib/stores/app-store';
 import { useAccount, useLiveAccounts, useOwnedItems, type CollectionHolding } from '@/lib/use-account';
 import { useVisibleCollections } from '@/lib/use-hidden';
 import type { Collectible, Collection, Expansion } from '@/lib/types';
@@ -61,7 +61,7 @@ export function CollectionSearch({
   const account = useAccount();
   const decks = useLiveAccounts();
   const owned = useOwnedItems();
-  const folders = useApp((s) => s.folders);
+  const folders = useDeckFolders();
   const inspected = useApp((s) => s.inspected);
   const setAccount = useApp((s) => s.setAccount);
   const shelf = useVisibleCollections();

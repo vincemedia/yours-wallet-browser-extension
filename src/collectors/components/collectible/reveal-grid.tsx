@@ -307,7 +307,9 @@ function RevealedCard({
   const starred = Boolean(useApp((s) => s.showcase)[account.id]?.includes(item.id));
   // What this seller is currently asking, if anything — the button says so
   // rather than offering to list a thing that is already listed.
-  const myListing = useApp((s) => s.myListings.find((l) => l.collectibleId === item.id));
+  const myListing = useApp((s) =>
+    s.myListings.find((l) => l.accountId === s.activeAccountId && l.collectibleId === item.id),
+  );
   // Somebody's asking price is on it — theirs if it is not yours, yours if it
   // is. Either way the card should say so without being opened further.
   const showPrice = Boolean(myListing) || (!owned && listed);

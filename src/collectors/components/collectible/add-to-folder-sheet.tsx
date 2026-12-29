@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Check, Minus, Plus } from 'lucide-react';
 import { NewFolderSheet } from '@/components/collection/new-folder-sheet';
 import { BottomSheet } from '@/components/ui/bottom-sheet';
-import { useApp } from '@/lib/stores/app-store';
+import { useApp, useDeckFolders } from '@/lib/stores/app-store';
 import { cn } from '@/lib/utils';
 
 /**
@@ -24,7 +24,7 @@ export function AddToFolderSheet({
   onOpenChange: (open: boolean) => void;
   collectibleIds: string[];
 }) {
-  const folders = useApp((s) => s.folders);
+  const folders = useDeckFolders();
   const fileInFolder = useApp((s) => s.fileInFolder);
   const [creating, setCreating] = useState(false);
 

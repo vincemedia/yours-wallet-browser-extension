@@ -60,6 +60,14 @@ export function useAccount(): LiveAccount {
   );
 }
 
+// A deck can receive a token absent from its starting balances.
+const tokenTypes = new Map(accounts.flatMap((a) => a.assets.map((asset) => [asset.id, asset] as const)));
+function receivedTokens(base: Account, deltas: Record<string, number>) {
+  return [...tokenTypes.values()]
+    .filter((asset) => deltas[asset.id] > 0 && !base.assets.some((a) => a.id === asset.id))
+    .map((asset) => ({ ...asset, balance: 0 }));
+}
+
 interface Session {
   /** Decks made in the app, which the shipped catalogue has never heard of. */
   made: MadeDeck[];
@@ -89,7 +97,7 @@ interface Session {
  * at zero: an overdraft is not a state this product has, and the buy flow
  * refuses before it could happen anyway.
  */
-function liveAccount(id: string, session: Session): LiveAccount {
+export function liveAccount(id: string, session: Session): LiveAccount {
   const base = baseAccount(id, session.made);
   const gained = session.acquired[base.id] ?? [];
   const lost = new Set(session.sold[base.id] ?? []);
@@ -110,7 +118,7 @@ function liveAccount(id: string, session: Session): LiveAccount {
     // switch is about holdings, so a picture you chose yourself survives it;
     // a card you are wearing does not, because you are not holding it.
     avatarImage: session.avatars[base.id],
-    assets: base.assets.map((asset) => ({
+    assets: [...base.assets, ...receivedTokens(base, deltas)].map((asset) => ({
       ...asset,
       balance: session.empty ? 0 : Math.max(0, asset.balance + (deltas[asset.id] ?? 0)),
     })),

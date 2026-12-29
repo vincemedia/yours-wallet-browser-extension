@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { notFound } from '@/navigation';
+import { Navigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ArrowLeftRight, CheckCheck, FolderMinus, FolderPlus, Pencil, Printer, Trash2 } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
@@ -17,7 +17,7 @@ import { Switch } from '@/components/ui/switch';
 import { getCollectible } from '@/lib/data/collections';
 import { formatUsd } from '@/lib/format';
 import { valueOfIds } from '@/lib/portfolio';
-import { useApp } from '@/lib/stores/app-store';
+import { useApp, useDeckFolders } from '@/lib/stores/app-store';
 import { useAccount } from '@/lib/use-account';
 import { useSelection } from '@/lib/use-selection';
 import { useRouter } from '@/navigation';
@@ -35,7 +35,7 @@ export default function FolderPage({ params }: { params: { id: string } }) {
   const { id } = params;
   const router = useRouter();
   const account = useAccount();
-  const folders = useApp((s) => s.folders);
+  const folders = useDeckFolders();
   const setFolderTrade = useApp((s) => s.setFolderTrade);
   const renameFolder = useApp((s) => s.renameFolder);
   const deleteFolder = useApp((s) => s.deleteFolder);
@@ -48,7 +48,7 @@ export default function FolderPage({ params }: { params: { id: string } }) {
   const selection = useSelection();
 
   const folder = folders.find((f) => f.id === id);
-  if (!folder) notFound();
+  if (!folder) return <Navigate replace to="/collection" />;
 
   const items = folder.items.map(getCollectible).filter(Boolean) as Collectible[];
   const value = valueOfIds(folder.items);
@@ -179,7 +179,7 @@ export default function FolderPage({ params }: { params: { id: string } }) {
             deleteFolder(folder.id);
             setEditing(false);
             toast.success('Folder deleted', { description: folder.name });
-            router.push('/collection');
+            router.replace('/collection');
           }}
         >
           <Trash2 className="size-4" />

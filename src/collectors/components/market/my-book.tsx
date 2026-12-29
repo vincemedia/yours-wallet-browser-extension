@@ -6,7 +6,7 @@ import { X } from 'lucide-react';
 import { getCollectible, getCollection } from '@/lib/data/collections';
 import { marketStats, usd } from '@/lib/data/market';
 import { formatBsv, formatPercent, formatUsd, timeAgo } from '@/lib/format';
-import { useApp } from '@/lib/stores/app-store';
+import { useApp, useDeckListings, useDeckOffers } from '@/lib/stores/app-store';
 import { cn } from '@/lib/utils';
 
 /**
@@ -17,8 +17,8 @@ import { cn } from '@/lib/utils';
  * the opposite of what a marketplace should be telling you.
  */
 export function MyBook() {
-  const myOffers = useApp((s) => s.myOffers);
-  const myListings = useApp((s) => s.myListings);
+  const myOffers = useDeckOffers();
+  const myListings = useDeckListings();
   const cancelOffer = useApp((s) => s.cancelOffer);
   const cancelListing = useApp((s) => s.cancelListing);
 

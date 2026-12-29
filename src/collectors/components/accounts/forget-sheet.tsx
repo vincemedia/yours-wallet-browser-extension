@@ -36,7 +36,7 @@ export function ForgetSheet({
 }) {
   const router = useRouter();
   const forgetDeck = useApp((s) => s.forgetDeck);
-  const rememberDecks = useApp((s) => s.rememberDecks);
+  const rememberDeck = useApp((s) => s.rememberDeck);
   const [going, setGoing] = useState(false);
 
   const owns = [...account.ownedIds];
@@ -49,8 +49,8 @@ export function ForgetSheet({
       onOpenChange(false);
       setGoing(false);
       toast.success(`${account.name} put away`, {
-        description: 'The keys are untouched. Nothing has left the chain.',
-        action: { label: 'Undo', onClick: rememberDecks },
+        description: 'The other demo decks are unchanged.',
+        action: { label: 'Undo', onClick: () => rememberDeck(account.id) },
       });
       router.push('/decks');
     }, 900);
@@ -92,8 +92,7 @@ export function ForgetSheet({
 
         <p className="flex items-start gap-2.5 rounded-2xl bg-surface px-3.5 py-3 text-[0.78rem] leading-snug text-pretty text-muted-foreground">
           <KeyRound className="mt-0.5 size-4 shrink-0" />
-          Forgetting a deck hides it here. The address, its keys and everything in it are untouched. Add it back any
-          time from your backup.
+          This hides the deck in this Demo session. Choose Undo to bring it back.
         </p>
 
         <div className="flex gap-2">

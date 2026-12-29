@@ -14,7 +14,7 @@ import { getCollection } from '@/lib/data/collections';
 import { quote } from '@/lib/data/fees';
 import { askingPrice, marketStats, usd } from '@/lib/data/market';
 import { formatBsv, formatPercent, formatUsd } from '@/lib/format';
-import { useApp } from '@/lib/stores/app-store';
+import { useApp, useDeckListings } from '@/lib/stores/app-store';
 import type { Collectible } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
@@ -58,7 +58,7 @@ export function ListSheet({
 }) {
   const listItem = useApp((s) => s.listItem);
   const cancelListing = useApp((s) => s.cancelListing);
-  const myListings = useApp((s) => s.myListings);
+  const myListings = useDeckListings();
   const [price, setPrice] = useState<number | null>(null);
 
   if (!item) return null;

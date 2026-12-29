@@ -26,7 +26,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { collections, getCollectible } from '@/lib/data/collections';
 import { traders } from '@/lib/data/market';
-import { useApp } from '@/lib/stores/app-store';
+import { useApp, useDeckFolders } from '@/lib/stores/app-store';
 import { useAccount, useLiveAccounts } from '@/lib/use-account';
 import { useFinder } from '@/lib/use-finder';
 import type { Collectible } from '@/lib/types';
@@ -129,7 +129,7 @@ export function Finder() {
 
   const account = useAccount();
   const decks = useLiveAccounts();
-  const folders = useApp((s) => s.folders);
+  const folders = useDeckFolders();
   const setAccount = useApp((s) => s.setAccount);
   // Cleared on the way out rather than on the way in, so reopening is a fresh
   // search — which is what every palette anybody has used does.
