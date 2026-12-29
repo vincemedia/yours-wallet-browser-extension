@@ -4,45 +4,29 @@
 
 # Yours Wallet
 
-**Browse your collectibles like a box of cards. Send and receive BSV from the same Chrome wallet.**
+**Send and receive BSV, manage tokens and collectibles, and connect to apps in Chrome.**
 
-**[Watch a pack open in five seconds →](docs/ux-refresh.md#open-your-first-pack)**
+[Install](#install-the-extension) · [Create a wallet](#create-a-wallet) · [Import keys](#import-keys) · [Developers](#build-with-yours)
 
-[Try the demo in Chrome](#try-the-demo-in-chrome) · [Connect an app](docs/provider-api.md) · [Explore the code](#build-with-yours)
+[![Yours Wallet tour showing Catalog, Collection, Cash, Decks, wallet creation, private key import, Apps and backup settings.](docs/images/wallet-tour.gif)](https://raw.githubusercontent.com/vincemedia/yours-wallet-browser-extension/ux-refresh/docs/images/wallet-tour.mp4)
+
+[Download the tour (MP4)](https://raw.githubusercontent.com/vincemedia/yours-wallet-browser-extension/ux-refresh/docs/images/wallet-tour.mp4) · [Illustrated guide](docs/ux-refresh.md)
 
 </div>
 
-A friend asks, **“Can you show me that card with the pink sunset and the sunglasses?”**
+## Explore the wallet
 
-You remember the artwork, but which set was it in?
+A fresh install opens in **Demo**. Try the controls with sample balances and collectibles before you create an account. Choose **Set up wallet** when you’re ready. Leaving Demo clears the sample session.
 
-In Yours, each account is a **deck**. The Flexfolio demo deck holds **127 collectibles across nine sets**. Open it and you’ll spot _Vapor Pepe_ right on top. Flip the card to see the set name, _Counterfeit Rares_.
+- **Cash** shows your BSV, BSV-21 tokens and MNEE. Choose **Send** to make a payment or **Receive** to display your address and QR code.
+- **Collection** opens as an album. Search by name, set or outpoint, organize items into folders or transfer several together.
+- **Decks** is the tab with your account name. Preview the last artwork loaded for each account, then choose **Switch** to use a different one.
+- **Catalog** shows public 1Sat Ordinals listings and completed sales on Mainnet. You can [cancel an existing listing](docs/ordlock-listing-disable.md) in Collection. New listings are disabled.
+- **Apps** replaces Demo’s **Community** tab in the live wallet. Review connected sites, revoke permissions or open tools such as the transaction decoder.
 
-<table>
-<tr>
-<th width="33%">Open deck</th>
-<th width="33%">Pick a card</th>
-<th width="33%">Flip it over</th>
-</tr>
-<tr>
-<td align="center"><a href="docs/images/flexfolio.png"><img src="docs/images/flexfolio.png" width="248" alt="The open Flexfolio deck box in Demo, with 127 collectibles across nine sets and a View cards button."></a></td>
-<td align="center"><a href="docs/images/vapor-pepe.png"><img src="docs/images/vapor-pepe.png" width="248" alt="Vapor Pepe wearing sunglasses against a pink sunset, shown as card 1 of 127."></a></td>
-<td align="center"><a href="docs/images/counterfeit-rares.png"><img src="docs/images/counterfeit-rares.png" width="248" alt="The reverse of Vapor Pepe shows the Counterfeit Rares set name."></a></td>
-</tr>
-</table>
+Use the toolbar popup for a quick payment, or choose **Wallet view → Open in side panel** to keep Yours beside the site you’re using.
 
-## Inside your wallet
-
-**Which account holds that card?** After unlocking, open the tab with your account name. You can preview the last artwork loaded for each deck without switching accounts. Choose **Switch** when you’re ready to use one.
-
-- **Collection** opens as an album. Search by name, set or outpoint, group favorites into folders, or select several collectibles to transfer together.
-- **Cash** brings BSV, BSV-21 tokens and MNEE together. Send a payment or check your BSV and MNEE history. Use **Receive** to show your address and QR code.
-- **Catalog** shows public 1Sat Ordinals listings and completed sales on Mainnet. Browsing is read-only. You can [cancel an existing listing](docs/ordlock-listing-disable.md) from Collection.
-- **Apps** lets you review connected sites, revoke permissions and open tools such as the transaction decoder.
-
-Keep the wallet beside a site with **Wallet view → Open in side panel**, or use the toolbar popup for a quick payment.
-
-## Try the demo in Chrome
+## Install the extension
 
 For the version shown here, build [`ux-refresh`](https://github.com/vincemedia/yours-wallet-browser-extension/tree/ux-refresh) from this fork. The [Chrome Web Store listing](https://chromewebstore.google.com/detail/yours-wallet/mlbnicldlpdimbjdcncnklfempedeipj) is for the [upstream Yours Wallet](https://github.com/yours-org/yours-wallet).
 
@@ -58,11 +42,25 @@ bun run verify:build
 
 1. In a separate Chrome profile, open `chrome://extensions` and enable **Developer mode**. Running two copies of Yours in one profile can cause duplicate prompts.
 2. Choose **Load unpacked** and select the generated `build/` folder.
-3. Open Yours. A fresh install starts in **Demo**. Choose **Flexfolio**, tap the deck box and select **View cards**. Tap the card to flip it.
+3. Open Yours from the Chrome toolbar. Choose **Set up wallet** to create a wallet or bring an existing one into Yours.
 
-Demo uses sample data. You can [open a pack](docs/ux-refresh.md#open-your-first-pack) or try a trade without creating a wallet or moving funds. Leaving Demo clears the session.
+**Mainnet is the default.** The tour uses disposable Testnet accounts. For an existing wallet, match its original network.
 
-**Ready for your own deck?** Choose **Set up wallet** to create or restore an account. Mainnet is the default. Choose Testnet for testing. Review **Settings → Wallet Backup** for key exports, a master backup and transaction history storage.
+## Create a wallet
+
+1. From Demo, choose **Set up wallet → Create New Wallet**. Set and confirm a password of at least eight characters.
+2. Check the network and choose **Generate Seed**.
+3. Write down all 12 recovery words in order and store them privately. Once you’ve saved them, choose **Next → Enter**.
+
+## Import keys
+
+1. From Demo, choose **Set up wallet → Restore Wallet → Restore with private key**.
+2. Enter both the **Pay** and **Ord** private keys in Wallet Import Format (WIF). Include the **Identity** WIF if you have one. Choose **Next**.
+3. Set and confirm your password, match the original wallet’s network and choose **Finish → Enter**.
+
+**Have recovery words instead?** Under **Restore Wallet**, choose the wallet that created them. For a Yours phrase, choose **Yours**. See the [restore options](docs/ux-refresh.md#other-backups) for 1Sat JSON, master backups and USB keys.
+
+Keep recovery words and private keys out of screenshots, messages and issue reports. After setup, review **Settings → Wallet Backup** for key exports and transaction history storage.
 
 ## Build with Yours
 

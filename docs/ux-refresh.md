@@ -1,27 +1,63 @@
-# A first look at Yours Wallet
+# Yours Wallet walkthrough
 
-## Open your first pack
+[Download the captioned tour](images/wallet-tour.mp4) or [install the extension in Chrome](../README.md#install-the-extension) to follow along. The first section uses sample data. The two setup examples use separate, unfunded Testnet accounts.
 
-Flexfolio starts with **127 collectibles and three unopened packs**. Here’s what happens when you open one in Demo.
+## 0:00 · Explore the main views
+
+Open **Catalog** to browse the market, then **Collection** to turn the pages of your album. In **Cash**, check balances and locate **Send** and **Receive**. The tab with your account name opens **Decks**. Choose a box to preview its contents.
+
+On a fresh install, **Set up wallet** closes Demo and brings you to the two choices below. Choose the one that matches what you have. If you already have an unlocked wallet, choose **Switch decks → Restore / Import** to add an existing account.
 
 <table>
 <tr>
-<th width="50%">Tear the wrapper</th>
-<th width="50%">Inspect the card</th>
+<th width="50%">Choose a setup path</th>
+<th width="50%">Create a wallet</th>
 </tr>
 <tr>
-<td align="center"><a href="images/open-a-pack.gif"><img src="images/open-a-pack.gif" width="280" alt="Five-second Demo recording of a sealed pack opening to reveal Twetch number 58."></a></td>
-<td align="center"><a href="images/twetch-58.png"><img src="images/twetch-58.png" width="280" alt="The Twetch number 58 detail screen reads In your collection and Held by You."></a></td>
+<td align="center"><a href="images/setup.png"><img src="images/setup.png" width="280" alt="Setup screen with Create New Wallet, Restore Wallet and Try the demo."></a></td>
+<td align="center"><a href="images/create-wallet.png"><img src="images/create-wallet.png" width="280" alt="Create password screen showing the network selector and Generate Seed button. Testnet is selected for this example."></a></td>
 </tr>
 </table>
 
-[Load the extension in Chrome](../README.md#try-the-demo-in-chrome), then follow along in **Demo**. If you already have an unlocked wallet, open the tab with your account name and choose **Try the demo**.
+## 0:17 · Create a new wallet
 
-1. Choose **Collection** in the bottom bar. The **3 packs** row sits above the album.
-2. Choose **3 packs** and then **Tear it open**. The first pack reveals **Twetch #58**.
-3. Choose **Inspect**. The card now says **Held by You**. Return to **Collection** to find 128 collectibles and two unopened packs.
+1. Choose **Create New Wallet**. You can give the account a name to recognize it later in Decks.
+2. Enter the same password twice, using at least eight characters. Mainnet is selected by default. Switch to **Testnet** to follow the example.
+3. Choose **Generate Seed**. Write down all 12 recovery words in the order shown. Keep the copy private. The video masks the words.
+4. Choose **Next**. When **Wallet Ready!** appears, choose **Enter**.
 
-The cards, prices and trades in this example are simulated. To reset a fresh install’s Demo, choose **Set up wallet** and then **Try the demo**. If you opened Demo from an existing account, choose **Back to wallet**.
+## 0:32 · Import existing private keys
+
+Start here if you already have WIF keys. You can go directly from the setup screen to **Restore Wallet**.
+
+<table>
+<tr>
+<th width="50%">Choose the backup type</th>
+<th width="50%">Enter your keys</th>
+</tr>
+<tr>
+<td align="center"><a href="images/restore-wallet.png"><img src="images/restore-wallet.png" width="280" alt="Restore a Wallet lists wallet providers and Restore with private key."></a></td>
+<td align="center"><a href="images/import-keys.png"><img src="images/import-keys.png" width="280" alt="Empty Pay, Ord and Identity WIF fields with Next and Upload 1Sat JSON buttons."></a></td>
+</tr>
+</table>
+
+1. Choose **Restore Wallet → Restore with private key**. The fields display what you type, so stop screen sharing or recording before entering anything.
+2. Enter your payment key in **Pay WIF private key** and your ordinals key in **Ord WIF private key**. Both are required. If your backup includes an **Identity** key, enter it too.
+3. Choose **Next**. Set and confirm a password of at least eight characters. Select the network the wallet originally used.
+4. Choose **Finish**. When **Wallet Imported!** appears, choose **Enter**.
+
+### Other backups
+
+- **Recovery words** — Choose the original wallet under **Restore Wallet**. For Yours, choose **Yours**, enter the words in order and choose **Next**. Set your password, check the network and choose **Finish → Enter**.
+- **1Sat JSON** — Choose **Restore with private key → Upload 1Sat JSON**. The file must contain Pay and Ord keys. If it contains a seed phrase, use the recovery words flow instead.
+- **Master backup** — Choose **Restore from master backup** and follow the file prompts.
+- **USB key** — Choose **Restore from USB key** on a supported device. See the [USB key guide](usb-key-security.md).
+
+## 0:52 · Manage apps and backups
+
+Open **Apps → Connected apps** to review permissions. Choose the gear to open **Settings → Wallet Backup**. You’ll find remote storage, master backup and key export options there.
+
+To revisit Demo from an unlocked wallet, open the tab with your account name and choose **Try the demo**. Choose **Back to wallet** when you’re done.
 
 ## Use the popup or side panel
 
