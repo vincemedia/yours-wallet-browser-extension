@@ -106,6 +106,7 @@ async function dumpSwState(worker: WebWorker): Promise<void> {
 
 async function hasWalletUi(page: Page): Promise<boolean> {
   const text = await page.evaluate(() => document.body.innerText);
+  if (text.includes('Set up wallet')) return false;
   if (text.includes('Create New Wallet')) return false;
   if (text.includes('Create password')) return false;
   return true;
@@ -113,6 +114,10 @@ async function hasWalletUi(page: Page): Promise<boolean> {
 
 async function createWallet(page: Page, secrets: Secrets): Promise<Secrets> {
   console.log('[ui] creating wallet…');
+  await page.evaluate(() => {
+    const setup = [...document.querySelectorAll('button')].find((b) => b.textContent?.includes('Set up wallet'));
+    setup?.click();
+  });
   await page.waitForFunction(() => document.body.innerText.includes('Create New Wallet'), {
     timeout: 20_000,
   });

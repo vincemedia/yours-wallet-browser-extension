@@ -56,7 +56,7 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
   const { keysService, chromeStorageService } = useServiceContext();
   const [accountName, setAccountName] = useState('');
   const [iconURL, setIconURL] = useState('');
-  const [network, setNetwork] = useState(NetWork.Mainnet);
+  const [network, setNetwork] = useState(NetWork.Testnet);
   const hiddenYoursFileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {

@@ -44,7 +44,7 @@ export const CreateAccount = ({ onNavigateBack, newWallet = false }: CreateAccou
   const [accountName, setAccountName] = useState('');
   const [iconURL, setIconURL] = useState('');
   const [copied, setCopied] = useState(false);
-  const [network, setNetwork] = useState(NetWork.Mainnet);
+  const [network, setNetwork] = useState(NetWork.Testnet);
 
   useEffect(() => {
     newWallet && hideMenu();

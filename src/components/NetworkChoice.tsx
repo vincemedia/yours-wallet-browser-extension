@@ -19,6 +19,7 @@ export const NetworkChoice = ({
     return (
       <button
         type="button"
+        aria-pressed={selected}
         onClick={() => onChange(value)}
         className="flex-1 rounded-lg py-2 text-xs font-semibold"
         style={{

@@ -45,7 +45,7 @@ export const ImportAccount = ({ onNavigateBack, newWallet = false }: ImportAccou
   const hiddenFileInput = useRef<HTMLInputElement>(null);
   const [accountName, setAccountName] = useState('');
   const [iconURL, setIconURL] = useState('');
-  const [network, setNetwork] = useState(NetWork.Mainnet);
+  const [network, setNetwork] = useState(NetWork.Testnet);
 
   useEffect(() => {
     newWallet && hideMenu();
