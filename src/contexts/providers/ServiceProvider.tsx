@@ -37,6 +37,7 @@ const initializeServices = async (onUsbRemoved: () => void) => {
 export const ServiceProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [services, setServices] = useState<Partial<ServiceContextProps>>({});
   const [isLocked, setIsLocked] = useState<boolean>(true); // Start locked until checkLockState runs
+  const [failed, setFailed] = useState(false);
   const [isReady, setIsReady] = useState<boolean>(false);
   const [isSwitchingAccount, setIsSwitchingAccount] = useState<boolean>(false);
   const prevIsLockedRef = useRef<boolean | null>(null);
@@ -44,8 +45,7 @@ export const ServiceProvider: React.FC<{ children: ReactNode }> = ({ children })
   useEffect(() => {
     if (services?.chromeStorageService) {
       const timestamp = Date.now();
-      const twentyMinutesAgo = timestamp - 20 * 60 * 1000;
-      services.chromeStorageService.update({ lastActiveTime: isLocked ? twentyMinutesAgo : timestamp, isLocked });
+      services.chromeStorageService.update({ lastActiveTime: isLocked ? 0 : timestamp, isLocked });
       // Notify background to destroy decrypted keys only on actual lock transitions,
       // not on initial render (where isLocked starts as true before checkLockState runs)
       if (isLocked && prevIsLockedRef.current === false) {
@@ -60,7 +60,7 @@ export const ServiceProvider: React.FC<{ children: ReactNode }> = ({ children })
       try {
         const initializedServices = await initializeServices(() => lockRef.current());
         const { chromeStorageService, apiContext } = initializedServices;
-        const { account, lastActiveTime } = chromeStorageService.getCurrentAccountObject();
+        const { account, lastActiveTime, isLocked: storedLock } = chromeStorageService.getCurrentAccountObject();
 
         // Unlocked only with session passKey AND within inactivity window.
         // lastActiveTime alone must not unlock (passKey is cleared on restart).
@@ -69,8 +69,8 @@ export const ServiceProvider: React.FC<{ children: ReactNode }> = ({ children })
         } else {
           const passKey = await chromeStorageService.getPassKey();
           const withinTimeout =
-            !!lastActiveTime && Date.now() - Number(lastActiveTime) <= chromeStorageService.getLockTimeout();
-          setIsLocked(!(passKey && withinTimeout));
+            !!lastActiveTime && Date.now() - Number(lastActiveTime) < chromeStorageService.getLockTimeout();
+          setIsLocked(!!storedLock || !(passKey && withinTimeout));
         }
 
         if (account) {
@@ -82,6 +82,7 @@ export const ServiceProvider: React.FC<{ children: ReactNode }> = ({ children })
         setIsReady(true);
       } catch (error) {
         console.error('Error initializing services:', error);
+        setFailed(true);
       }
     };
     initServices();
@@ -119,9 +120,9 @@ export const ServiceProvider: React.FC<{ children: ReactNode }> = ({ children })
         }
 
         const passKey = await chromeStorageService.getPassKey();
-        const timedOut = !lastActiveTime || Date.now() - Number(lastActiveTime) > timeout;
+        const timedOut = !lastActiveTime || Date.now() - Number(lastActiveTime) >= timeout;
 
-        if (timedOut || !passKey) {
+        if (result.isLocked || timedOut || !passKey) {
           lockWallet();
         } else {
           setIsLocked(false);
@@ -139,6 +140,17 @@ export const ServiceProvider: React.FC<{ children: ReactNode }> = ({ children })
       clearInterval(interval);
     };
   }, [lockWallet, isReady, services]);
+
+  if (failed)
+    return (
+      <main className="mx-auto flex min-h-80 max-w-sm flex-col items-center justify-center gap-4 p-6 text-center">
+        <h1 className="text-xl font-bold">Wallet could not start</h1>
+        <p role="alert">Unable to load wallet storage. Reopen the wallet or try again.</p>
+        <button className="rounded-full bg-brand px-5 py-3 font-semibold" onClick={() => window.location.reload()}>
+          Retry
+        </button>
+      </main>
+    );
 
   return (
     <ServiceContext.Provider

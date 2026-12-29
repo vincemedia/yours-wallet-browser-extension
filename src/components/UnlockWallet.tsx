@@ -191,7 +191,7 @@ export const UnlockWallet = (props: UnlockWalletProps) => {
       // wallet without the marker.
       if (unlockedViaRecovery) await startUsbRecoverySession();
       const timestamp = Date.now();
-      await chromeStorageService.update({ lastActiveTime: timestamp });
+      await chromeStorageService.update({ lastActiveTime: timestamp, isLocked: false });
 
       try {
         const response = await sendMessageAsync<{ success: boolean; error?: string }>({
@@ -204,11 +204,17 @@ export const UnlockWallet = (props: UnlockWalletProps) => {
         console.error('Wallet unlock error:', error);
       }
 
+      // A second view can lock the wallet while initialization is in flight.
+      const { passKey } = await chrome.storage.session.get('passKey');
+      if (!passKey) {
+        failUnlock('Session ended. Please unlock again.');
+        return;
+      }
       onUnlock();
       // The key is gone: walk the user into rotation right away.
       if (unlockedViaRecovery && recoveryIntent === 'lost') void openUsbWindow('rotate', { viaRecovery: true });
     } else {
-      failUnlock(usbEnabled ? 'Incorrect password' : '');
+      failUnlock('Incorrect password');
     }
   };
 
@@ -322,7 +328,9 @@ export const UnlockWallet = (props: UnlockWalletProps) => {
       className="flex flex-col items-center justify-center text-center"
       style={{
         width: 'min(22.5rem, 94%)',
-        height: '33.75rem',
+        height: 'min(100%, 33.75rem)',
+        overflowY: 'auto',
+        justifyContent: 'safe center',
         backgroundColor: bg,
         color: contrast,
         zIndex: 100,
@@ -524,10 +532,11 @@ export const UnlockWallet = (props: UnlockWalletProps) => {
             onKeyDown={(e) => e.stopPropagation()}
           />
 
-          {usbEnabled && errorText && (
+          {errorText && (
             <motion.p
               initial={{ opacity: 0, y: -4 }}
               animate={{ opacity: 1, y: 0 }}
+              role="alert"
               className="text-xs -mt-1"
               style={{ color: danger }}
             >

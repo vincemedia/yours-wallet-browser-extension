@@ -43,21 +43,34 @@ export const App = () => {
   const [stale, setStale] = useState(false);
   const walletBg = theme.color.global.walletBackground;
 
-  useActivityDetector(isLocked, isReady, chromeStorageService);
+  useActivityDetector(isLocked || stale, isReady, chromeStorageService);
 
-  // Establish a port connection so the background knows the popup is open.
-  // Port disconnects automatically when the popup closes — no timers needed.
+  // Hidden tabs and stale views cannot host an unlock request. Let the
+  // worker open its dedicated prompt if no usable wallet is visible.
   useEffect(() => {
-    const port = chrome.runtime.connect({ name: 'extension-popup' });
-    return () => port.disconnect();
-  }, []);
+    if (stale) return;
+    let port: chrome.runtime.Port | undefined;
+    const syncVisibility = () => {
+      if (document.hidden) {
+        port?.disconnect();
+        port = undefined;
+      } else {
+        port ??= chrome.runtime.connect({ name: 'extension-popup' });
+      }
+    };
+    syncVisibility();
+    document.addEventListener('visibilitychange', syncVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', syncVisibility);
+      port?.disconnect();
+    };
+  }, [stale]);
 
-  // An expanded tab can stay open while the toolbar switches accounts.
+  // A locked panel or expanded tab may still have the previous deck’s network.
   // Stop showing the previous deck before its actions can run on a new one.
   useEffect(() => {
-    if (!isReady || isLocked || isSwitchingAccount) return;
+    if (!isReady || isSwitchingAccount) return;
     const identity = chromeStorageService.getCurrentAccountObject().selectedAccount;
-    if (!identity) return;
     const changed = (changes: Record<string, chrome.storage.StorageChange>, area: string) => {
       if (area === 'session' && changes.passKey?.oldValue && !changes.passKey.newValue) setIsLocked(true);
       if (area !== 'local' || !changes.selectedAccount || changes.selectedAccount.newValue === identity) return;
@@ -87,7 +100,7 @@ export const App = () => {
         className="flex items-center justify-center relative p-0"
         style={{
           width: fullHeight ? 'min(100vw, 28rem)' : '24.5rem',
-          height: fullHeight ? '100dvh' : '37.5rem',
+          height: fullHeight ? '100dvh' : 'min(100dvh, 37.5rem)',
           backgroundColor: walletBg,
         }}
       >
@@ -101,7 +114,7 @@ export const App = () => {
       className="flex items-center justify-center relative p-0"
       style={{
         width: fullHeight ? 'min(100vw, 28rem)' : '24.5rem',
-        height: fullHeight ? '100dvh' : '37.5rem',
+        height: fullHeight ? '100dvh' : 'min(100dvh, 37.5rem)',
         backgroundColor: walletBg,
       }}
     >

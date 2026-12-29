@@ -25,11 +25,11 @@ export const useActivityDetector = (
       await chromeStorageService.update({ lastActiveTime: timestamp });
     };
 
-    document.addEventListener('mousemove', handleActivity);
+    const inputs = ['pointermove', 'pointerdown', 'keydown', 'wheel'];
+    for (const event of inputs) document.addEventListener(event, handleActivity, { capture: true, passive: true });
 
     return () => {
-      document.removeEventListener('mousemove', handleActivity);
+      for (const event of inputs) document.removeEventListener(event, handleActivity, true);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isWalletLocked, isReady]);
+  }, [isWalletLocked, isReady, chromeStorageService]);
 };

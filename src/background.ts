@@ -352,10 +352,14 @@ const startupInitPromise = chromeStorageService
     // Only initialize wallet if it's within the active session window.
     // If locked (inactive or manual lock), keys stay encrypted until the user unlocks.
     await chromeStorageService.getAndSetStorage();
-    const { account, lastActiveTime } = chromeStorageService.getCurrentAccountObject();
+    const { account, lastActiveTime, isLocked } = chromeStorageService.getCurrentAccountObject();
     const passKey = await chromeStorageService.getPassKey();
     const isUnlocked =
-      passKey && account?.encryptedKeys && lastActiveTime && Date.now() - Number(lastActiveTime) < getInactivityLimit();
+      !isLocked &&
+      passKey &&
+      account?.encryptedKeys &&
+      lastActiveTime &&
+      Date.now() - Number(lastActiveTime) < getInactivityLimit();
 
     if (isUnlocked) {
       try {
@@ -1044,7 +1048,7 @@ if (isInServiceWorker) {
               .then(async (wallet) => {
                 // Mark wallet as unlocked in storage BEFORE resolving waiters,
                 // so requests resolved from the queue see the unlocked state.
-                await chromeStorageService.update({ isLocked: false, lastActiveTime: Date.now() });
+                if (wallet) await chromeStorageService.update({ isLocked: false, lastActiveTime: Date.now() });
 
                 sendResponse({ type: 'WALLET_UNLOCKED', success: !!wallet });
 
