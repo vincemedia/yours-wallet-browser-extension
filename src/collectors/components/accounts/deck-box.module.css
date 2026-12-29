@@ -1,0 +1,465 @@
+/* Use one orthographic projection for every panel. WebKit can flatten
+   nested 3D layers and project the edges of adjacent faces differently
+   with per-face perspective. The hinge is at (0,-53,-31). */
+@property --deck-angle {
+  syntax: '<angle>';
+  initial-value: 23deg;
+  inherits: true;
+}
+@property --deck-lid {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: true;
+}
+@property --deck-lift {
+  syntax: '<length>';
+  initial-value: 0px;
+  inherits: true;
+}
+@property --deck-view {
+  syntax: '<number>';
+  initial-value: 0;
+  inherits: true;
+}
+.box {
+  display: block;
+  position: relative;
+  width: 146px;
+  height: 202px;
+  pointer-events: none;
+  --deck-angle: 23deg;
+  --polish: 0.58;
+  --turn: calc(var(--deck-angle) + var(--yaw, 0) * 1deg);
+  --tilt: calc(-10deg - var(--deck-view) * 6deg + var(--pitch, 0) * 1deg);
+  --view: translateY(calc(var(--deck-view) * 17px)) scale(calc(1 - var(--deck-view) * 0.07)) rotateX(var(--tilt))
+    rotateY(var(--turn));
+  /* Camera direction in box coordinates. Use the animated pose for both
+     paint order and geometry, including while the box springs back. */
+  --toward-left: calc(sin(var(--turn)) * cos(var(--tilt)));
+  --toward-front: calc(cos(var(--turn)) * cos(var(--tilt)));
+  --toward-bottom: sin(var(--tilt));
+  --reverse: clamp(0, -10000 * var(--toward-front), 1);
+  transition:
+    --deck-angle var(--dur-slow) var(--ease-out-soft),
+    --deck-view var(--dur-slow) var(--ease-out-soft);
+  animation: arrive var(--dur-reveal) var(--ease-out-soft);
+}
+.box::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: #0009;
+  filter: blur(9px);
+  transform: translateX(calc(var(--toward-left) * -14px))
+    scaleX(calc(1 - 0.51 * max(sin(var(--turn)), -1 * sin(var(--turn)))));
+}
+@keyframes arrive {
+  from {
+    --deck-angle: 78deg;
+  }
+}
+.box[data-open='true'] {
+  --deck-angle: 12deg;
+  --deck-view: 1;
+}
+.body,
+.lid {
+  display: contents;
+}
+.lid {
+  --height: 48px;
+  --y: -77px;
+  --hinge: translate3d(0, -53px, -31px) rotateX(var(--deck-lid)) translate3d(0, 53px, 31px);
+  --lid-front: calc(var(--toward-front) * cos(var(--deck-lid)) - var(--toward-bottom) * sin(var(--deck-lid)));
+  --lid-top: calc(-1 * var(--toward-bottom) * cos(var(--deck-lid)) - var(--toward-front) * sin(var(--deck-lid)));
+  transition: --deck-lid 0.74s var(--ease-in-out-soft) 0.35s;
+}
+.box[data-open='true'] .lid {
+  --deck-lid: 103deg;
+  transition-delay: 0s;
+}
+.body,
+.back {
+  --height: 154px;
+  --y: 24px;
+}
+.face,
+.back,
+.rearLid,
+.top,
+.floor,
+.left,
+.right,
+.card {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 146px;
+  height: var(--height);
+  background: linear-gradient(120deg, #38383b, #121316 58%, #252629);
+  box-shadow:
+    inset 0 0 0 1px #ffffff42,
+    inset 0 0 9px #0008;
+  transform: var(--view) var(--hinge, rotateX(0deg)) var(--plane);
+}
+/* Inside walls sit behind the cards (3–7), outside walls in front.
+   A narrow opaque edge seals the antialiased joins at fractional scales. */
+.face,
+.back,
+.rearLid,
+.top,
+.floor,
+.left,
+.right {
+  --outside: clamp(0, 10000 * var(--facing), 1);
+  z-index: calc(10 * var(--outside));
+  outline: 0.5px solid #262629;
+}
+.face {
+  --facing: var(--lid-front, var(--toward-front));
+}
+.back,
+.rearLid {
+  --facing: calc(-1 * var(--lid-front, var(--toward-front)));
+}
+.left {
+  --facing: var(--toward-left);
+}
+.right {
+  --facing: calc(-1 * var(--toward-left));
+}
+.floor {
+  --facing: var(--toward-bottom);
+}
+.top {
+  --facing: var(--lid-top);
+}
+.print,
+.band,
+.fold,
+.face > svg {
+  opacity: var(--outside);
+}
+.face {
+  --plane: translate3d(0, var(--y), 31px);
+  overflow: hidden;
+}
+/* A single print goes round both back corners and under the nameplate.
+   The horizontal cuts are 15 / 62 / 146 / 62 / 15. */
+.print,
+.fold {
+  position: absolute;
+  width: 300px;
+  height: 264px;
+  left: -77px;
+  top: -62px;
+  background: #121316;
+}
+.print img,
+.fold img {
+  object-position: center 20%;
+}
+.fold {
+  left: -285px;
+  mask-image: linear-gradient(to right, transparent 285px, black 300px);
+}
+.fold + .fold {
+  left: 131px;
+  mask-image: linear-gradient(to right, black, transparent 15px);
+}
+.back .fold {
+  top: -110px;
+}
+.body .print,
+.back .print {
+  top: -110px;
+}
+.left .print {
+  left: -15px;
+}
+.right .print {
+  left: -223px;
+}
+.top {
+  overflow: hidden;
+}
+.top .print {
+  top: 0;
+  filter: brightness(0.72);
+}
+.box[data-finish='Matte'] {
+  --polish: 0.14;
+}
+.box[data-finish='Metallic'] {
+  --polish: 0.96;
+}
+.box[data-finish='Metallic'] .print::after {
+  background:
+    repeating-linear-gradient(0deg, #ffffff0a 0 1px, #00000008 1px 2px),
+    linear-gradient(115deg, #dee9fb44, transparent 40%, #dbfff22e 63%, #0006);
+}
+.body .face > svg,
+.band > svg {
+  filter: drop-shadow(0 1px 0 #000c) drop-shadow(0 -0.5px 0 #fff6);
+}
+.body .face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    inset 1px 0 1px #fff6,
+    inset -2px 0 2px #0006,
+    inset 0 2px 0 #ecdcca9c;
+}
+.box[data-open='true'] .body .face {
+  clip-path: polygon(0 0, 35% 0, 38% 3%, 42% 5%, 46% 6%, 54% 6%, 58% 5%, 62% 3%, 65% 0, 100% 0, 100% 100%, 0 100%);
+}
+.body .face::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -17px;
+  left: 35%;
+  width: 30%;
+  height: 28px;
+  border-radius: 50%;
+  box-shadow:
+    0 1px #efe2ca9c,
+    0 2px 3px #000a;
+  opacity: var(--deck-view);
+}
+.print::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, #ffffff38, transparent 46%), linear-gradient(transparent 62%, #000c);
+  box-shadow:
+    inset 0 0 0 1px #fff5,
+    inset 3px 0 3px -2px #fff8,
+    inset -2px 0 2px #0006;
+}
+.lid .face {
+  box-shadow: 0 2px 3px #000b;
+}
+.lid .face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    inset 0 -1px 0 #fff5,
+    inset 0 -3px 4px #0007;
+}
+.back,
+.rearLid,
+.left,
+.right {
+  overflow: hidden;
+}
+.back .print,
+.rearLid .print {
+  left: 0;
+  width: 146px;
+  background: linear-gradient(155deg, #0004, #06080cde), var(--tint-gradient, #29302e);
+}
+.bookplate {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 86%;
+  height: 86%;
+  padding: 6px;
+  border-radius: 3px;
+  color: #fff9;
+  box-shadow:
+    inset 0 0 0 1px #fff4,
+    0 1px 0 #0007,
+    inset 0 0 0 4px #0002;
+  opacity: var(--outside);
+}
+.bookplate span {
+  max-width: 100%;
+  font-size: 8px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  text-shadow: 0 1px 0 #000;
+}
+.rearLid {
+  --plane: translate3d(0, -77px, -31px) rotateY(180deg);
+}
+.left .print,
+.right .print {
+  filter: brightness(0.52);
+}
+.left::after,
+.right::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    inset 2px 0 2px #ffffff38,
+    inset -2px 0 2px #0007;
+}
+.band {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 54px;
+  background: #0004;
+  box-shadow:
+    0 1px #fff7,
+    0 -1px #fff7;
+}
+.band::before {
+  content: '';
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  transform: rotate(45deg);
+  box-shadow: inset 0 0 0 1px #fff8;
+}
+.back {
+  --plane: translate3d(0, 24px, -31px) rotateY(180deg);
+  display: grid;
+  place-items: center;
+}
+.left,
+.right {
+  width: 62px;
+}
+.left {
+  display: grid;
+  place-items: center;
+  --plane: translate3d(-73px, var(--y), 0) rotateY(-90deg);
+}
+.right {
+  --plane: translate3d(73px, var(--y), 0) rotateY(90deg);
+}
+.top,
+.floor {
+  height: 62px;
+}
+.top {
+  --plane: translateY(-101px) rotateX(90deg);
+}
+.floor {
+  --plane: translateY(101px) rotateX(-90deg);
+}
+.card {
+  --plane: translate3d(var(--offset), calc(15px + var(--deck-lift) - var(--pull, 0) * 1px), var(--depth));
+  width: 136px;
+  height: 164px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: #222;
+  box-shadow:
+    0 -1px #faf5e9,
+    0 -2px #867c74,
+    0 -3px #e1dccf,
+    0 -4px #524d47,
+    0 -6px 7px #0009;
+  transition: --deck-lift var(--dur-base) var(--ease-out-soft);
+}
+.card img {
+  object-position: center 12%;
+}
+.box[data-open='true'] .card {
+  --deck-lift: var(--lift);
+  transition: --deck-lift var(--dur-slow) var(--ease-spring) var(--wait);
+}
+.lid .top {
+  background: linear-gradient(#151416, #342f2c);
+  box-shadow:
+    inset 0 0 0 2px #918172,
+    inset 0 0 0 4px #392f2c,
+    inset 0 3px 15px 6px #000c;
+}
+/* Once the lid clears the rim, its inside and outside both pass behind
+   the stack when seen from the front, or in front when seen from behind. */
+.lid > * {
+  --clear: clamp(0, (0.5 - cos(var(--deck-lid))) * 100, 1);
+  z-index: calc(1 + var(--outside) + 10 * ((1 - var(--clear)) * var(--outside) + var(--clear) * var(--reverse)));
+}
+@media (prefers-reduced-motion: reduce) {
+  .box,
+  .box .lid,
+  .box .lid > *,
+  .box[data-open] .card {
+    animation: none;
+    transition: none;
+  }
+}
+
+.scale {
+  position: relative;
+  transform: scale(var(--box-scale, 1));
+  pointer-events: none;
+}
+.print::before {
+  opacity: var(--polish);
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(112deg, transparent 33%, #fcfff855 48%, transparent 59%);
+  transform: translateX(var(--sheen, -18%));
+}
+
+/* The two paper tabs unfold outwards from the rim as the lid clears it. */
+@property --tab-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: true;
+}
+.tabLeft,
+.tabRight {
+  --sign: -1;
+  --plane: translate3d(calc(var(--sign) * 73px), -53px, 0) rotateY(calc(var(--sign) * 90deg))
+    rotateX(calc(-1 * var(--tab-angle))) translateY(-12px);
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 60px;
+  height: 24px;
+  transform: var(--view) var(--plane);
+  z-index: calc(2 + 6 * clamp(0, -10000 * var(--sign) * var(--toward-left), 1));
+  background: linear-gradient(#494545, #272528 70%, #131414);
+  clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%);
+  box-shadow: inset 0 1px 0 #ffffff66;
+  transition: --tab-angle var(--dur-base) var(--ease-out-soft) 0.23s;
+}
+.tabRight {
+  --sign: 1;
+}
+.box[data-open='true'] :is(.tabLeft, .tabRight) {
+  --tab-angle: 69deg;
+  transition-delay: 0.52s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .box[data-open] :is(.tabLeft, .tabRight) {
+    transition: none;
+  }
+}
+.cardReverse {
+  position: absolute;
+  inset: 0;
+  opacity: var(--reverse);
+  border-radius: inherit;
+}
+.grip {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 32%;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}

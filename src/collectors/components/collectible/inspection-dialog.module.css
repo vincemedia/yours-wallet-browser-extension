@@ -1,0 +1,26 @@
+.studio {
+  background: radial-gradient(ellipse at 50% 42%, #292a2c, #151618 56%, #0e0f10 92%);
+}
+
+.studio [data-controls] {
+  position: relative;
+  z-index: 32;
+  transition: opacity var(--dur-quick) var(--ease-out-soft);
+}
+
+.studio[data-idle] [data-controls]:not(:has(:focus-visible)) {
+  pointer-events: none;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio [data-controls] {
+    transition: none;
+  }
+}
+
+/* Keep navigation readable over light artwork at high magnification. */
+.studio:has([data-zoomed]) [data-controls] {
+  border-radius: 1.5rem;
+  background: #101112da;
+}

@@ -1,0 +1,110 @@
+.back {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  transform: scaleX(-1);
+  container-type: size;
+  background:
+    radial-gradient(ellipse, transparent, #03070699),
+    linear-gradient(135deg, color-mix(in srgb, var(--ink) 50%, #283333), #0d1417 70%);
+  --line: color-mix(in srgb, var(--ink) 38%, #fcf3dd);
+  box-shadow:
+    inset 0 0 0 1px #fbf2de66,
+    inset 0 0 0 4px #06080777;
+}
+.back::before,
+.back::after {
+  position: absolute;
+  content: '';
+  inset: 4%;
+  border: 1px solid color-mix(in srgb, var(--line) 56%, transparent);
+  border-radius: 4%;
+}
+.back::after {
+  inset: 14% 8%;
+  opacity: 0.45;
+  background: repeating-radial-gradient(
+    ellipse closest-side,
+    transparent 0 6%,
+    var(--line) 6.2% 6.7%,
+    transparent 7% 9%
+  );
+  border-radius: 50%;
+}
+.back[data-pattern='1']::after {
+  border-radius: 48% 8%;
+  background: repeating-linear-gradient(55deg, transparent 0 2.5%, var(--line) 2.6% 2.8%);
+}
+.back[data-pattern='2']::after {
+  border-radius: 8% 48%;
+  background: repeating-conic-gradient(from 45deg, transparent 0 4deg, var(--line) 4.15deg 4.4deg);
+}
+.stamp,
+.seal {
+  position: absolute;
+  inset: 6% 9% auto;
+  color: var(--line);
+  font-size: min(3.1cqw, 4cqh);
+  font-weight: 700;
+  letter-spacing: 0.21em;
+  text-align: center;
+  text-transform: uppercase;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.stamp:last-child:not(:only-child) {
+  top: auto;
+  bottom: 6%;
+  transform: rotate(180deg);
+}
+.seal {
+  inset: 0;
+  margin: auto;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: min(48cqw, 46cqh);
+  height: min(48cqw, 46cqh);
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--ink) 30%, #10201c), #06110d 70%);
+  box-shadow:
+    inset 0 0 0 1px currentColor,
+    0 0 0 5px #0e1414,
+    0 0 0 6px currentColor,
+    0 6px 10px #0008;
+}
+.rim,
+.ink {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.rim {
+  padding: 1.6%;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.ink {
+  mix-blend-mode: soft-light;
+  mask-image: linear-gradient(#000 0 9%, transparent 16%, #000 36%, #000 52%, transparent 65% 78%, #000 88%);
+}
+.spectrum {
+  position: absolute;
+  inset: 0 -40%;
+  background: linear-gradient(
+    112deg,
+    transparent 28%,
+    #92d1ff 39%,
+    #e1ffe1 44%,
+    #fff 48%,
+    #f7c7fb 52%,
+    #ffedb0 58%,
+    transparent 70%
+  );
+}
