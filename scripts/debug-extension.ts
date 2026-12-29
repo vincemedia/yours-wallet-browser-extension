@@ -131,6 +131,16 @@ async function createWallet(page: Page, secrets: Secrets): Promise<Secrets> {
     timeout: 15_000,
   });
 
+  // Only create disposable testnet accounts in the debug profile.
+  await page.evaluate(() => {
+    const testnet = [...document.querySelectorAll('button')].find((b) => b.textContent === 'Testnet');
+    if (!testnet) throw new Error('Testnet option unavailable');
+    testnet.click();
+  });
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('button[aria-pressed=true]')].some((b) => b.textContent === 'Testnet'),
+  );
+
   const inputs = await page.$$('input');
   if (inputs.length < 4) {
     throw new Error(`Expected ≥4 inputs on create form, found ${inputs.length}`);
