@@ -11,6 +11,7 @@ import { Screen } from '@/components/shell/screen';
 import { BottomSheet } from '@/components/ui/bottom-sheet';
 import { Button } from '@/components/ui/button';
 import { formatToken, formatUsd } from '@/lib/format';
+import { amountError, roundAmount, displayAmount } from '@/lib/demo-amount';
 import { SPREAD, spreadOn } from '@/lib/data/swap';
 import { useApp } from '@/lib/stores/app-store';
 import { useAccount } from '@/lib/use-account';
@@ -63,13 +64,14 @@ function Swap() {
   const from = account.assets.find((a) => a.id === fromId) ?? account.assets[0];
   const to = account.assets.find((a) => a.id === toId) ?? account.assets[1];
 
-  const amount = Number(raw || 0);
+  const error = amountError(raw, from.decimals);
+  const amount = error ? 0 : Number(raw || 0) || 0;
   const grossUsd = amount * from.price;
   const { fee, net } = spreadOn(grossUsd);
-  const received = net / to.price;
+  const received = roundAmount(net / to.price, to.decimals);
   const rate = from.price / to.price;
-  const overdrawn = amount > from.balance;
-  const ready = amount > 0 && !overdrawn && from.id !== to.id;
+  const overdrawn = amount > roundAmount(from.balance, from.decimals);
+  const ready = amount > 0 && received > 0 && !overdrawn && from.id !== to.id;
 
   const field = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -78,11 +80,13 @@ function Swap() {
   }, []);
 
   function flip() {
+    setRaw('');
     setFromId(to.id);
     setToId(from.id);
   }
 
   function pick(id: string) {
+    if ((picking === 'from' && id !== from.id) || (picking === 'to' && id === from.id)) setRaw('');
     if (picking === 'from') {
       setFromId(id);
       if (id === toId) setToId(from.id);
@@ -126,7 +130,7 @@ function Swap() {
               <p className="text-[0.66rem] font-medium tracking-wide text-muted-foreground uppercase">You pay</p>
               <button
                 type="button"
-                onClick={() => setRaw(String(from.balance))}
+                onClick={() => setRaw(displayAmount(from.balance, from.decimals))}
                 className={cn(
                   'text-[0.72rem] tabular-nums transition-colors hover:text-foreground',
                   overdrawn ? 'font-semibold text-destructive' : 'text-muted-foreground',
@@ -140,15 +144,7 @@ function Swap() {
               <input
                 ref={field}
                 value={raw}
-                onChange={(e) =>
-                  setRaw(
-                    e.target.value
-                      .replace(/,/g, '.')
-                      .replace(/[^0-9.]/g, '')
-                      .replace(/(\..*)\./g, '$1')
-                      .slice(0, 12),
-                  )
-                }
+                onChange={(e) => setRaw(e.target.value.replace(',', '.'))}
                 inputMode="decimal"
                 enterKeyHint="done"
                 autoComplete="off"
@@ -194,13 +190,13 @@ function Swap() {
 
         <div className="grid grid-cols-3 gap-2">
           {PRESETS.map(({ label, share }) => {
-            const value = from.balance * share;
+            const value = roundAmount(from.balance * share, from.decimals);
             const on = amount > 0 && Math.abs(amount - value) < 1e-9;
             return (
               <button
                 key={label}
                 type="button"
-                onClick={() => setRaw(String(value))}
+                onClick={() => setRaw(displayAmount(value, from.decimals))}
                 aria-pressed={on}
                 className={cn(
                   'rounded-2xl py-2.5 text-[0.85rem] font-semibold transition-colors',
@@ -256,11 +252,13 @@ function Swap() {
 
         <Button variant="brand" size="xl" className="w-full" disabled={!ready} onClick={go}>
           <ArrowDownUp className="size-4" />
-          {overdrawn
-            ? `More ${from.ticker} than you hold`
-            : amount > 0
-              ? `Swap for ${formatToken(received, to.decimals)} ${to.ticker}`
-              : 'Enter an amount'}
+          {error || (amount > 0 && received === 0)
+            ? error || 'Below the smallest unit'
+            : overdrawn
+              ? `More ${from.ticker} than you hold`
+              : amount > 0
+                ? `Swap for ${formatToken(received, to.decimals)} ${to.ticker}`
+                : 'Enter an amount'}
         </Button>
       </div>
 

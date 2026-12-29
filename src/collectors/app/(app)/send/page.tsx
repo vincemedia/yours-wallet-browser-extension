@@ -1,4 +1,5 @@
 'use client';
+import { useScreenTimeout } from '@/lib/use-screen-timeout';
 
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import Image from '@/image';
@@ -32,7 +33,8 @@ import { Screen } from '@/components/shell/screen';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { askingPrice, traders } from '@/lib/data/market';
-import { formatToken, formatUsd } from '@/lib/format';
+import { amountError, roundAmount, displayAmount } from '@/lib/demo-amount';
+import { formatToken, formatUsd, shortAddress } from '@/lib/format';
 import { getCollectible, getCollection } from '@/lib/data/collections';
 import { handleOf, personaFor } from '@/lib/data/personas';
 import { useApp } from '@/lib/stores/app-store';
@@ -65,6 +67,7 @@ export default function SendPage() {
 }
 
 function Send() {
+  const later = useScreenTimeout();
   const params = useSearchParams();
   const router = useRouter();
   const account = useAccount();
@@ -85,8 +88,7 @@ function Send() {
    * on this screen are for.
    */
   const urlItem = params.get('item');
-  // Arriving from somebody's showcase, with them already picked. Names rather
-  // than handles, because that is what the recipient row is keyed on.
+  // Use the handle for showcase links and preserve the ID of a picked deck.
   const urlTo = params.get('to');
   const [mode, setMode] = useState<'cash' | 'item'>(urlItem || params.get('mode') === 'item' ? 'item' : 'cash');
   const [pickedId, setPickedId] = useState<string | null>(urlItem);
@@ -106,7 +108,16 @@ function Send() {
    * see it in BSV has not changed their mind about twenty dollars.
    */
   const [denom, setDenom] = useState<'asset' | 'usd'>('asset');
-  const [to, setTo] = useState<string | null>(urlTo ? (personaFor(urlTo)?.name ?? urlTo) : null);
+  const initialDeck = decks.find((d) => d.id !== account.id && d.handle.split('@')[0] === urlTo);
+  const [deckId, setDeckId] = useState(initialDeck?.id);
+  const [destination, setDestination] = useState<string | null>(
+    initialDeck?.name ?? (urlTo ? (personaFor(urlTo)?.name ?? urlTo) : null),
+  );
+  function chooseRecipient(name: string, id?: string) {
+    setDestination(name);
+    setDeckId(id);
+  }
+  const to = destination && destination.length > 32 ? shortAddress(destination, 10, 8) : destination;
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const giftWrap = useApp((s) => s.giftWrap);
@@ -128,8 +139,7 @@ function Send() {
   const roundUp = useApp((s) => s.roundUp);
 
   const asset = account.assets.find((a) => a.id === assetId) ?? account.assets[0];
-  // The recipient picker lists your own decks first, by name.
-  const ownDeck = decks.find((d) => d.id !== account.id && d.name === to);
+  const ownDeck = decks.find((d) => d.id === deckId && d.id !== account.id);
   const note = message.trim().slice(0, MESSAGE_MAX);
   // Everything this deck holds, for the picker. Sent, not swapped, so there
   // is no band and no spares rule — a present can be the only one you have.
@@ -150,80 +160,52 @@ function Send() {
     const id = window.requestAnimationFrame(() => field.current?.focus());
     return () => window.cancelAnimationFrame(id);
   }, [mode]);
-  const typed = Number(amount || 0);
-  // What leaves the deck, whichever unit it was entered in. Everything
-  // downstream of here is in the asset, because that is what moves.
-  const value = denom === 'usd' ? (asset.price ? typed / asset.price : 0) : typed;
-  const ready = mode === 'item' ? Boolean(item) && Boolean(to) : value > 0 && value <= asset.balance && Boolean(to);
-
-  /** The same money in the other unit, trimmed to something worth typing. */
-  function convert(next: 'asset' | 'usd'): string {
-    if (!typed || !asset.price) return amount;
-    const n = next === 'usd' ? typed * asset.price : typed / asset.price;
-    const places = next === 'usd' ? 2 : Math.min(asset.decimals, 8);
-    // No trailing zeros: the field is a thing somebody is still typing into,
-    // and "20.00000000" is a cursor eleven characters from where it wants to
-    // be.
-    return String(Number(n.toFixed(places)));
-  }
-
+  const error = amountError(amount, denom === 'usd' ? 2 : asset.decimals);
+  const typed = error ? 0 : Number(amount || 0) || 0;
+  // Preserve the exact asset quantity across display-only currency flips.
+  const [exact, setExact] = useState<number | null>(null);
+  const value = exact ?? (denom === 'usd' ? roundAmount(typed / asset.price, asset.decimals) : typed);
+  const ready =
+    !!destination &&
+    (!deckId || !!ownDeck) &&
+    (mode === 'item' ? !!item && account.ownedIds.has(item.id) : !error && value > 0 && value <= asset.balance);
   function flip() {
-    const next = denom === 'asset' ? 'usd' : 'asset';
-    setAmount(convert(next));
-    setDenom(next);
+    if (error) return;
+    const usd = denom === 'asset';
+    setExact(value);
+    setAmount(typed || value ? displayAmount(usd ? value * asset.price : value, usd ? 2 : asset.decimals) : '');
+    setDenom(usd ? 'usd' : 'asset');
     field.current?.focus();
   }
-  const recipient = to ? personaFor(handleOf(to) ?? '') : undefined;
-
-  /**
-   * The amount, on the way in.
-   *
-   * A free-text field pointed at money has to refuse everything that is not
-   * money, and do it while somebody is mid-type: a comma where a point should
-   * be, a second point, a pasted price with a currency symbol on it.
-   */
-  function clean(next: string): string {
-    const only = next.replace(/,/g, '.').replace(/[^0-9.]/g, '');
-    const [head, ...rest] = only.split('.');
-    const joined = rest.length ? `${head}.${rest.join('')}` : head;
-    return joined.slice(0, 12);
-  }
-
-  /**
-   * Wrapped, the broadcast waits for the wrapping.
-   *
-   * The pack closes, crimps and turns before anything is on its way, because
-   * the order matters: you wrap a thing and then you send it. Bare, it is the
-   * one second it always was.
-   */
+  const recipient = ownDeck ?? (to ? personaFor(handleOf(to) ?? '') : undefined);
+  const confirmed = useRef(false);
   function confirm() {
+    if (!ready || confirmed.current || !destination) return;
+    confirmed.current = true;
+    // Confirm once. Navigating away cancels the animation and redirect only.
+    if (item) {
+      if (ownDeck) move(account.id, ownDeck.id, [item.id]);
+      else handOver(account.id, item.id, destination, note);
+    } else if (ownDeck) moveCash(account.id, ownDeck.id, asset.id, value, note);
+    else charge(account.id, asset.id, value, note || 'To ' + to, destination);
     setSending(true);
     if (wrapping) {
-      window.setTimeout(() => setPhase('closing'), 120);
-      window.setTimeout(() => setPhase('sealed'), 900);
-      window.setTimeout(() => setPhase('turned'), 1250);
+      later(() => setPhase('closing'), 120);
+      later(() => setPhase('sealed'), 900);
+      later(() => setPhase('turned'), 1250);
     }
     const broadcast = wrapping ? 2100 : 1000;
 
-    window.setTimeout(() => {
+    later(() => {
       setSending(false);
       setSent(true);
       if (item) {
-        // Your own deck is not a counterparty. Handing it over would file the
-        // card as gone and give it to nobody, which is how a collectible sent
-        // to your own trading deck used to leave the wallet altogether.
-        if (ownDeck) move(account.id, ownDeck.id, [item.id]);
-        else handOver(account.id, item.id, to ?? undefined, note);
         toast.custom(() => <SentToast item={item} recipient={recipient} to={to ?? ''} wrapped={wrapping} />, {
           duration: 5000,
         });
-        window.setTimeout(() => router.push(`/collection/${item.collection}`), 2200);
+        later(() => router.push(`/collection/${item.collection}`), 2200);
         return;
       }
-      // Money that leaves has to leave. Without this the Cash tab reported
-      // the same balance after a send as before it.
-      if (ownDeck) moveCash(account.id, ownDeck.id, asset.id, value, note);
-      else charge(account.id, asset.id, value, note || `To ${to ?? 'somebody'}`, to ?? undefined);
       toast.custom(
         () => (
           <SentToast
@@ -234,7 +216,7 @@ function Send() {
         ),
         { duration: 5000 },
       );
-      window.setTimeout(() => router.push('/coins'), 2200);
+      later(() => router.push('/coins'), 2200);
     }, broadcast);
   }
 
@@ -385,20 +367,35 @@ function Send() {
             <input
               ref={field}
               value={amount}
-              onChange={(e) => setAmount(clean(e.target.value))}
+              onChange={(e) => {
+                setExact(null);
+                setAmount(e.target.value.replace(',', '.'));
+              }}
               inputMode="decimal"
               enterKeyHint="done"
               autoComplete="off"
               aria-label={`Amount in ${denom === 'usd' ? 'US dollars' : asset.ticker}`}
               className="absolute inset-0 w-full cursor-text opacity-0"
             />
-            <p aria-hidden className="text-display pointer-events-none text-[2.3rem] leading-none tabular-nums">
+            <p
+              aria-hidden
+              className={cn(
+                'text-display pointer-events-none leading-none tabular-nums pt-5 break-all px-2',
+                amount.length > 8 ? 'text-xl' : 'text-[2.3rem]',
+              )}
+            >
               {/* A dollar leads its figure and a ticker follows it, which is
                   how both are written everywhere else. */}
               {denom === 'usd' ? (
                 <span className={cn('mr-0.5 text-[1.5rem] font-semibold', !amount && 'text-muted-foreground')}>$</span>
               ) : null}
-              <span className={cn(!amount && 'text-muted-foreground')}>{amount || '0'}</span>
+              <span className={cn(!amount && 'text-muted-foreground')}>
+                {amount.length > 18
+                  ? amount.slice(0, 18) + '…'
+                  : denom === 'usd' && exact && amount === '0'
+                    ? '<0.01'
+                    : amount || '0'}
+              </span>
               {/* Stands in for the caret the invisible field is hiding. */}
               <span className="ml-0.5 inline-block h-[1.6rem] w-0.5 translate-y-[0.22rem] rounded-full bg-[var(--brand-mint)] opacity-0 transition-opacity group-focus-within:opacity-100 motion-safe:group-focus-within:animate-pulse" />
               {denom === 'asset' ? (
@@ -410,7 +407,11 @@ function Send() {
                 ? `${formatToken(value, asset.decimals)} ${asset.ticker}`
                 : formatUsd(value * asset.price)}
             </p>
-            {value > asset.balance ? (
+            {error || (typed > 0 && value === 0) ? (
+              <p role="alert" className="mt-1 text-xs text-destructive">
+                {error || 'Below the smallest unit'}
+              </p>
+            ) : value > asset.balance ? (
               <p className="mt-1 text-[0.78rem] font-semibold text-destructive">More than you hold</p>
             ) : null}
           </label>
@@ -444,15 +445,17 @@ function Send() {
                 key={trader.handle}
                 name={trader.name}
                 handle={trader.handle}
-                picked={to === trader.name}
-                onPick={() => setTo(trader.name)}
+                picked={!deckId && to === trader.name}
+                onPick={() => chooseRecipient(trader.name)}
               />
             ))}
           </div>
           {/* Somebody the row does not have: shown once chosen, so the pick
               does not vanish the moment the sheet closes. */}
-          {to && !traders.slice(0, 8).some((t) => t.name === to) ? (
-            <p className="mt-2 px-0.5 text-[0.78rem] font-semibold text-brand-ink">Sending to {to}</p>
+          {to && (ownDeck || !traders.slice(0, 8).some((t) => t.name === to)) ? (
+            <p className="mt-2 px-0.5 text-[0.78rem] font-semibold text-brand-ink wrap-anywhere">
+              Sending to {ownDeck?.handle ?? destination}
+            </p>
           ) : null}
         </div>
 
@@ -498,7 +501,13 @@ function Send() {
           </p>
         </div>
 
-        <Button variant="brand" size="xl" className="w-full" disabled={!ready} onClick={confirm}>
+        <Button
+          variant="brand"
+          size="xl"
+          className="w-full min-h-13 h-auto whitespace-normal wrap-anywhere py-3"
+          disabled={!ready}
+          onClick={confirm}
+        >
           <ArrowUpRight className="size-4" />
           {to
             ? wrapping
@@ -549,9 +558,21 @@ function Send() {
         onOpenChange={setPickingAsset}
         assets={account.assets}
         chosenId={asset.id}
-        onChoose={setAssetId}
+        onChoose={(id) => {
+          if (id !== asset.id) {
+            setAmount('');
+            setExact(null);
+            setAssetId(id);
+          }
+        }}
       />
-      <RecipientSheet open={pickingWho} onOpenChange={setPickingWho} chosen={to} onChoose={setTo} />
+      <RecipientSheet
+        open={pickingWho}
+        onOpenChange={setPickingWho}
+        chosen={destination}
+        chosenDeck={deckId}
+        onChoose={chooseRecipient}
+      />
     </Screen>
   );
 }

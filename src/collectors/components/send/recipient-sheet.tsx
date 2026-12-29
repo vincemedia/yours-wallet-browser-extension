@@ -37,13 +37,15 @@ export function RecipientSheet({
   open,
   onOpenChange,
   chosen,
+  chosenDeck,
   onChoose,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Whoever is picked, by display name. */
   chosen?: string | null;
-  onChoose: (who: string) => void;
+  chosenDeck?: string;
+  onChoose: (who: string, deckId?: string) => void;
 }) {
   const [query, setQuery] = useState('');
   const active = useAccount();
@@ -53,7 +55,10 @@ export function RecipientSheet({
   const mine = decks.filter(
     (d) =>
       d.id !== active.id &&
-      (!needle || d.name.toLowerCase().includes(needle) || d.handle.toLowerCase().includes(needle)),
+      (!needle ||
+        d.name.toLowerCase().includes(needle) ||
+        d.handle.toLowerCase().includes(needle) ||
+        d.identityKey.toLowerCase().includes(needle)),
   );
   const people = traders
     .map((t) => ({
@@ -71,10 +76,15 @@ export function RecipientSheet({
     );
 
   const raw = query.trim();
-  const unknown = Boolean(raw) && !people.length && (KEY.test(raw) || PAYMAIL.test(raw));
+  const unknown =
+    Boolean(raw) &&
+    !people.length &&
+    !mine.length &&
+    ![active.handle.toLowerCase(), active.identityKey.toLowerCase()].includes(needle) &&
+    (KEY.test(raw) || PAYMAIL.test(raw));
 
-  function pick(who: string) {
-    onChoose(who);
+  function pick(who: string, deckId?: string) {
+    onChoose(who, deckId);
     onOpenChange(false);
     window.setTimeout(() => setQuery(''), 240);
   }
@@ -93,7 +103,7 @@ export function RecipientSheet({
       {unknown ? (
         <button
           type="button"
-          onClick={() => pick(KEY.test(raw) ? shortAddress(raw, 8, 8) : raw)}
+          onClick={() => pick(raw)}
           className="flex items-center gap-3 rounded-2xl bg-accent p-2.5 pr-4 text-left ring-2 ring-[var(--brand-mint)] ring-inset"
         >
           <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-primary-foreground">
@@ -116,12 +126,12 @@ export function RecipientSheet({
             Your decks
           </h3>
           {mine.map((deck) => {
-            const picked = chosen === deck.name;
+            const picked = chosenDeck === deck.id;
             return (
               <button
                 key={deck.id}
                 type="button"
-                onClick={() => pick(deck.name)}
+                onClick={() => pick(deck.name, deck.id)}
                 aria-pressed={picked}
                 className={cn(
                   'group flex w-full items-center gap-3 rounded-2xl p-2.5 pr-4 text-left transition-colors',
@@ -155,7 +165,7 @@ export function RecipientSheet({
             </h3>
           ) : null}
           {people.map((t) => {
-            const picked = chosen === t.name;
+            const picked = !chosenDeck && chosen === t.name;
             return (
               <li key={t.handle}>
                 <button

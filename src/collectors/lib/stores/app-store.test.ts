@@ -52,7 +52,7 @@ test('First token deposit appears in a new deck and its balance can return to ze
   s.moveCash('flexfolio', id, 'fire', 5);
   expect(deck(id).assets.find((a) => a.id === 'fire')?.balance).toBe(5);
   s.moveCash(id, 'flexfolio', 'fire', 5);
-  expect(deck(id).assets.find((a) => a.id === 'fire')?.balance ?? 0).toBe(0);
+  expect(deck(id).assets.find((a) => a.id === 'fire')?.balance).toBe(0);
   expect(deck('flexfolio').assets.find((a) => a.id === 'fire')?.balance).toBe(4820);
 });
 
@@ -65,4 +65,11 @@ test('Hiding shipped decks leaves a created deck active and never hides the last
   s.setAccount('flexfolio');
   expect(state().activeAccountId).toBe(id);
   expect(state().forgotten).not.toContain(id);
+});
+
+test('A pass can be redeemed only once, including after moving decks', () => {
+  const s = state();
+  s.redeemPass('flexfolio', 'demo-pass');
+  s.redeemPass('trading', 'demo-pass');
+  expect(state().log.filter((e) => e.kind === 'redeem')).toHaveLength(1);
 });

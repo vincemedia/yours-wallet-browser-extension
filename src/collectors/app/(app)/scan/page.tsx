@@ -1,6 +1,7 @@
 'use client';
+import { useScreenTimeout } from '@/lib/use-screen-timeout';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Image from '@/image';
 import { toast } from 'sonner';
 import Link from '@/link';
@@ -14,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { getCollectible, getCollection } from '@/lib/data/collections';
 import { siteToSignIn, type Site } from '@/lib/data/sign-ins';
 import { useApp } from '@/lib/stores/app-store';
-import { useAccount } from '@/lib/use-account';
+import { useAccount, useLiveAccounts } from '@/lib/use-account';
 import { useSignIns } from '@/lib/use-sign-ins';
 import type { Collectible } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -43,6 +44,14 @@ type Mode = 'idle' | 'scanning' | 'claim' | 'redeem' | 'review' | 'signing' | 's
  * photograph.
  */
 export default function ScanPage() {
+  const later = useScreenTimeout();
+  // Keep the scanner's Open action from covering the next screen's toolbar.
+  useEffect(
+    () => () => {
+      toast.dismiss('scan-claim');
+    },
+    [],
+  );
   const account = useAccount();
   const acquire = useApp((s) => s.acquire);
   const { ids, signIn } = useSignIns();
@@ -51,23 +60,34 @@ export default function ScanPage() {
   const [site, setSite] = useState<Site | null>(null);
   const [about, setAbout] = useState(false);
 
-  /** A valid pass the active account holds, for the redeem path. */
-  const redeemable = account.owns.map(getCollectible).find((i) => i?.kind && i.status === 'valid') as
-    | Collectible
-    | undefined;
-
-  /** Something the account does not hold, for the claim path. */
-  const claimable = getCollection('counterfeit-rares')?.items.find((i) => !account.ownedIds.has(i.id));
+  const decks = useLiveAccounts();
+  const parcels = useApp((s) => s.parcels);
+  const used = useApp((s) => s.log);
+  const redeemPass = useApp((s) => s.redeemPass);
+  const redeemable = [...account.ownedIds]
+    .map(getCollectible)
+    .find((i) => i?.kind && i.status === 'valid' && !used.some((e) => e.kind === 'redeem' && e.collectibleId === i.id));
+  // Flexfolio starts with the entire first set. Keep other decks and sealed
+  // gifts out of the pool, even when the current deck has finished a set.
+  const held = new Set([...decks.flatMap((d) => [...d.ownedIds]), ...Object.values(parcels).flat()]);
+  const claimable = ['counterfeit-rares', 'champions', 'grand-tardinians']
+    .flatMap((slug) => getCollection(slug)?.items ?? [])
+    .find((i) => !held.has(i.id));
 
   function scan(next: 'claim' | 'redeem' | 'signin') {
     setMode('scanning');
-    window.setTimeout(() => {
+    later(() => {
       if (next === 'signin') {
         setSite(siteToSignIn(ids));
         setMode('review');
         return;
       }
-      setFound(next === 'redeem' ? (redeemable ?? null) : (claimable ?? null));
+      const result = next === 'redeem' ? redeemable : claimable;
+      if (!result) {
+        reset();
+        return;
+      }
+      setFound(result);
       setMode(next);
     }, 1400);
   }
@@ -89,7 +109,7 @@ export default function ScanPage() {
           onCancel={reset}
           onConfirm={() => {
             setMode('signing');
-            window.setTimeout(() => {
+            later(() => {
               signIn(site.id);
               setMode('signed');
             }, 1100);
@@ -132,11 +152,11 @@ export default function ScanPage() {
               variant="secondary"
               size="xl"
               className="w-full"
-              disabled={mode === 'scanning'}
+              disabled={mode === 'scanning' || !claimable}
               onClick={() => scan('claim')}
             >
               <QrCode className="size-4" />
-              Claim a collectible
+              {claimable ? 'Claim a collectible' : 'No new collectibles to claim'}
             </Button>
             <Button
               variant="secondary"
@@ -187,8 +207,9 @@ export default function ScanPage() {
                 acquire(account.id, [found.id]);
                 // With a way straight into it: a claim that leaves you on the
                 // scanner has given you something you then have to find.
-                toast.custom(() => <ClaimedToast item={found} />, { duration: 7000 });
+                toast.custom(() => <ClaimedToast item={found} />, { id: 'scan-claim', duration: 7000 });
               } else {
+                redeemPass(account.id, found.id);
                 toast.success('Redeemed', { description: found.venue });
               }
               setMode('idle');

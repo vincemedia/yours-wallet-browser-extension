@@ -64,7 +64,7 @@ export function useAccount(): LiveAccount {
 const tokenTypes = new Map(accounts.flatMap((a) => a.assets.map((asset) => [asset.id, asset] as const)));
 function receivedTokens(base: Account, deltas: Record<string, number>) {
   return [...tokenTypes.values()]
-    .filter((asset) => deltas[asset.id] > 0 && !base.assets.some((a) => a.id === asset.id))
+    .filter((asset) => deltas[asset.id] !== undefined && !base.assets.some((a) => a.id === asset.id))
     .map((asset) => ({ ...asset, balance: 0 }));
 }
 

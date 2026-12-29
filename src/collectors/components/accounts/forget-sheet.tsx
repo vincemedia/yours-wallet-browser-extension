@@ -1,4 +1,5 @@
 'use client';
+import { useScreenTimeout } from '@/lib/use-screen-timeout';
 
 import { useState } from 'react';
 import { useRouter } from '@/navigation';
@@ -34,6 +35,7 @@ export function ForgetSheet({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const later = useScreenTimeout();
   const router = useRouter();
   const forgetDeck = useApp((s) => s.forgetDeck);
   const rememberDeck = useApp((s) => s.rememberDeck);
@@ -44,7 +46,7 @@ export function ForgetSheet({
 
   function forget() {
     setGoing(true);
-    window.setTimeout(() => {
+    later(() => {
       forgetDeck(account.id);
       onOpenChange(false);
       setGoing(false);

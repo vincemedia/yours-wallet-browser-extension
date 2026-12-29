@@ -760,11 +760,13 @@ function Row({ label, value, mono = false }: { label: string; value: string; mon
 
 /** Passes have a life cycle the art does not, and it is the headline. */
 function PassStatus({ item }: { item: ReturnType<typeof getCollectible> }) {
+  const used = useApp((s) => s.log.some((e) => e.kind === 'redeem' && e.collectibleId === item?.id));
   if (!item) return null;
+  const status = used ? 'redeemed' : item.status;
   const tone =
-    item.status === 'valid'
+    status === 'valid'
       ? 'bg-positive/15 text-positive'
-      : item.status === 'redeemed'
+      : status === 'redeemed'
         ? 'bg-[var(--tint-surface)] text-[var(--tint-muted-foreground)]'
         : 'bg-destructive/15 text-destructive';
   const Icon = item.kind === 'certificate' ? Award : Ticket;
@@ -772,7 +774,7 @@ function PassStatus({ item }: { item: ReturnType<typeof getCollectible> }) {
     <div className={cn('flex items-center gap-3 rounded-2xl py-3.5 pr-3.5 pl-[1.15rem]', tone)}>
       <Icon className="size-5 shrink-0" />
       <div className="min-w-0">
-        <p className="text-[0.88rem] font-bold capitalize">{item.status}</p>
+        <p className="text-[0.88rem] font-bold capitalize">{status}</p>
         <p className="truncate text-[0.76rem] opacity-80">
           {item.venue}
           {item.validThrough ? ` · valid through ${item.validThrough}` : ''}

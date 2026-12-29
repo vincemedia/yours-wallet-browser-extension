@@ -1,4 +1,5 @@
 'use client';
+import { useScreenTimeout } from '@/lib/use-screen-timeout';
 
 import { useEffect, useRef, useState } from 'react';
 import Image from '@/image';
@@ -22,6 +23,7 @@ import { useAccount } from '@/lib/use-account';
  * is a flow that gets abandoned at field four.
  */
 export default function CreateCollectionPage() {
+  const later = useScreenTimeout();
   const router = useRouter();
   const account = useAccount();
 
@@ -60,7 +62,7 @@ export default function CreateCollectionPage() {
 
   function launch() {
     setLaunching(true);
-    window.setTimeout(() => {
+    later(() => {
       toast.success('Collection created', {
         description: `${name} · ${supply.toLocaleString()} at ${formatBsv(price)} BSV`,
       });

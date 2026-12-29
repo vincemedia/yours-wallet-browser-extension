@@ -538,6 +538,7 @@ interface AppState {
    * and the buyer gets a redeemed hoodie, which is the only honest reading of
    * a garment that has already been posted.
    */
+  redeemPass: (accountId: string, collectibleId: string) => void;
   redemptions: Record<string, Redemption>;
   redeem: (accountId: string, input: { collectibleId: string; name: string; size: string; to: string }) => void;
 
@@ -1270,6 +1271,12 @@ export const useApp = create<AppState>()((set, get) => ({
   readChats: [],
   markChatRead: (handle) => set((s) => ({ readChats: [...new Set([...s.readChats, handle])] })),
 
+  redeemPass: (accountId, collectibleId) =>
+    set((s) =>
+      s.log.some((e) => e.kind === 'redeem' && e.collectibleId === collectibleId)
+        ? s
+        : { log: [event(accountId, 'redeem', { collectibleId }), ...s.log] },
+    ),
   redemptions: {},
   redeem: (accountId, { collectibleId, name, size, to }) =>
     set((s) => ({
