@@ -85,9 +85,8 @@ function cardFace(input: CardInput, dark: boolean): string {
     <footer>
       ${input.qr ? `<div class="qr">${input.qr}</div>` : ''}
       <div class="foot">
-        <span class="foot-title">Twelve words. Keep them.</span>
-        <span class="foot-body">Anyone holding this card holds the deck. Printed ${input.date}.</span>
-      </div>
+        <span class="foot-title">Yours Demo · Sample only</span>
+      <span class="foot-body">Cannot restore a wallet. Printed ${input.date}.</span>
     </footer>
   </div>`;
 }
@@ -104,15 +103,9 @@ function guide(input: CardInput): string {
   return `
   <div class="guide">
     <h2>Cut along the marks</h2>
-    <ol>
-      <li><span><strong>Trim the four corners.</strong> The card is 63 by 88mm, which is the size every card sleeve and binder page already takes.</span></li>
-      <li><span><strong>Sleeve it and file it</strong> somewhere that is not where your phone lives. A fire or a flood that reaches one should not reach both.</span></li>
-      <li><span><strong>To restore ${input.deck}:</strong> install Yours, open Restore a deck, and type these twelve words into the numbered fields in this order.</span></li>
-      <li><span><strong>Never photograph it</strong> and never type it into anything that did not ask on its own. A photo is a copy in somebody else&rsquo;s cloud.</span></li>
-    </ol>
     <div class="warn">
-      <strong>This page is the account</strong>
-      Anyone holding it can move every collectible and every coin in ${input.deck}, without asking you and without being undone. There is no second copy and nobody can reissue these words. Printed ${input.date}.
+      <strong>Demo only</strong>
+      This sample for ${input.deck} cannot restore an account. Leave Demo to back up your wallet.
     </div>
   </div>`;
 }

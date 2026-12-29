@@ -1,8 +1,9 @@
 'use client';
+import { copyDemo } from '@/lib/demo-links';
 
 import { useState } from 'react';
 import Link from '@/link';
-import { toast } from 'sonner';
+
 import { Check, Copy, Eye, EyeOff, Layers, Printer, ShieldCheck, TriangleAlert } from 'lucide-react';
 import { PrintSeedSheet } from '@/components/settings/print-seed-sheet';
 import { PrintSlicesSheet } from '@/components/settings/print-slices-sheet';
@@ -111,9 +112,9 @@ export default function BackupsPage() {
             className="flex-1"
             disabled={!shown}
             onClick={async () => {
-              await navigator.clipboard.writeText(phrase.join(' '));
+              if (!(await copyDemo('Yours demo only — ' + phrase.join(' '), 'Sample words copied'))) return;
               setCopied(true);
-              toast.success('Copied', { description: 'Paste it somewhere safe, then clear it.' });
+
               window.setTimeout(() => setCopied(false), 1800);
             }}
           >
@@ -173,11 +174,8 @@ export default function BackupsPage() {
                   aria-label={`Copy slice ${slice.x}`}
                   disabled={!shown}
                   onClick={async () => {
-                    await navigator.clipboard.writeText(slice.text);
+                    if (!(await copyDemo('Yours demo only — ' + slice.text, 'Sample slice copied'))) return;
                     setTookSlice(i);
-                    toast.success(`Slice ${slice.x} copied`, {
-                      description: 'On its own it opens nothing.',
-                    });
                     window.setTimeout(() => setTookSlice((at) => (at === i ? null : at)), 1800);
                   }}
                   className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary disabled:opacity-40"

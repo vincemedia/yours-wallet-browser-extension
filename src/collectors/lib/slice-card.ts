@@ -115,8 +115,8 @@ function face(input: SliceCardInput, slice: Slice, index: number, dark: boolean)
     </div>
 
     <footer>
-      <span class="foot-title">On its own this is nothing.</span>
-      <span class="foot-body">With any other slice it is the whole of ${input.deck}. Printed <span class="nobr">${input.date}</span>.</span>
+      <span class="foot-title">Yours Demo · Sample only</span>
+      <span class="foot-body">Cannot restore a wallet. Printed ${input.date}.</span>
     </footer>
   </div>`;
 }
@@ -133,15 +133,9 @@ function guide(input: SliceCardInput, slice: Slice): string {
   return `
   <div class="guide">
     <h2>Slice ${slice.x} of ${slice.total} &mdash; cut along the marks</h2>
-    <ol>
-      <li><span><strong>Separate the three pages now.</strong> They came off one printer in one stack, which is the one moment all three are in the same place. Cutting them apart is the whole point of there being three.</span></li>
-      <li><span><strong>Three places, not one.</strong> Any ${slice.threshold} of the ${slice.total} rebuild ${input.deck}, so you can lose one and lose nothing. Two in the same drawer is a single card with extra steps.</span></li>
-      <li><span><strong>To restore ${input.deck}:</strong> install Yours, open Restore a deck, choose <strong>I have key slices</strong>, and enter any ${slice.threshold} of the ${slice.total} codes. The square holds this card&rsquo;s code as well, for a camera rather than a keyboard.</span></li>
-      <li><span><strong>Never photograph two of them.</strong> One photo is harmless. Two in the same camera roll is the phrase itself, in somebody else&rsquo;s cloud.</span></li>
-    </ol>
     <div class="warn">
-      <strong>Two of these pages are the account</strong>
-      Anyone holding any ${slice.threshold} can move every collectible and every coin in ${input.deck}, without asking you and without being undone. Nobody can reissue them and there is no second set. Printed ${input.date}.
+      <strong>Demo only</strong>
+      This sample for ${input.deck} cannot restore an account. Leave Demo to back up your wallet.
     </div>
   </div>`;
 }

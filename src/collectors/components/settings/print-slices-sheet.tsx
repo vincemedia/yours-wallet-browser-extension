@@ -98,16 +98,15 @@ export function PrintSlicesSheet({
     <BottomSheet
       open={open}
       onOpenChange={onOpenChange}
-      title="Print your key slices"
-      description="Three cards. Any two bring the deck back"
+      title="Print sample slices"
+      description="Three demo cards"
       className="h-[90dvh]"
     >
       <div className="flex flex-col gap-4 px-4 pb-6">
         <div className="flex items-start gap-3 rounded-2xl bg-warning/12 p-3.5 text-warning">
           <TriangleAlert className="mt-0.5 size-5 shrink-0" />
           <p className="text-[0.8rem] leading-snug text-pretty">
-            All three pages come off one printer in one stack, which is the only moment they are ever together. Separate
-            them before you do anything else, and keep no two in the same place.
+            This preview uses sample data. Its printouts cannot restore a real wallet.
           </p>
         </div>
 

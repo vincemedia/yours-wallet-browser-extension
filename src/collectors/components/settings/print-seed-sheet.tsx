@@ -105,16 +105,15 @@ export function PrintSeedSheet({
     <BottomSheet
       open={open}
       onOpenChange={onOpenChange}
-      title="Print your phrase"
-      description="A card you can sleeve, not a sheet you will lose"
+      title="Print sample words"
+      description="A demo card to try out the layout"
       className="h-[90dvh]"
     >
       <div className="flex flex-col gap-4 px-4 pb-6">
         <div className="flex items-start gap-3 rounded-2xl bg-warning/12 p-3.5 text-warning">
           <TriangleAlert className="mt-0.5 size-5 shrink-0" />
           <p className="text-[0.8rem] leading-snug text-pretty">
-            Printing puts the account on paper. Use a printer you own, take the page off it, and keep it somewhere a
-            flood would not reach both it and your phone.
+            This preview uses sample data. Its printouts cannot restore a real wallet.
           </p>
         </div>
 
