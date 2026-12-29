@@ -124,6 +124,15 @@ export function LiveCollection({
   const cards = visible.flatMap((e) => (e.card ? [e.card] : []));
   const album = view === 'Album' && !selecting && cards.length > 0;
   const rows = album ? visible.filter((e) => !e.card) : visible;
+  const resetResults = () => {
+    remember({});
+    clear();
+  };
+  const filterFolder = (next: string) => {
+    if (folder === next) return;
+    resetResults();
+    choose(next);
+  };
   const save = (value: Folder[]) => {
     localStorage.setItem(folderKey, JSON.stringify(value));
     setFolders(value);
@@ -152,7 +161,8 @@ export function LiveCollection({
               key={f.name}
               checked={checked}
               className="min-h-11 pl-3"
-              onSelect={() =>
+              onSelect={() => {
+                if (checked && current === f) resetResults();
                 save(
                   folders.map((other) =>
                     other !== f
@@ -164,8 +174,8 @@ export function LiveCollection({
                             : [...new Set([...f.items, ...outpoints])],
                         },
                   ),
-                )
-              }
+                );
+              }}
             >
               {f.name}
             </DropdownMenuCheckboxItem>
@@ -185,7 +195,10 @@ export function LiveCollection({
         <button
           aria-label="Refresh collection"
           className="grid size-10 place-items-center rounded-full bg-surface"
-          onClick={refresh}
+          onClick={() => {
+            clear();
+            refresh();
+          }}
           disabled={loading}
         >
           <RefreshCw className={loading ? 'animate-spin' : ''} size={16} />
@@ -220,7 +233,10 @@ export function LiveCollection({
           type="search"
           className="min-w-0 flex-1 text-white"
           value={search}
-          onChange={(e) => find(e.target.value)}
+          onChange={(e) => {
+            resetResults();
+            find(e.target.value);
+          }}
         />
       </label>
       <div className="flex items-center gap-2">
@@ -228,7 +244,7 @@ export function LiveCollection({
           {['', 'Listed', 'Unlisted', ...folders.map((f) => f.name)].map((id) => (
             <button
               key={id}
-              onClick={() => choose(id)}
+              onClick={() => filterFolder(id)}
               aria-pressed={folder === id}
               className={
                 'shrink-0 rounded-full px-3 py-2 text-xs font-semibold ' + (folder === id ? 'bg-brand' : 'bg-surface')
@@ -271,7 +287,7 @@ export function LiveCollection({
             className="flex items-center gap-1"
             onClick={() => {
               save(folders.filter((f) => f !== current));
-              choose('');
+              filterFolder('');
             }}
           >
             <Trash2 size={13} />
@@ -282,7 +298,13 @@ export function LiveCollection({
       {error ? (
         <p role="alert" className="my-5 rounded-3xl bg-surface p-6 text-center text-sm">
           Unable to load collectibles. Check your connection or wallet storage.{' '}
-          <button className="text-brand-ink" onClick={refresh}>
+          <button
+            className="text-brand-ink"
+            onClick={() => {
+              clear();
+              refresh();
+            }}
+          >
             Retry
           </button>
           <button className="mx-auto mt-3 block text-brand-ink" onClick={() => handleSelect('settings', 'storage')}>

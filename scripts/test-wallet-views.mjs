@@ -222,6 +222,22 @@ try {
   console.log('Album position held through card inspection');
   const submitDisabled = () => wallet.$eval('form button[type=submit]', (b) => b.disabled);
   await wallet.click('[aria-label="Select collectibles"]');
+  const search = '[aria-label="Search collection"]';
+  await tap('Art 2\nYours');
+  await wallet.type(search, 'Art 3');
+  assert.ok(
+    await wallet.evaluate(() => document.body.innerText.includes('0 selected')),
+    'Search kept a hidden transfer selection',
+  );
+  await wallet.$eval(search, (el) => el.select());
+  await wallet.keyboard.press('Backspace');
+  await tap('Art 2\nYours');
+  await tap('Listed');
+  assert.ok(
+    await wallet.evaluate(() => document.body.innerText.includes('0 selected')),
+    'Filter kept a transfer selection',
+  );
+  await tap('All');
   await tap('Art 2\nYours');
   await tap('Art 3\nYours');
   await tap('Transfer\n2');
