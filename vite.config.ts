@@ -36,6 +36,7 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
+      '@': resolve(__dirname, 'src/collectors'),
       path: 'path-browserify',
       'xdelta3-wasm': resolve(__dirname, 'src/stubs/empty.ts'),
     },
