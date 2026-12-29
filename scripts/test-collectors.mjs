@@ -106,6 +106,15 @@ try {
     }
   }
   console.log('Checked', routes.length, 'demo routes');
+  await page.goto(base + 'index.html?expanded&demo#/u/flexfolio');
+  const shared = await (await page.waitForSelector('iframe')).contentFrame();
+  await click(shared, 'Share');
+  await shared.waitForFunction(() => document.querySelector('img[alt^="Demo showcase"]')?.naturalWidth === 1200, {
+    timeout: 8000,
+  });
+  assert.equal(await shared.evaluate(() => !!window.chrome?.storage), false);
+  assert.equal(await page.evaluate(() => !!document.querySelector('nav')), false);
+  console.log('Local demo link and downloadable showcase card passed');
   assert.deepEqual([...new Set(errors)], []);
 } finally {
   await browser.close();

@@ -6,7 +6,7 @@ Load the unpacked `build` directory in Chrome. Use a separate profile and dispos
 
 A fresh installation opens a labelled Demo with sample holdings. **Set up wallet** discards the session and opens the wallet setup screen. **Try the demo** starts over, including the three unopened packs. An unlocked wallet can open Demo from the active deck tab and return with **Back to wallet**.
 
-Chrome loads `demo.html` in a manifest sandbox. Its in-memory state, sample backup words, balances, activity and trades are discarded when the iframe closes. Demo QR codes are for demonstration only. The parent owns the exit control. The sandbox has no extension storage access or signing bridge.
+Chrome loads `demo.html` in a manifest sandbox. Its in-memory state, sample backup words, balances, activity and trades are discarded when the iframe closes. Demo QR codes are for demonstration only. Local demo links open a fresh session in the same Chrome profile. Use the downloadable showcase card for sharing elsewhere. The parent owns the exit control. The sandbox has no extension storage access or signing bridge.
 
 ## Wallet behavior
 
