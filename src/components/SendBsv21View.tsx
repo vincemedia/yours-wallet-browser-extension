@@ -1,4 +1,4 @@
-import validate from 'bitcoin-address-validation';
+import { validDestination } from '../utils/recipients';
 import { useEffect, useRef, useState } from 'react';
 import { useServiceContext } from '../hooks/useServiceContext';
 import { useSnackbar } from '../hooks/useSnackbar';
@@ -172,7 +172,7 @@ export const SendBsv21View = ({ token, onBack }: SendBsv21ViewProps) => {
     let total = 0n;
 
     for (const r of recipients) {
-      if (!validate(r.address)) {
+      if (!validDestination(r.address, apiContext.chain)) {
         addSnackbar('All recipients must have a valid 1Sat Ordinal address.', 'info');
         return;
       }

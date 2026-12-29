@@ -1,5 +1,5 @@
 import { AnimatedNumber } from '@/components/animated-number';
-import { validate } from 'bitcoin-address-validation';
+import { paymentAmounts, validDestination } from '../utils/recipients';
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -86,6 +86,7 @@ export type Recipient = {
   usdSendAmount: number | null;
   amountType: AmountType;
   error?: string;
+  max?: boolean;
 };
 
 export const BsvWallet = () => {
@@ -99,7 +100,6 @@ export const BsvWallet = () => {
   urlParams.delete('reload');
   const [pageState, setPageState] = useState<PageState>(query === 'receive' ? 'receive' : 'main');
   const [sendSource, setSendSource] = useState<PageState>('main');
-  const [satSendAmount, setSatSendAmount] = useState<number | null>(null);
   const { addSnackbar } = useSnackbar();
   const { chromeStorageService, apiContext, keysService } = useServiceContext();
   const { profile: identityProfile } = useIdentity(apiContext, chromeStorageService);
@@ -127,6 +127,7 @@ export const BsvWallet = () => {
     icon?: string;
     lineItems: SendLineItem[];
     total: string;
+    notice?: string;
     onConfirm: () => void;
   } | null>(null);
   // Get identityAddress from chrome storage (selected account)
@@ -146,7 +147,6 @@ export const BsvWallet = () => {
   const [balanceError, setBalanceError] = useState(false);
   const [addressError, setAddressError] = useState(false);
   const [lockData, setLockData] = useState<LockData>();
-  const [isSendAllBsv, setIsSendAllBsv] = useState(false);
   const [showWelcome, setShowWelcome] = useState(false);
   const [showBackupPromo, setShowBackupPromo] = useState(false);
   const [keysAlreadyBackedUp, setKeysAlreadyBackedUp] = useState(false);
@@ -227,12 +227,13 @@ export const BsvWallet = () => {
             return {
               ...r,
               [field]: value as AmountType,
+              max: false,
               satSendAmount: null,
               usdSendAmount: null,
             };
           }
           // Otherwise just update the specified field
-          return { ...r, [field]: value };
+          return { ...r, [field]: value, max: field === 'satSendAmount' || field === 'usdSendAmount' ? false : r.max };
         }
         return r;
       }),
@@ -250,11 +251,10 @@ export const BsvWallet = () => {
     setIsProcessing(false);
   };
 
-  const computeTotalAmount = () => {
-    const totalBsv = recipients.reduce((acc, r) => acc + (r.satSendAmount ?? 0), 0);
-    const totalUsd = recipients.reduce((acc, r) => acc + (r.usdSendAmount ?? 0), 0);
-    return { totalBsv, totalUsd };
-  };
+  const balanceSats = Math.round(bsvBalance * BSV_DECIMAL_CONVERSION);
+  const payment = paymentAmounts(recipients, exchangeRate, balanceSats);
+  const isSendAllBsv = payment.sendAll;
+  const canSend = payment.valid && !balanceLoading && !balanceError && !isProcessing;
 
   // BIP44-style gap limit for MNEE address discovery. `settings.maxKeyIndex` only advances
   // when the user clicks "+ New Address" in this browser session, so a restored wallet (or one
@@ -422,11 +422,6 @@ export const BsvWallet = () => {
   useEffect(() => {
     void requestAddress();
   }, []);
-
-  useEffect(() => {
-    const bsvBalanceInSats = Math.round(bsvBalance * BSV_DECIMAL_CONVERSION);
-    setIsSendAllBsv(satSendAmount === bsvBalanceInSats);
-  }, [satSendAmount, bsvBalance]);
 
   const getAndSetBsvBalance = async (): Promise<number | undefined> => {
     try {
@@ -623,8 +618,6 @@ export const BsvWallet = () => {
   const resetSendState = () => {
     setIsProcessing(false);
     resetRecipients();
-    setIsSendAllBsv(false);
-    setSatSendAmount(null);
   };
 
   const handleCopyToClipboard = () => {
@@ -700,7 +693,7 @@ export const BsvWallet = () => {
         addSnackbar('All recipients must have an address and amount!', 'info');
         return;
       }
-      if (!isValidEmail(r.address) && !validate(r.address)) {
+      if (!isValidEmail(r.address) && !validDestination(r.address, apiContext.chain)) {
         addSnackbar('All recipients must have a valid BSV or Paymail address!', 'info');
         return;
       }
@@ -780,39 +773,28 @@ export const BsvWallet = () => {
 
   const handleSendBsv = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!canSend) return;
     resetRecipientErrors();
-    await sleep(25);
 
     //? multi-send validate all recipients
     for (const recipient of recipients) {
-      if (!isValidEmail(recipient.address) && !validate(recipient.address)) {
+      if (!isValidEmail(recipient.address) && !validDestination(recipient.address, apiContext.chain)) {
         updateRecipient(recipient.id, 'error', 'Provide a valid BSV or Paymail address.');
         addSnackbar('All recipients must have valid BSV or Paymail addresses.', 'info');
         return;
       }
 
-      if (
-        (!recipient.satSendAmount || recipient.satSendAmount <= 0) &&
-        (!recipient.usdSendAmount || recipient.usdSendAmount <= 0)
-      ) {
-        updateRecipient(recipient.id, 'error', 'Provide an amount.');
-        addSnackbar('All recipients must have an amount.', 'info');
+      if (isSendAllBsv && isValidEmail(recipient.address)) {
+        updateRecipient(recipient.id, 'error', 'Use a BSV address for MAX or enter a fixed Paymail amount.');
         return;
       }
     }
 
-    //? multi-send calculate all amounts
-    const sendRecipients = recipients.map((r) => {
-      let satoshis = r.satSendAmount ?? 0;
-      if (r.amountType === 'usd' && r.usdSendAmount) {
-        satoshis = Math.ceil((r.usdSendAmount / exchangeRate) * BSV_DECIMAL_CONVERSION);
-      }
+    const sendRecipients = recipients.map((r, i) => {
+      const satoshis = payment.amounts[i];
       return isValidEmail(r.address) ? { paymail: r.address, satoshis } : { address: r.address, satoshis };
     });
-
-    const totalSats = isSendAllBsv
-      ? Math.round(bsvBalance * BSV_DECIMAL_CONVERSION)
-      : sendRecipients.reduce((acc, r) => acc + (r.satoshis ?? 0), 0);
+    const totalSats = payment.total;
 
     // Consolidate duplicate addresses by summing satoshis
     const consolidated = new Map<string, number>();
@@ -829,56 +811,71 @@ export const BsvWallet = () => {
 
     setSendConfirmation({
       icon: bsvCoin,
+      notice: isSendAllBsv
+        ? 'MAX cancels your OrdLock listings and sends the full available balance after fees.'
+        : undefined,
       lineItems,
       total: `${formatNumberWithCommasAndDecimals(totalSats / BSV_DECIMAL_CONVERSION, 8)} BSV`,
       onConfirm: async () => {
         setSendConfirmation(null);
         setIsProcessing(true);
 
-        let sendRes;
-        if (isSendAllBsv) {
-          const r = sendRecipients[0];
-          const destination = r.address ?? r.paymail ?? '';
-          // OPL-4696: cancel OrdLock listings before send-all / BSV sweep (fail soft).
-          try {
-            await cancelOwnedOrdLockListings(apiContext, {
-              force: true,
-              sessionKey: 'bsv-send-all',
+        try {
+          let sendRes;
+          if (isSendAllBsv) {
+            if ((await getWalletBalance()) !== totalSats) {
+              await getAndSetBsvBalance();
+              addSnackbar('Balance changed. Review the amount and select MAX again.', 'info');
+              return;
+            }
+            const r = sendRecipients[0];
+            const destination = r.address ?? r.paymail ?? '';
+            // OPL-4696: cancel OrdLock listings before send-all / BSV sweep (fail soft).
+            try {
+              await cancelOwnedOrdLockListings(apiContext, {
+                force: true,
+                sessionKey: 'bsv-send-all',
+              });
+            } catch (err) {
+              console.warn('[BsvWallet] OrdLock auto-cancel before sendAll failed', err);
+            }
+            sendRes = await sendAllBsv.execute(apiContext, {
+              destination,
             });
-          } catch (err) {
-            console.warn('[BsvWallet] OrdLock auto-cancel before sendAll failed', err);
+          } else {
+            sendRes = await sendBsv.execute(apiContext, { requests: sendRecipients });
           }
-          sendRes = await sendAllBsv.execute(apiContext, {
-            destination,
-          });
-        } else {
-          sendRes = await sendBsv.execute(apiContext, { requests: sendRecipients });
-        }
 
-        if (!sendRes.txid || sendRes.error) {
-          addSnackbar(getErrorMessage(sendRes.error), 'error');
+          if (!sendRes.txid || sendRes.error) {
+            addSnackbar(getErrorMessage(sendRes.error), 'error');
+            setIsProcessing(false);
+            return;
+          }
+
+          setBsvBalance((prev) => Math.max(0, prev - totalSats / BSV_DECIMAL_CONVERSION));
+          refreshUtxos().catch((err) => console.error('[handleSendBsv] reconcile refresh failed:', err));
+          resetSendState();
+          setBsvHistoryRefreshKey((k) => k + 1);
+          setPageState('main');
+          addSnackbar('Transaction Successful!', 'success');
+        } catch {
+          addSnackbar('Could not confirm payment. Check history before retrying.', 'error');
+        } finally {
           setIsProcessing(false);
-          return;
         }
-
-        setBsvBalance((prev) => Math.max(0, prev - totalSats / BSV_DECIMAL_CONVERSION));
-        refreshUtxos().catch((err) => console.error('[handleSendBsv] reconcile refresh failed:', err));
-        resetSendState();
-        setBsvHistoryRefreshKey((k) => k + 1);
-        setPageState('main');
-        addSnackbar('Transaction Successful!', 'success');
       },
     });
   };
 
   const fillInputWithAllBsv = () => {
     const maxSats = Math.round(bsvBalance * BSV_DECIMAL_CONVERSION);
-    setSatSendAmount(maxSats);
+
     // MAX is single-recipient only. Preserve the existing recipient's id and
     // address/paymail so we don't wipe the user's input or remount the card.
     setRecipients((prev) => [
       {
         ...(prev[0] ?? {}),
+        max: true,
         satSendAmount: maxSats,
         usdSendAmount: null,
         amountType: 'bsv',
@@ -888,20 +885,10 @@ export const BsvWallet = () => {
   };
 
   const getLabel = () => {
-    let satAmount = 0;
-    recipients.forEach((r) => {
-      const usdAmountInSats = r.usdSendAmount
-        ? Math.ceil((r.usdSendAmount / exchangeRate) * BSV_DECIMAL_CONVERSION)
-        : 0;
-      satAmount += r.satSendAmount ?? usdAmountInSats;
-    });
-    const sendAmount = satAmount ? satAmount / BSV_DECIMAL_CONVERSION : 0;
-    const overBalance = sendAmount > bsvBalance;
-    return sendAmount
-      ? overBalance
-        ? 'Insufficient Balance'
-        : `Send ${satAmount / BSV_DECIMAL_CONVERSION}`
-      : 'Enter Send Details';
+    if (balanceError) return 'Balance unavailable';
+    if (payment.missingRate) return 'USD rate unavailable';
+    if (payment.total > balanceSats) return 'Insufficient Balance';
+    return payment.valid ? 'Send ' + payment.total / BSV_DECIMAL_CONVERSION + ' BSV' : 'Enter Send Details';
   };
 
   const getMneeLabel = () => {
@@ -1604,7 +1591,7 @@ export const BsvWallet = () => {
                   placeholder="Enter MNEE Amount"
                   type="number"
                   step="0.00001"
-                  className="flex-1 bg-transparent h-9 px-4 text-sm outline-none border-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none [-moz-appearance:textfield]"
+                  className="min-w-0 flex-1 bg-transparent h-9 px-4 text-sm outline-none border-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none [-moz-appearance:textfield]"
                   style={{
                     color: theme.color.global.contrast,
                     fontFamily: "'Inter', Arial, Helvetica, sans-serif",
@@ -1882,7 +1869,7 @@ export const BsvWallet = () => {
                   placeholder={recipient.amountType === 'bsv' ? 'Enter BSV Amount' : 'Enter USD Amount'}
                   type="number"
                   step="0.00000001"
-                  className="flex-1 bg-transparent h-9 px-4 text-sm outline-none border-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none [-moz-appearance:textfield]"
+                  className="min-w-0 flex-1 bg-transparent h-9 px-4 text-sm outline-none border-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none [-moz-appearance:textfield]"
                   style={{
                     color: theme.color.global.contrast,
                     fontFamily: "'Inter', Arial, Helvetica, sans-serif",
@@ -1958,17 +1945,7 @@ export const BsvWallet = () => {
         </Show>
 
         {/* Send button */}
-        <Button
-          theme={theme}
-          type="primary"
-          label={getLabel()}
-          disabled={
-            isProcessing ||
-            getLabel() === 'Insufficient Balance' ||
-            (!computeTotalAmount().totalBsv && !computeTotalAmount().totalUsd)
-          }
-          isSubmit
-        />
+        <Button theme={theme} type="primary" label={getLabel()} disabled={!canSend} isSubmit />
       </form>
 
       <div className="w-full px-4">
@@ -2085,6 +2062,7 @@ export const BsvWallet = () => {
         icon={sendConfirmation?.icon}
         lineItems={sendConfirmation?.lineItems ?? []}
         total={sendConfirmation?.total}
+        notice={sendConfirmation?.notice}
         isProcessing={isProcessing}
         onConfirm={() => sendConfirmation?.onConfirm()}
         onCancel={() => setSendConfirmation(null)}

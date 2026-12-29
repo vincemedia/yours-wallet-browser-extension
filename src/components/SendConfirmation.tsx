@@ -1,3 +1,4 @@
+import { useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send } from 'lucide-react';
 import { Theme } from '../theme.types';
@@ -15,6 +16,7 @@ export type SendConfirmationProps = {
   theme: Theme;
   icon?: string; // token/asset icon URL
   lineItems: SendLineItem[];
+  notice?: string;
   total?: string; // pre-formatted total (e.g. "0.01 BSV")
   isProcessing?: boolean;
   onConfirm: () => void;
@@ -29,6 +31,16 @@ const truncateAddress = (addr: string) => {
 export const SendConfirmation = (props: SendConfirmationProps) => {
   const { show, theme, icon, lineItems, total, isProcessing = false, onConfirm, onCancel } = props;
 
+  // The closing animation keeps the buttons mounted briefly after a click.
+  const settled = useRef(false);
+  useEffect(() => {
+    if (show) settled.current = false;
+  }, [show]);
+  const settle = (action: () => void) => {
+    if (settled.current || isProcessing) return;
+    settled.current = true;
+    action();
+  };
   const contrast = theme.color.global.contrast;
   const gray = theme.color.global.gray;
   const bg = theme.color.global.walletBackground;
@@ -59,7 +71,7 @@ export const SendConfirmation = (props: SendConfirmationProps) => {
                 initial={{ scale: 0.95, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ duration: 0.2, ease: 'easeOut' }}
-                className="flex flex-col items-center text-center px-6 w-full"
+                className="flex max-h-full flex-col items-center overflow-y-auto text-center px-6 py-4 w-full"
               >
                 {/* Icon cluster: asset icon ··· → send icon */}
                 <div className="flex items-center gap-3 mb-4">
@@ -110,7 +122,7 @@ export const SendConfirmation = (props: SendConfirmationProps) => {
                 </h2>
 
                 {/* Line items */}
-                <div className="w-full mb-4 space-y-3 overflow-y-auto" style={{ maxHeight: '12rem' }}>
+                <div className="w-full shrink-0 mb-4 space-y-3 overflow-y-auto" style={{ maxHeight: '12rem' }}>
                   {lineItems.map((item, i) => (
                     <div
                       key={i}
@@ -142,13 +154,14 @@ export const SendConfirmation = (props: SendConfirmationProps) => {
                   <div className="mb-6" />
                 </Show>
 
+                {props.notice && <p className="mb-4 text-sm text-amber-300">{props.notice}</p>}
                 {/* Action buttons */}
                 <div className="flex items-center gap-3 w-[87%]">
                   <div className="flex-1">
-                    <Button theme={theme} type="secondary-outline" label="Cancel" onClick={onCancel} />
+                    <Button theme={theme} type="secondary-outline" label="Cancel" onClick={() => settle(onCancel)} />
                   </div>
                   <div className="flex-1">
-                    <Button theme={theme} type="primary" label="Send" onClick={onConfirm} />
+                    <Button theme={theme} type="primary" label="Send" onClick={() => settle(onConfirm)} />
                   </div>
                 </div>
               </motion.div>

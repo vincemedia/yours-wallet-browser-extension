@@ -1,4 +1,4 @@
-import validate from 'bitcoin-address-validation';
+import { validDestination } from '../utils/recipients';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { WalletOutput } from '@bsv/sdk';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -35,6 +35,7 @@ const pageFade = {
 const FlowHeader = ({ title, onBack }: { title: string; onBack: () => void }) => (
   <div className="flex items-center gap-3 px-4 pt-4 pb-3">
     <motion.button
+      aria-label="Back to collection"
       onClick={onBack}
       whileTap={{ scale: 0.9 }}
       className="flex items-center justify-center w-8 h-8 rounded-full"
@@ -68,7 +69,7 @@ export const OrdWallet = () => {
   const loadGeneration = useRef(0);
   const [useSameAddress, setUseSameAddress] = useState(false);
   const [addresses, setAddresses] = useState<Addresses>({});
-  const [addressErrors, setAddressErrors] = useState<Addresses>({});
+
   const [commonAddress, setCommonAddress] = useState('');
 
   const isListedOrdinal = (o: WalletOutput) => o.tags?.includes('ordlock') ?? false;
@@ -156,6 +157,7 @@ export const OrdWallet = () => {
     setSelectedOrdinals([]);
     setUseSameAddress(false);
     setCommonAddress('');
+    setAddresses({});
   };
 
   const refreshOrdinals = () => loadOrdinals();
@@ -170,8 +172,19 @@ export const OrdWallet = () => {
 
   // ── handlers ────────────────────────────────────────────────────────────────
 
+  const destination = (outpoint: string) => (useSameAddress ? commonAddress : (addresses[outpoint] ?? '')).trim();
+  const canTransfer =
+    selectionMode === 'transfer' &&
+    selectedOrdinals.every((o) => validDestination(destination(o.outpoint), apiContext.chain));
+  const addressErrors: Addresses = {};
+  for (const { outpoint } of selectedOrdinals) {
+    const address = destination(outpoint);
+    if (address && !validDestination(address, apiContext.chain))
+      addressErrors[outpoint] = 'Enter a valid ' + (apiContext.chain === 'test' ? 'Testnet' : 'Mainnet') + ' address.';
+  }
   const handleMultiTransferOrdinal = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!canTransfer || isProcessing) return;
     setIsProcessing(true);
 
     await sleep(25);
@@ -184,7 +197,7 @@ export const OrdWallet = () => {
           setIsProcessing(false);
           return;
         }
-        transfers.push({ id, address: addresses[ordinal.outpoint] });
+        transfers.push({ id, address: destination(ordinal.outpoint) });
       }
 
       const transferRes = await sendOrdinals.execute(apiContext, { transfers });
@@ -247,42 +260,7 @@ export const OrdWallet = () => {
 
   const handleAddressChange = useCallback((outpoint: string, address: string) => {
     setAddresses((prev) => ({ ...prev, [outpoint]: address }));
-    setAddressErrors((prev) => ({
-      ...prev,
-      [outpoint]: validate(address) ? '' : 'Invalid 1sat address format',
-    }));
   }, []);
-
-  const handleCommonAddressChange = useCallback(
-    (address: string) => {
-      setCommonAddress(address);
-      if (useSameAddress) {
-        const newAddresses = selectedOrdinals.reduce<Addresses>((acc, ordinal) => {
-          acc[ordinal.outpoint] = address;
-          return acc;
-        }, {});
-        setAddresses(newAddresses);
-      }
-
-      if (address) {
-        const isValid = validate(address);
-        setAddressErrors(
-          selectedOrdinals.reduce<Addresses>((acc, ordinal) => {
-            acc[ordinal.outpoint] = isValid ? '' : 'Invalid 1sat address format';
-            return acc;
-          }, {}),
-        );
-      }
-    },
-    [useSameAddress, selectedOrdinals],
-  );
-
-  const toggleUseSameAddress = useCallback(() => {
-    setUseSameAddress((prev) => !prev);
-    if (!useSameAddress) {
-      handleCommonAddressChange(commonAddress);
-    }
-  }, [commonAddress, useSameAddress, handleCommonAddressChange]);
 
   const selectedIsListing = selectionMode === 'cancel';
 
@@ -508,7 +486,9 @@ export const OrdWallet = () => {
               </span>
               <motion.button
                 type="button"
-                onClick={toggleUseSameAddress}
+                aria-label="Use same address for all"
+                aria-pressed={useSameAddress}
+                onClick={() => setUseSameAddress((prev) => !prev)}
                 whileTap={{ scale: 0.9 }}
                 className="relative w-10 h-5 rounded-full transition-colors"
                 style={{ background: useSameAddress ? '#A1FF8B' : '#2a2d33' }}
@@ -530,7 +510,7 @@ export const OrdWallet = () => {
                   type="text"
                   autoComplete="off"
                   spellCheck={false}
-                  onChange={(e) => handleCommonAddressChange(e.target.value)}
+                  onChange={(e) => setCommonAddress(e.target.value)}
                   value={commonAddress}
                   className="w-full px-3 py-2.5 rounded-xl text-sm outline-none transition-colors"
                   style={{
@@ -609,11 +589,12 @@ export const OrdWallet = () => {
         <div className="px-4 pt-2 pb-20" style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
           <motion.button
             type="submit"
-            disabled={isProcessing}
+            disabled={isProcessing || !canTransfer}
             whileTap={{ scale: 0.97 }}
             className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-semibold text-sm"
             style={{
-              background: isProcessing ? 'rgba(161,255,139,0.4)' : 'linear-gradient(135deg, #A1FF8B, #34D399)',
+              background:
+                isProcessing || !canTransfer ? 'rgba(161,255,139,0.4)' : 'linear-gradient(135deg, #A1FF8B, #34D399)',
               color: '#010101',
             }}
           >
