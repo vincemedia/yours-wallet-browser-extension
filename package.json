@@ -68,6 +68,7 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "bun test src",
+    "test:views": "node scripts/test-wallet-views.mjs",
     "test:collectors": "node scripts/test-collectors.mjs",
     "verify:build": "tsx scripts/verify-build.ts",
     "package": "tsx scripts/package.ts",
