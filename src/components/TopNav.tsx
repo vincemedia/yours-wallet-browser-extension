@@ -13,7 +13,7 @@ import { useServiceContext } from '../hooks/useServiceContext';
 import { useBottomMenu } from '../hooks/useBottomMenu';
 import { useSnackbar } from '../hooks/useSnackbar';
 import { useSwitchDeck } from '../hooks/useSwitchDeck';
-import { ExpandWallet } from './Demo';
+import { WalletView } from './WalletView';
 
 export function TopNav() {
   const { chromeStorageService, lockWallet } = useServiceContext();
@@ -24,7 +24,7 @@ export function TopNav() {
   if (!account) return null;
   return (
     <header className="absolute inset-x-0 top-0 z-30 flex h-14 items-center gap-2 bg-background/95 px-4 backdrop-blur-xl">
-      <YoursMark id="wallet-brand" className="h-7" />
+      <YoursMark id="wallet-brand" className="h-7 max-[360px]:hidden" />
       <DropdownMenu>
         <DropdownMenuTrigger
           className="flex min-w-0 items-center gap-2 rounded-full bg-surface py-1.5 pr-3 pl-1.5 text-sm font-semibold"
@@ -74,7 +74,7 @@ export function TopNav() {
       </DropdownMenu>
       <span className="mr-auto text-[11px] font-medium capitalize text-brand-ink">{account.network}</span>
       <div className="flex shrink-0">
-        <ExpandWallet />
+        <WalletView />
         <button
           className="grid size-9 place-items-center rounded-full hover:bg-surface"
           aria-label="Settings"

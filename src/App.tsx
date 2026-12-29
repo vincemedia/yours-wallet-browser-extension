@@ -8,7 +8,7 @@ import { UsbBackupPill } from './components/UsbBackupPill';
 import { useUsbBackupRunner } from './hooks/useUsbBackupRunner';
 import { Decks, DemoPage } from './pages/Decks';
 import { Catalog } from './pages/Catalog';
-import { expanded } from './components/Demo';
+import { fullHeight } from './components/WalletView';
 import { useActivityDetector } from './hooks/useActivityDetector';
 import { useTheme } from './hooks/useTheme';
 import { AppsAndTools } from './pages/AppsAndTools';
@@ -86,8 +86,8 @@ export const App = () => {
       <div
         className="flex items-center justify-center relative p-0"
         style={{
-          width: expanded ? 'min(100vw, 28rem)' : '24.5rem',
-          height: expanded ? '100dvh' : '37.5rem',
+          width: fullHeight ? 'min(100vw, 28rem)' : '24.5rem',
+          height: fullHeight ? '100dvh' : '37.5rem',
           backgroundColor: walletBg,
         }}
       >
@@ -100,8 +100,8 @@ export const App = () => {
     <div
       className="flex items-center justify-center relative p-0"
       style={{
-        width: expanded ? 'min(100vw, 28rem)' : '24.5rem',
-        height: expanded ? '100dvh' : '37.5rem',
+        width: fullHeight ? 'min(100vw, 28rem)' : '24.5rem',
+        height: fullHeight ? '100dvh' : '37.5rem',
         backgroundColor: walletBg,
       }}
     >

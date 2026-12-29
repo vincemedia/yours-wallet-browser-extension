@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Loader2 } from 'lucide-react';
 import { useTheme } from '../hooks/useTheme';
 import { sleep } from '../utils/sleep';
+import { WalletView } from './WalletView';
 import { Input } from './Input';
 import { useServiceContext } from '../hooks/useServiceContext';
 import { AnimatedMark } from '@/components/brand/animated-mark';
@@ -320,13 +321,18 @@ export const UnlockWallet = (props: UnlockWalletProps) => {
     <div
       className="flex flex-col items-center justify-center text-center"
       style={{
-        width: '22.5rem',
+        width: 'min(22.5rem, 94%)',
         height: '33.75rem',
         backgroundColor: bg,
         color: contrast,
         zIndex: 100,
       }}
     >
+      {!IN_STANDALONE_WINDOW && (
+        <div className="absolute top-2 right-3">
+          <WalletView />
+        </div>
+      )}
       {/* Logo */}
       <motion.div
         initial={{ opacity: 0, scale: 0.9 }}

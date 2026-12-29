@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, FlaskConical, RotateCcw } from 'lucide-react';
 import { AnimatedMark } from '@/components/brand/animated-mark';
-import { Demo, ExpandWallet } from '../../components/Demo';
+import { WalletView } from '../../components/WalletView';
+import { Demo } from '../../components/Demo';
 import { useBottomMenu } from '../../hooks/useBottomMenu';
 import { useTheme } from '../../hooks/useTheme';
 import { useServiceContext } from '../../hooks/useServiceContext';
@@ -51,7 +52,7 @@ export const Start = () => {
   return (
     <div className="flex h-full w-full flex-col items-center gap-3 bg-[radial-gradient(ellipse_at_50%_18%,#103227,transparent_58%)] px-6 pb-5 text-white">
       <div className="flex min-h-10 w-full justify-end pt-2">
-        <ExpandWallet />
+        <WalletView />
       </div>
       <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
         <AnimatedMark className="h-20" />
