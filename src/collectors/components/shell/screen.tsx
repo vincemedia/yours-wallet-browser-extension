@@ -104,12 +104,7 @@ export function ScreenHeader({
         size="icon-xl"
         className="backdrop-blur-xl"
         aria-label={label}
-        onClick={() => {
-          // One entry in the history is the entry we are on, which means
-          // nothing was navigated to get here and `back()` would leave.
-          if (fallback && window.history.length <= 1) router.push(fallback);
-          else router.back();
-        }}
+        onClick={() => router.back(fallback ?? undefined)}
       >
         <Icon className="size-5" />
       </Button>

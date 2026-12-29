@@ -10,7 +10,7 @@ export default forwardRef<HTMLAnchorElement, Props>(function DemoLink(
     <Link
       ref={ref}
       to={href}
-      state={{ scroll }}
+      state={{ scroll, fromDemo: true }}
       {...props}
       onClick={(event) => {
         onClick?.(event);

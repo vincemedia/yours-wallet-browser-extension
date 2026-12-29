@@ -9,13 +9,15 @@ export function notFound(): never {
 
 export function useRouter() {
   const navigate = useNavigate();
+  // The host tab's history is unrelated to the sandbox's MemoryRouter.
+  const canGoBack = useLocation().state?.fromDemo === true;
   return useMemo(
     () => ({
-      back: () => navigate(-1),
-      push: (href: string) => navigate(href),
-      replace: (href: string) => navigate(href, { replace: true }),
+      back: (fallback = '/market') => (canGoBack ? navigate(-1) : navigate(fallback, { replace: true })),
+      push: (href: string) => navigate(href, { state: { fromDemo: true } }),
+      replace: (href: string) => navigate(href, { replace: true, state: { fromDemo: canGoBack } }),
       prefetch: (_href: string) => {},
     }),
-    [navigate],
+    [navigate, canGoBack],
   );
 }

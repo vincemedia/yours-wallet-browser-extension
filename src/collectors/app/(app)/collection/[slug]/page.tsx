@@ -264,7 +264,7 @@ export default function CollectionDetail({ params }: { params: { slug: string } 
       <div className="relative min-h-dvh bg-[var(--tint-bg)]">
         <TintWash height="78vh" />
         <Screen
-          back="/collection"
+          back={{ fallback: '/collection' }}
           title={collection.name}
           eyebrow={collection.category}
           onTitleClick={() => setAbout(true)}

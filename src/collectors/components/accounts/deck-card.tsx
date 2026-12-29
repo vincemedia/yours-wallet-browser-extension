@@ -151,16 +151,13 @@ export function DeckCard({
             {sets.length === 1 ? 'set' : 'sets'}
           </span>
         </span>
-        {!active ? (
-          <span className="rounded-full bg-brand px-3 py-2 text-xs font-bold">Switch</span>
-        ) : (
-          <span className="text-right tabular-nums">
-            <span className="block text-sm font-bold">{formatUsd(total)}</span>
-            <span className={cn('block text-xs font-semibold', change >= 0 ? 'text-positive' : 'text-destructive')}>
-              {formatPercent(change)}
-            </span>
+        {!active && <span className="sr-only">Switch</span>}
+        <span className="text-right tabular-nums">
+          <span className="block text-sm font-bold">{formatUsd(total)}</span>
+          <span className={cn('block text-xs font-semibold', change >= 0 ? 'text-positive' : 'text-destructive')}>
+            {formatPercent(change)}
           </span>
-        )}
+        </span>
       </button>
     );
   }

@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense, useLayoutEffect, type ComponentType, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { MemoryRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
+import { MemoryRouter, Navigate, Route, Routes, useLocation, useNavigationType, useParams } from 'react-router-dom';
 import { Motion } from './components/motion';
 import { RouteFade } from './components/shell/route-fade';
 import { Toaster } from './components/ui/sonner';
@@ -56,14 +56,30 @@ class DemoError extends Component<{ children: ReactNode }> {
   }
 }
 
+// Mount alongside the resolved route so lazy loading cannot clamp a restored
+// scroll position to the height of the loading indicator.
+const offsets = new Map<string, number>();
+function DemoScroll() {
+  const { key, state } = useLocation();
+  const action = useNavigationType();
+  useLayoutEffect(() => {
+    if (action === 'POP' || state?.scroll !== false) {
+      window.scrollTo(0, action === 'POP' ? (offsets.get(key) ?? 0) : 0);
+    }
+    return () => {
+      offsets.set(key, window.scrollY);
+      if (offsets.size > 100) offsets.delete(offsets.keys().next().value!);
+    };
+  }, [action, key, state]);
+  return null;
+}
+
 function Demo() {
   const location = useLocation();
-  useLayoutEffect(() => {
-    if (location.state?.scroll !== false) window.scrollTo(0, 0);
-  }, [location.pathname]);
   const content = (
     <DemoError key={location.pathname}>
       <Suspense fallback={<YoursLoader />}>
+        <DemoScroll />
         <Routes>
           {pages.map(({ path, Screen }) => (
             <Route key={path} path={path} element={<Screen />} />
@@ -90,9 +106,13 @@ function Demo() {
   if (/^\/(welcome|u\/)/.test(location.pathname)) return content;
   return (
     <AppLayout>
-      <Template key={location.pathname}>
-        {location.pathname.startsWith('/market') ? <MarketLayout>{content}</MarketLayout> : content}
-      </Template>
+      {location.pathname.startsWith('/market') ? (
+        <MarketLayout>
+          <Template key={location.pathname}>{content}</Template>
+        </MarketLayout>
+      ) : (
+        <Template key={location.pathname}>{content}</Template>
+      )}
     </AppLayout>
   );
 }
@@ -108,7 +128,7 @@ createRoot(document.getElementById('demo')!).render(
         </TooltipProvider>
         <RouteFade />
       </Motion>
-      <Toaster position="top-center" />
+      <Toaster position="top-center" offset="1rem" mobileOffset="1rem" />
     </ThemeProvider>
   </MemoryRouter>,
 );

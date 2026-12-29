@@ -171,6 +171,12 @@
   --chart-5: #98a2b3;
 }
 
+/* Chrome's extension stylesheet sets the body to 12px system text. */
+body {
+  font: inherit;
+  font-family: var(--font-outfit);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/40;
