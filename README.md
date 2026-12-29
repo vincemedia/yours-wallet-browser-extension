@@ -10,7 +10,7 @@
 
 [![Yours Wallet tour showing Catalog, Collection, Cash, Decks, wallet creation, private key import, Apps and backup settings.](docs/images/wallet-tour.gif)](https://raw.githubusercontent.com/vincemedia/yours-wallet-browser-extension/ux-refresh/docs/images/wallet-tour.mp4)
 
-[Download the tour (MP4)](https://raw.githubusercontent.com/vincemedia/yours-wallet-browser-extension/ux-refresh/docs/images/wallet-tour.mp4) · [Illustrated guide](docs/ux-refresh.md)
+[Watch with sound (MP4)](https://raw.githubusercontent.com/vincemedia/yours-wallet-browser-extension/ux-refresh/docs/images/wallet-tour.mp4) · [Illustrated guide](docs/ux-refresh.md)
 
 </div>
 
