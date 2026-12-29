@@ -27,12 +27,13 @@ try {
   );
   const base = worker.url().replace(/background.js$/, '');
   const page = await browser.newPage();
-  await page.setViewport({ width: 392, height: 600, hasTouch: true });
+  const narrow = process.argv.includes('--narrow');
+  await page.setViewport({ width: narrow ? 320 : 392, height: narrow ? 540 : 600, hasTouch: true });
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (msg) => {
     if (msg.type() === 'error') errors.push(msg.text().slice(0, 200));
   });
-  await page.goto(base + 'index.html');
+  await page.goto(base + (narrow ? 'index.html?expanded' : 'index.html'));
   await page.waitForSelector('iframe');
   const demo = await (await page.$('iframe')).contentFrame();
   const click = async (frame, text) => {

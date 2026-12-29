@@ -31,8 +31,10 @@ bun run build
 bun run verify:build
 bun run test:views
 bun run test:collectors
+bun run test:collectors --narrow
+bun run test:recovery
 ```
 
-The view test checks native popup and panel switching across two windows, Mainnet selection, and a synthetic offline collectible with no signing keys. The Demo walkthrough needs Puppeteer's Chrome for Testing. It uses a temporary browser profile and checks sandbox isolation, keyboard focus, card inspection, pack opening, reset and the demo routes. It never needs a seed phrase or funded wallet.
+The view test checks native popup and panel switching across two windows, Mainnet selection, offline retries, market browsing, stale views, recipient validation and edited MAX amounts. It uses synthetic holdings and stops at payment review. The recovery test creates a disposable Testnet wallet and restores it in a second temporary profile. It checks the recovered identity, wrong password handling, lock and unlock. Keep this wallet unfunded. The Demo walkthrough needs Puppeteer's Chrome for Testing. It uses a temporary browser profile and checks sandbox isolation, keyboard focus, card inspection, pack opening, reset and the demo routes. It never needs a seed phrase or funded wallet.
 
-Before distribution, additionally exercise funded transfers and delisting on testnet, recovery from disposable backups, USB workflows, provider prompts and multi-window locking.
+Before distribution, additionally exercise funded transfers and delisting on testnet, master backup and WIF recovery, USB workflows, provider prompts and multi-window locking.

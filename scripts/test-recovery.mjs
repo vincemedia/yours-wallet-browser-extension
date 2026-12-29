@@ -78,6 +78,18 @@ async function walkthrough(backup) {
     if (backup) assert.ok(identity === backup.identity, 'Restored a different identity');
     await click('Enter');
     await page.waitForSelector('nav [aria-current][aria-label=Collection]', { timeout: 30000 });
+    if (backup) {
+      await page.click('[aria-label="Lock wallet"]');
+      await page.waitForSelector('input[type=password]');
+      await page.type('input[type=password]', randomUUID());
+      await click('Unlock');
+      await page.waitForFunction(() => document.body.innerText.includes('Incorrect password'));
+      assert.ok(await page.evaluate(async () => !(await chrome.storage.session.get('passKey')).passKey));
+      await page.$eval('input[type=password]', (el) => el.select());
+      await page.type('input[type=password]', password);
+      await click('Unlock');
+      await page.waitForSelector('nav [aria-current][aria-label=Collection]', { timeout: 60000 });
+    }
     console.log(backup ? 'Testnet recovery matched the original account' : 'Testnet creation passed');
     return { words, identity };
   } finally {

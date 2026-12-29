@@ -36,6 +36,11 @@ try {
     return other.id;
   });
   const popup = await view();
+  await popup.waitForSelector('iframe');
+  assert.ok(
+    await popup.evaluate(() => document.querySelector('iframe').getBoundingClientRect().bottom <= innerHeight + 1),
+    'Demo extends below the toolbar popup',
+  );
   await popup.click('[aria-label="Wallet view"]');
   await popup.waitForSelector('[role=menu]');
   await popup.keyboard.press('Escape');
@@ -94,9 +99,23 @@ try {
   await wallet.setViewport({ width: 330, height: 740 });
   const art = readFileSync('public/brand/icon-512.png');
   let requests = 0;
+  let marketOnline = false;
   await wallet.setRequestInterception(true);
   wallet.on('request', (req) => {
-    if (req.url().includes('/content/')) {
+    if (marketOnline && req.url().includes('/api/market')) {
+      const sale = req.url().includes('/sales');
+      const body = JSON.stringify([
+        {
+          outpoint: 'a'.repeat(64) + '_0',
+          origin: {
+            outpoint: 'b'.repeat(64) + '_1',
+            data: { map: { name: sale ? 'Sale example' : 'Listing example' } },
+          },
+          data: { list: { price: 150, sale } },
+        },
+      ]);
+      void req.respond({ contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body });
+    } else if (req.url().includes('/content/')) {
       requests++;
       void req.respond({ contentType: 'image/png', headers: { 'Access-Control-Allow-Origin': '*' }, body: art });
     } else if (req.url().startsWith('https:')) void req.abort();
@@ -106,6 +125,11 @@ try {
     const send = chrome.runtime.sendMessage.bind(chrome.runtime);
     window.spends = 0;
     chrome.runtime.sendMessage = (message, ...args) => {
+      if (window.unavailable && ['getBalance', 'getReceiveAddress'].includes(message.action))
+        return args[0]({ success: false });
+      if (message.action === 'getBalance') return args[0]({ success: true, data: 100000000 });
+      if (message.action === 'getReceiveAddress')
+        return args[0]({ success: true, data: 'mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn' });
       if (message.action === 'listOutputs') {
         const outpoint = '1'.repeat(64) + '.0';
         const output = {
@@ -115,7 +139,16 @@ try {
           satoshis: 1,
           spendable: true,
         };
-        args[0]({ success: true, data: { totalOutputs: 1, outputs: [output] } });
+        const outputs = [
+          output,
+          ...[2, 3].map((n) => ({
+            ...output,
+            outpoint: String(n).repeat(64) + '.0',
+            customInstructions: '',
+            tags: ['type:image/png', 'name:Art ' + n, 'id:' + String(n).repeat(64) + '.0'],
+          })),
+        ];
+        args[0]({ success: true, data: { totalOutputs: outputs.length, outputs } });
         return;
       }
       if (['createAction', 'signAction'].includes(message.action)) {
@@ -131,7 +164,7 @@ try {
       network: 'testnet',
       addresses: { identityAddress: name },
       encryptedKeys: 'fixture',
-      settings: {},
+      settings: { dismissedBackupPromo: true, sweepCompleted: true },
     });
     await chrome.storage.local.set({
       version: 8,
@@ -142,6 +175,8 @@ try {
     });
     await chrome.storage.session.set({ passKey: '11'.repeat(32) });
   });
+  const uiErrors = [];
+  wallet.on('pageerror', (err) => uiErrors.push(err.message));
   await wallet.goto(url + '?expanded');
   await wallet.waitForSelector('nav [aria-current][aria-label=Collection]');
   await wallet.waitForSelector('[aria-label="Refresh collection"]');
@@ -164,8 +199,93 @@ try {
   );
   assert.equal(await wallet.evaluate(() => window.spends), 0);
   assert.ok(requests > 0);
-  await wallet.close();
+  wallet.setDefaultTimeout(6000);
+
+  const tap = async (label) => {
+    const button = await wallet.waitForFunction(
+      (t) => [...document.querySelectorAll('button')].find((el) => !el.disabled && el.innerText.trim() === t),
+      { timeout: 5000 },
+      label,
+    );
+    await button.asElement().click();
+  };
+  const submitDisabled = () => wallet.$eval('form button[type=submit]', (b) => b.disabled);
+  await wallet.click('[aria-label="Select collectibles"]');
+  await tap('Art 2\nYours');
+  await tap('Art 3\nYours');
+  await tap('Transfer\n2');
+  await wallet.waitForSelector('input[placeholder="Recipient address"]');
+  assert.ok(await submitDisabled());
+  await wallet.click('[aria-label="Use same address for all"]');
+  const shared = 'input[placeholder="Shared recipient address"]';
+  await wallet.type(shared, '1BoatSLRHtKNngkdXEeobR76b53LETtpyT');
+  assert.ok(await submitDisabled());
+  await wallet.$eval(shared, (el) => el.select());
+  const valid = 'mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn';
+  await wallet.type(shared, valid);
+  assert.equal(await submitDisabled(), false);
+  await wallet.click('[aria-label="Use same address for all"]');
+  assert.ok(await submitDisabled());
+  await wallet.click('nav [aria-label=Catalog]');
+  await wallet.waitForSelector('[role=alert]');
+  marketOnline = true;
+  await tap('Try again');
+  await wallet.waitForFunction(() => document.body.innerText.includes('Listing example'));
+  await tap('Sales');
+  await wallet.waitForFunction(() => document.body.innerText.includes('Sale example'));
+  await wallet.click('nav [aria-label=Apps]');
+  await tap('Connected apps\nReview and revoke permissions');
+  await wallet.waitForFunction(() => document.body.innerText.includes('Permissions'));
+  console.log('Market retry, listings, sales and app permissions passed');
+  await wallet.evaluate(() => {
+    window.unavailable = true;
+  });
+  await wallet.click('nav [aria-label=Cash]');
+  await wallet.waitForFunction(() => document.body.innerText.includes('Balance unavailable'));
+  assert.ok(
+    await wallet.evaluate(() =>
+      [...document.querySelectorAll('button')].some((b) => b.disabled && b.innerText === 'Send'),
+    ),
+  );
+  await tap('Receive');
+  await wallet.waitForFunction(() => document.body.innerText.includes('Receive address unavailable'));
+  await wallet.evaluate(() => {
+    window.unavailable = false;
+  });
+  await tap('Retry');
+  await wallet.waitForFunction((addr) => document.body.innerText.includes(addr), {}, valid);
+  await wallet.click('nav [aria-label=Collection]');
+  await wallet.waitForSelector('[aria-label="Refresh collection"]');
+  await wallet.click('nav [aria-label=Cash]');
+  console.log('Offline balance, disabled Send and Receive retry passed');
+  await wallet.waitForFunction(() => document.body.innerText.includes('USD unavailable'));
+  await tap('Send');
+  await wallet.waitForSelector('button img[alt=BSV]');
+  await wallet.click('button img[alt=BSV]');
+  await wallet.waitForSelector('[title="Tap to fill max balance"]');
+  await wallet.type('[placeholder="Enter Address or Paymail"]', valid);
+  await wallet.click('[title="Tap to fill max balance"]');
+  await tap('Send 1 BSV');
+  await wallet.waitForFunction(() => document.body.innerText.includes('MAX cancels'));
+  await tap('Cancel');
+  await wallet.waitForFunction(() => !document.body.innerText.includes('Confirm Send'));
+  const amount = '[placeholder="Enter BSV Amount"]';
+  await wallet.$eval(amount, (el) => el.select());
+  await wallet.type(amount, '0.25');
+  await tap('Send 0.25 BSV');
+  await wallet.waitForFunction(() => document.body.innerText.includes('Confirm Send'));
+  assert.ok(
+    await wallet.evaluate(
+      () => !document.body.innerText.includes('MAX cancels') && document.body.innerText.includes('0.25 BSV'),
+    ),
+  );
+  assert.equal(await wallet.evaluate(() => window.spends), 0);
+  console.log('Shared recipient switching, wrong-network validation and edited MAX review passed');
   await worker.evaluate(() => chrome.storage.local.set({ selectedAccount: 'Second' }));
+  await wallet.waitForFunction(() => document.body.innerText.includes('Reload wallet'));
+  assert.equal(await wallet.$('form'), null);
+  assert.deepEqual(uiErrors, []);
+  await wallet.close();
   const offline = await browser.newPage();
   await offline.setOfflineMode(true);
   await offline.goto(url + '?expanded');
@@ -187,10 +307,18 @@ try {
     await offline.evaluate(async () => (await chrome.storage.local.get('selectedAccount')).selectedAccount),
     'Second',
   );
+  await offline.click('[aria-label="Expand deck box"]');
+  await offline.waitForSelector('dialog[open]');
+  assert.equal(await offline.$('[aria-label="Deck finish"]'), null);
+  await offline.keyboard.press('Escape');
+  await offline.waitForSelector('dialog[open]', { hidden: true });
   await offline.click('[aria-label="Lock wallet"]');
   await offline.waitForSelector('input[type=password]');
   assert.equal(await offline.$(img), null);
-  console.log('Read-only Collection, account separation, offline thumbnail preview and lock passed');
+  await offline.waitForFunction(async () => !(await chrome.storage.session.get('passKey')).passKey);
+  await worker.evaluate(() => chrome.storage.local.set({ selectedAccount: 'First' }));
+  await offline.waitForFunction(() => document.body.innerText.includes('Reload wallet'));
+  console.log('Read-only Collection, account separation, offline thumbnail preview, lock and stale views passed');
 } finally {
   await browser.close();
 }
