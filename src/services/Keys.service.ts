@@ -15,10 +15,11 @@ import { derivePassKey } from './passKey';
 import { NetWork } from './types/provider.types';
 import { generateKeysFromTag, getKeys, getKeysFromWifs, Keys } from '../utils/keys';
 import { ChromeStorageService } from './ChromeStorage.service';
-import { ChromeStorageObject } from './types/chromeStorage.types';
 import { SupportedWalletImports, WifKeys } from './types/keys.types';
 import { P2PKH, PrivateKey, SatoshisPerKilobyte, Transaction, Utils } from '@bsv/sdk';
 import { OneSatServices } from '@1sat/wallet-browser';
+
+export class AccountConflict extends Error {}
 
 export class KeysService {
   bsvAddress: string;
@@ -42,44 +43,57 @@ export class KeysService {
     keys: Keys,
     encryptedKeys: string,
     network: NetWork,
-  ) => {
-    const currentChromeObj = await this.chromeStorageService.getAndSetStorage();
-    const totalAccounts = this.chromeStorageService.getAllAccounts().length;
-    const accountNumber = currentChromeObj?.accountNumber ? currentChromeObj.accountNumber + 1 : totalAccounts + 1;
-    await this.chromeStorageService.update({
-      selectedAccount: keys.identityAddress,
-      salt,
-      version: CHROME_STORAGE_OBJECT_VERSION,
-      showWelcome: false,
-      deviceId: crypto.randomUUID(),
-      accountNumber,
+    newWallet: boolean,
+  ) =>
+    navigator.locks.request('yours-create-account', async () => {
+      const currentChromeObj = await this.chromeStorageService.getAndSetStorage();
+      const totalAccounts = this.chromeStorageService.getAllAccounts().length;
+      const accountNumber = currentChromeObj?.accountNumber ? currentChromeObj.accountNumber + 1 : totalAccounts + 1;
+      if (currentChromeObj?.accounts?.[keys.identityAddress]) {
+        throw new AccountConflict('This deck is already in your wallet.');
+      }
+      if (
+        (newWallet && totalAccounts > 0) ||
+        (!newWallet &&
+          (!totalAccounts ||
+            currentChromeObj?.salt !== salt ||
+            (await this.chromeStorageService.getPassKey()) !== passKey))
+      ) {
+        throw new AccountConflict('Wallet changed. Reopen the wallet before adding this account.');
+      }
+      // Publish the selection and its account together so other views never see a missing deck.
+      await this.chromeStorageService.update({
+        selectedAccount: keys.identityAddress,
+        salt,
+        version: CHROME_STORAGE_OBJECT_VERSION,
+        showWelcome: false,
+        deviceId: currentChromeObj?.deviceId ?? crypto.randomUUID(),
+        accountNumber,
+        accounts: {
+          [keys.identityAddress]: {
+            ...DEFAULT_ACCOUNT,
+            network,
+            storageConfig: defaultStorageConfig(chainOf(network)),
+            name: `Account ${accountNumber}`,
+            addresses: {
+              bsvAddress: keys.walletAddress,
+              identityAddress: keys.identityAddress,
+              ordAddress: keys.ordAddress,
+            },
+            pubKeys: {
+              bsvPubKey: keys.walletPubKey,
+              ordPubKey: keys.ordPubKey,
+              identityPubKey: keys.identityPubKey,
+            },
+            encryptedKeys,
+            keyEpoch: currentChromeObj?.keyEpoch ?? 0,
+            // Nothing to migrate in a brand-new account's storage.
+            dataVersion: ACCOUNT_DATA_VERSION,
+          },
+        },
+      });
+      await this.chromeStorageService.setPassKey(passKey);
     });
-    // passKey goes to session storage (memory-only, not written to disk)
-    await this.chromeStorageService.setPassKey(passKey);
-    const key: keyof ChromeStorageObject = 'accounts';
-    const update: Partial<ChromeStorageObject['accounts']> = {
-      [keys.identityAddress]: {
-        ...DEFAULT_ACCOUNT,
-        network,
-        storageConfig: defaultStorageConfig(chainOf(network)),
-        name: `Account ${accountNumber}`,
-        addresses: {
-          bsvAddress: keys.walletAddress,
-          identityAddress: keys.identityAddress,
-          ordAddress: keys.ordAddress,
-        },
-        pubKeys: {
-          bsvPubKey: keys.walletPubKey,
-          ordPubKey: keys.ordPubKey,
-          identityPubKey: keys.identityPubKey,
-        },
-        encryptedKeys,
-        // Nothing to migrate in a brand-new account's storage.
-        dataVersion: ACCOUNT_DATA_VERSION,
-      },
-    };
-    await this.chromeStorageService.updateNested(key, update);
-  };
 
   private getPassKeyAndSalt = async (password: string, isNewWallet: boolean) => {
     let salt: string | undefined;
@@ -129,11 +143,9 @@ export class KeysService {
 
     const chain = chainOf(chosen);
     const keys = getKeys(mnemonic, walletDerivation, ordDerivation, identityDerivation, chain);
-    if (mnemonic) {
-      this.sweepLegacy(keys, chain);
-    }
     const encryptedKeys = await encrypt(JSON.stringify(keys), passKey);
-    await this.storeEncryptedKeys(passKey, salt, keys, encryptedKeys, chosen);
+    await this.storeEncryptedKeys(passKey, salt, keys, encryptedKeys, chosen, isNewWallet);
+    if (mnemonic) void this.sweepLegacy(keys, chain);
     return keys;
   };
 
@@ -199,7 +211,7 @@ export class KeysService {
     const chosen = network ?? this.chromeStorageService.getNetwork();
     const keys = getKeysFromWifs(wifs, chainOf(chosen));
     const encryptedKeys = await encrypt(JSON.stringify(keys), passKey);
-    await this.storeEncryptedKeys(passKey, salt, keys as Keys, encryptedKeys, chosen);
+    await this.storeEncryptedKeys(passKey, salt, keys as Keys, encryptedKeys, chosen, isNewWallet);
     return keys;
   };
 

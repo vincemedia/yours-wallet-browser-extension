@@ -643,7 +643,7 @@ export const Settings = () => {
       return;
     }
     const res = await chromeStorageService.getAndSetStorage();
-    let accounts = chromeStorageService.getAllAccounts();
+    const accounts = chromeStorageService.getAllAccounts();
     if (accounts.length === 1) {
       addSnackbar('You cannot delete your only account', 'error');
       return;
@@ -663,8 +663,7 @@ export const Settings = () => {
       localStorage.removeItem(preview + ':finish');
     }
     await chromeStorageService.getAndSetStorage();
-    accounts = chromeStorageService.getAllAccounts();
-    await chromeStorageService.switchAccount(accounts[0].addresses.identityAddress);
+
     setSelectedAccountIdentityAddress(undefined);
     setPage('main');
   };

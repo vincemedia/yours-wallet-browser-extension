@@ -13,6 +13,7 @@ import { sleep } from '../../utils/sleep';
 import { useServiceContext } from '../../hooks/useServiceContext';
 import { WifKeys } from '../../services/types/keys.types';
 import { useNavigate } from 'react-router-dom';
+import { AccountConflict } from '../../services/Keys.service';
 import { NetworkChoice } from '../../components/NetworkChoice';
 import { NetWork } from '../../services/types/provider.types';
 import { saveAccountDataToChromeStorage } from '../../utils/chromeStorageHelpers';
@@ -41,7 +42,6 @@ export const ImportAccount = ({ onNavigateBack, newWallet = false }: ImportAccou
   const { keysService, chromeStorageService } = useServiceContext();
   const { hideMenu, showMenu } = useBottomMenu();
   const [loading, setLoading] = useState(false);
-  const [explicitlyDisableButton, setExplicitlyDisableButton] = useState(false);
   const hiddenFileInput = useRef<HTMLInputElement>(null);
   const [accountName, setAccountName] = useState('');
   const [iconURL, setIconURL] = useState('');
@@ -74,20 +74,13 @@ export const ImportAccount = ({ onNavigateBack, newWallet = false }: ImportAccou
         return;
       }
 
-      if (!identityPk) {
-        setLoading(false);
-        setExplicitlyDisableButton(true);
-        setExplicitlyDisableButton(false);
-        setLoading(true);
-      }
-
       await sleep(50);
       const keys = await keysService.generateKeysFromWifAndStoreEncrypted(
         password,
         {
-          payPk,
-          ordPk,
-          identityPk,
+          payPk: payPk.trim(),
+          ordPk: ordPk.trim(),
+          identityPk: identityPk.trim(),
         },
         newWallet,
         network,
@@ -97,11 +90,15 @@ export const ImportAccount = ({ onNavigateBack, newWallet = false }: ImportAccou
         return;
       }
 
-      await chromeStorageService.switchAccount(keys.identityAddress || identityPk);
+      if (!keys.identityAddress) throw Error('Missing identity address');
+      await chromeStorageService.switchAccount(keys.identityAddress);
       await saveAccountDataToChromeStorage(chromeStorageService, accountName, iconURL);
       setStep(3);
     } catch (error) {
-      console.log(error);
+      if (error instanceof AccountConflict) {
+        addSnackbar(error.message, 'error');
+        return;
+      }
       addSnackbar('An error occurred while importing the account!', 'error');
     } finally {
       setLoading(false);
@@ -120,7 +117,13 @@ export const ImportAccount = ({ onNavigateBack, newWallet = false }: ImportAccou
         const text = e.target?.result as string;
         try {
           const jsonData = JSON.parse(text) as WifKeys;
-          if (!jsonData.payPk || !jsonData.ordPk) {
+          if (
+            typeof jsonData.payPk !== 'string' ||
+            !jsonData.payPk.trim() ||
+            typeof jsonData.ordPk !== 'string' ||
+            !jsonData.ordPk.trim() ||
+            (jsonData.identityPk != null && typeof jsonData.identityPk !== 'string')
+          ) {
             addSnackbar('Invalid 1Sat Ord Wallet format!', 'error');
             return;
           }
@@ -143,6 +146,7 @@ export const ImportAccount = ({ onNavigateBack, newWallet = false }: ImportAccou
         }
       };
       reader.readAsText(file);
+      event.target.value = '';
     } else {
       console.error('Unsupported file type. Please upload a JSON file.');
       addSnackbar('Unsupported file type. Please upload a JSON file.', 'error');
@@ -166,6 +170,10 @@ export const ImportAccount = ({ onNavigateBack, newWallet = false }: ImportAccou
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
+          if (!payPk.trim() || !ordPk.trim()) {
+            addSnackbar('Enter the Pay and Ord private keys.', 'error');
+            return;
+          }
           setStep(2);
         }}
         className="flex flex-col items-center w-full"
@@ -266,7 +274,7 @@ export const ImportAccount = ({ onNavigateBack, newWallet = false }: ImportAccou
         </Show>
         <NetworkChoice network={network} onChange={setNetwork} theme={theme} />
         <div className="mt-3 w-full">
-          <Button theme={theme} type="primary" label="Finish" disabled={explicitlyDisableButton || loading} isSubmit />
+          <Button theme={theme} type="primary" label="Finish" disabled={loading} isSubmit />
         </div>
       </form>
     </div>
@@ -323,30 +331,32 @@ export const ImportAccount = ({ onNavigateBack, newWallet = false }: ImportAccou
   return (
     <>
       <Show when={!loading} whenFalseContent={<PageLoader theme={theme} message="Importing..." />}>
-        <div className="flex flex-col items-center w-full px-2 pt-4 pb-4">
-          {/* Back button + title — above logo, consistent position */}
-          <div
-            className="flex w-full items-center gap-3 px-4 pb-4 pt-4 sticky top-0 z-10"
-            style={{ backgroundColor: bg }}
-          >
-            <motion.button
-              whileTap={{ scale: 0.9 }}
-              onClick={() => {
-                if (step === 1) {
-                  newWallet ? navigate('/restore-wallet') : onNavigateBack();
-                } else {
-                  setStep(step - 1);
-                }
-              }}
-              className="flex h-8 w-8 items-center justify-center rounded-lg flex-shrink-0 border-0 outline-none cursor-pointer"
-              style={{ background: '#17191E' }}
+        <div className="flex max-h-full flex-col items-center w-full overflow-y-auto px-2 pt-4 pb-4">
+          {step < 3 && (
+            <div
+              className="flex w-full items-center gap-3 px-4 pb-4 pt-4 sticky top-0 z-10"
+              style={{ backgroundColor: bg }}
             >
-              <ArrowLeft size={16} style={{ color: '#FFFFFF' }} />
-            </motion.button>
-            <span className="text-base font-bold" style={{ color: '#FFFFFF' }}>
-              Import a WIF Wallet
-            </span>
-          </div>
+              <motion.button
+                whileTap={{ scale: 0.9 }}
+                aria-label="Back"
+                onClick={() => {
+                  if (step === 1) {
+                    newWallet ? navigate('/restore-wallet') : onNavigateBack();
+                  } else {
+                    setStep(step - 1);
+                  }
+                }}
+                className="flex h-8 w-8 items-center justify-center rounded-lg flex-shrink-0 border-0 outline-none cursor-pointer"
+                style={{ background: '#17191E' }}
+              >
+                <ArrowLeft size={16} style={{ color: '#FFFFFF' }} />
+              </motion.button>
+              <span className="text-base font-bold" style={{ color: '#FFFFFF' }}>
+                Import a WIF Wallet
+              </span>
+            </div>
+          )}
 
           <Show when={newWallet}>
             <div

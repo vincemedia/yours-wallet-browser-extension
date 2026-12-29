@@ -11,6 +11,7 @@ import { useTheme } from '../../hooks/useTheme';
 import { sleep } from '../../utils/sleep';
 import { useServiceContext } from '../../hooks/useServiceContext';
 import { useNavigate } from 'react-router-dom';
+import { AccountConflict } from '../../services/Keys.service';
 import { NetworkChoice } from '../../components/NetworkChoice';
 import { NetWork } from '../../services/types/provider.types';
 import { YoursIcon } from '../../components/YoursIcon';
@@ -94,7 +95,10 @@ export const CreateAccount = ({ onNavigateBack, newWallet = false }: CreateAccou
       await saveAccountDataToChromeStorage(chromeStorageService, accountName, iconURL);
       setStep(2);
     } catch (error) {
-      console.log(error);
+      if (error instanceof AccountConflict) {
+        addSnackbar(error.message, 'error');
+        return;
+      }
       addSnackbar('An error occurred while creating the account! Make sure your password is correct.', 'error');
     } finally {
       setLoading(false);
@@ -202,14 +206,14 @@ export const CreateAccount = ({ onNavigateBack, newWallet = false }: CreateAccou
       </p>
 
       {/* Word grid */}
-      <div className="w-[87%] rounded-xl border p-4 mb-1" style={{ backgroundColor: row, borderColor: gray + '30' }}>
-        <div className="grid grid-cols-3 gap-x-3 gap-y-2">
+      <div className="w-[96%] rounded-xl border p-2 mb-1" style={{ backgroundColor: row, borderColor: gray + '30' }}>
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(6rem,1fr))] gap-2">
           {seedWords.map((word, i) => (
             <div key={i} className="flex items-center gap-1.5 rounded-lg px-2 py-1.5" style={{ backgroundColor: bg }}>
               <span className="text-[10px] font-mono w-4 shrink-0 text-right" style={{ color: gray }}>
                 {i + 1}
               </span>
-              <span className="text-xs font-semibold truncate" style={{ color: contrast }}>
+              <span className="text-xs font-semibold" style={{ color: contrast }}>
                 {word}
               </span>
             </div>
@@ -262,9 +266,16 @@ export const CreateAccount = ({ onNavigateBack, newWallet = false }: CreateAccou
         type="primary"
         label="Next"
         onClick={async () => {
-          setSeedWords([]);
-          await chromeStorageService.switchAccount(identityAddress);
-          setStep(3);
+          setLoading(true);
+          try {
+            await chromeStorageService.switchAccount(identityAddress);
+            setSeedWords([]);
+            setStep(3);
+          } catch {
+            addSnackbar('Unable to open the deck. Please try again.', 'error');
+          } finally {
+            setLoading(false);
+          }
         }}
       />
     </div>
@@ -331,27 +342,18 @@ export const CreateAccount = ({ onNavigateBack, newWallet = false }: CreateAccou
 
   return (
     <Show when={!loading} whenFalseContent={<PageLoader theme={theme} message="Generating keys..." />}>
-      <div className="flex flex-col items-center w-full px-2 pt-4 pb-4">
-        {/* Back button + title — hidden on final "Wallet Ready" step */}
-        {step < TOTAL_STEPS && (
+      <div className="flex max-h-full flex-col items-center w-full overflow-y-auto px-2 pt-4 pb-4">
+        {/* The deck is already saved when its recovery words appear. Going back
+            must never erase the wallet or create another deck in its place. */}
+        {step === 1 && (
           <div
             className="flex w-full items-center gap-3 px-4 pb-4 pt-4 sticky top-0 z-10"
             style={{ backgroundColor: bg }}
           >
             <motion.button
               whileTap={{ scale: 0.9 }}
-              onClick={async () => {
-                if (step === 1) {
-                  // If keys were already generated (user went to step 2 then came back),
-                  // clear them so we don't leave orphaned data in chrome storage.
-                  if (seedWords.length > 0 && newWallet) {
-                    await chromeStorageService.clear();
-                  }
-                  newWallet ? navigate('/') : onNavigateBack();
-                } else {
-                  setStep(step - 1);
-                }
-              }}
+              aria-label="Back"
+              onClick={() => (newWallet ? navigate('/') : onNavigateBack())}
               className="flex h-8 w-8 items-center justify-center rounded-lg flex-shrink-0 border-0 outline-none cursor-pointer"
               style={{ background: '#17191E' }}
             >

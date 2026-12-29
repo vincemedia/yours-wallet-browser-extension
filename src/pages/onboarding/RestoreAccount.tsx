@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { validateMnemonic } from 'bip39';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, CheckCircle, ChevronRight, Upload, Usb } from 'lucide-react';
@@ -22,6 +23,7 @@ import { sleep } from '../../utils/sleep';
 import { useServiceContext } from '../../hooks/useServiceContext';
 import { SupportedWalletImports } from '../../services/types/keys.types';
 import { SettingsPage } from '../Settings';
+import { AccountConflict } from '../../services/Keys.service';
 import { NetworkChoice } from '../../components/NetworkChoice';
 import { NetWork } from '../../services/types/provider.types';
 import { YoursIcon } from '../../components/YoursIcon';
@@ -66,7 +68,24 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
     };
   }, [hideMenu, showMenu, newWallet]);
 
-  const handleExpertToggle = () => setIsExpertImport(!isExpertImport);
+  const resetPaths = () => {
+    setWalletDerivation(null);
+    setOrdDerivation(null);
+    setIdentityDerivation(null);
+  };
+  const handleExpertToggle = () => {
+    if (isExpertImport) resetPaths();
+    setIsExpertImport(!isExpertImport);
+  };
+  const acceptPhrase = (value: unknown) => {
+    const normalized = typeof value === 'string' ? value.trim().toLowerCase().split(/\s+/).join(' ') : '';
+    if (!validateMnemonic(normalized)) {
+      addSnackbar('Check your recovery words and their order.', 'error');
+      return false;
+    }
+    setSeedWords(normalized);
+    return true;
+  };
 
   const handleYoursJsonUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -83,7 +102,10 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
           addSnackbar('No seed phrase found in file.', 'error');
           return;
         }
-        setSeedWords(jsonData.mnemonic);
+        if (!acceptPhrase(jsonData.mnemonic)) return;
+        resetPaths();
+        setImportWallet('yours');
+        setIsExpertImport(false);
         if (jsonData.payDerivationPath) setWalletDerivation(jsonData.payDerivationPath);
         if (jsonData.ordDerivationPath) setOrdDerivation(jsonData.ordDerivationPath);
         if (jsonData.identityDerivationPath) setIdentityDerivation(jsonData.identityDerivationPath);
@@ -135,7 +157,10 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
 
       setStep(4);
     } catch (error) {
-      console.log(error);
+      if (error instanceof AccountConflict) {
+        addSnackbar(error.message, 'error');
+        return;
+      }
       addSnackbar('An error occurred while restoring the account!', 'error');
     } finally {
       setLoading(false);
@@ -143,6 +168,9 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
   };
 
   const handleWalletSelection = (wallet?: SupportedWalletImports) => {
+    resetPaths();
+    setIsExpertImport(false);
+    setSeedWords('');
     setImportWallet(wallet);
     if (wallet === 'wif') {
       newWallet ? navigate('/import-wallet') : onNavigateBack('import-wif');
@@ -259,6 +287,7 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
     <div className="flex w-full items-center gap-3 px-4 pb-4 pt-4 sticky top-0 z-10" style={{ backgroundColor: bg }}>
       <motion.button
         whileTap={{ scale: 0.9 }}
+        aria-label="Back"
         onClick={onClick}
         className="flex h-8 w-8 items-center justify-center rounded-lg flex-shrink-0 border-0 outline-none cursor-pointer"
         style={{ background: '#17191E' }}
@@ -277,6 +306,7 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
       <div className="flex w-full items-center gap-3 px-4 pb-4 pt-4 sticky top-0 z-10" style={{ backgroundColor: bg }}>
         <motion.button
           whileTap={{ scale: 0.9 }}
+          aria-label="Back"
           onClick={onBack}
           className="flex h-8 w-8 items-center justify-center rounded-lg flex-shrink-0 border-0 outline-none cursor-pointer"
           style={{ background: '#17191E' }}
@@ -351,13 +381,17 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
-          setStep(3);
+          if (acceptPhrase(seedWords)) setStep(3);
         }}
         className="flex flex-col items-center w-full"
       >
         <div className="w-[87%] mb-2">
           <textarea
             placeholder="Enter secret recovery words"
+            value={seedWords}
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
             onChange={(e) => setSeedWords(e.target.value)}
             rows={isExpertImport ? 3 : 4}
             className="w-full rounded-xl border text-sm outline-none resize-none px-4 py-3 transition-all duration-200"
@@ -545,7 +579,7 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
   return (
     <Show when={!loading} whenFalseContent={<PageLoader theme={theme} message="Restoring..." />}>
       {/* my-auto: centred when short, top-aligned (not clipped) when taller than the wallet box. */}
-      <div className="flex flex-col items-center w-full px-2 pt-4 pb-4 my-auto">
+      <div className="flex max-h-full flex-col items-center w-full overflow-y-auto px-2 pt-4 pb-4 my-auto">
         <AnimatePresence mode="wait">
           {step === 1 && (
             <motion.div

@@ -51,7 +51,7 @@ export const getKeys = (
   identityDerivation: string | null = null,
   chain: 'main' | 'test' = 'main',
 ) => {
-  if (validMnemonic) {
+  if (validMnemonic !== undefined) {
     const isValid = bip39.validateMnemonic(validMnemonic);
     if (!isValid) throw new Error('Invalid Mnemonic!');
   }
