@@ -1,3 +1,4 @@
+import { checkWalletActions, checkWalletWindows } from './check-wallet-actions.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -124,6 +125,9 @@ try {
   await wallet.evaluateOnNewDocument(() => {
     const send = chrome.runtime.sendMessage.bind(chrome.runtime);
     window.spends = 0;
+    navigator.clipboard.writeText = async (text) => {
+      window.copiedAddress = text;
+    };
     chrome.runtime.sendMessage = (message, ...args) => {
       if (window.unavailable && ['getBalance', 'getReceiveAddress'].includes(message.action))
         return args[0]({ success: false });
@@ -163,8 +167,9 @@ try {
       name,
       network: 'testnet',
       addresses: { identityAddress: name },
+      primaryAddress: name === 'Second' ? 'n2eMqTT929pb1RDNuqEnxdaLau1rxy3efi' : undefined,
       encryptedKeys: 'fixture',
-      settings: { dismissedBackupPromo: true, sweepCompleted: true },
+      settings: { dismissedBackupPromo: true, sweepCompleted: false },
     });
     await chrome.storage.local.set({
       version: 8,
@@ -201,6 +206,9 @@ try {
   assert.ok(requests > 0);
   wallet.setDefaultTimeout(6000);
 
+  await checkWalletWindows(browser, url);
+  await wallet.bringToFront();
+  await checkWalletActions(wallet);
   const tap = async (label) => {
     const button = await wallet.waitForFunction(
       (t) => [...document.querySelectorAll('button')].find((el) => !el.disabled && el.innerText.trim() === t),
@@ -232,12 +240,12 @@ try {
   await wallet.$eval(search, (el) => el.select());
   await wallet.keyboard.press('Backspace');
   await tap('Art 2\nYours');
-  await tap('Listed');
+  await wallet.click('[aria-label="Listed"]');
   assert.ok(
     await wallet.evaluate(() => document.body.innerText.includes('0 selected')),
     'Filter kept a transfer selection',
   );
-  await tap('All');
+  await wallet.click('[aria-label="All"]');
   await tap('Art 2\nYours');
   await tap('Art 3\nYours');
   await tap('Transfer\n2');
