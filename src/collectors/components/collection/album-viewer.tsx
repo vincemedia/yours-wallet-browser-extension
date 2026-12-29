@@ -262,7 +262,7 @@ export function AlbumViewer({
       setTurning(direction);
       // One frame, so the leaf exists and is at rest before it moves. Painting
       // into an element that is not mounted is a turn that starts halfway.
-      requestAnimationFrame(() => {
+      frame.current = requestAnimationFrame(() => {
         paint(0, direction);
         settle(1, direction, () => {
           land(target);
@@ -278,7 +278,14 @@ export function AlbumViewer({
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
-      if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
+      if (
+        event.defaultPrevented ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        target?.closest('input, textarea, select, [contenteditable], [role="menu"], [role="dialog"], dialog')
+      )
+        return;
       if (event.key === 'ArrowRight') turnTo('next');
       else if (event.key === 'ArrowLeft') turnTo('prev');
       else return;
@@ -352,10 +359,14 @@ export function AlbumViewer({
     drag.current = null;
     if (!state || state.id !== event.pointerId) return;
 
+    if (event.type === 'pointercancel') {
+      if (state.direction) settle(0, state.direction, () => setTurning(null));
+      return;
+    }
     if (state.axis === 'unknown') {
       // A tap that landed on a card is a tap on that card. Without this the
       // same press opens the collectible and turns the page out from under it.
-      if ((event.target as HTMLElement).closest('a')) return;
+      if ((event.target as HTMLElement).closest('a,button')) return;
       // Otherwise: which side decides which way, and the impossible direction
       // becomes the possible one, so a tap is never a dead tap.
       const box = event.currentTarget.getBoundingClientRect();
@@ -676,23 +687,16 @@ function Pocket({ item, shape = SLEEVE.portrait }: { item?: Collectible; shape?:
     );
   }
 
-  return (
-    <Link
-      onClick={
-        inspect
-          ? (event) => {
-              event.preventDefault();
-              inspect(item.id);
-            }
-          : undefined
-      }
-      href={`/collectible/${encodeURIComponent(item.id)}`}
-      aria-label={item.name}
-      className={cn(
-        'relative block rounded-[0.45rem] bg-black/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] ring-1 ring-white/10 transition-transform duration-[var(--dur-quick)] ease-[var(--ease-out-soft)] hover:scale-[1.03]',
-        shape,
-      )}
-    >
+  const className = cn(
+    'relative block rounded-[0.45rem] bg-black/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] ring-1 ring-white/10 transition-transform duration-[var(--dur-quick)] ease-[var(--ease-out-soft)] hover:scale-[1.03]',
+    shape,
+  );
+  return inspect ? (
+    <button type="button" className={cn(className, 'w-full')} aria-label={item.name} onClick={() => inspect(item.id)}>
+      {body}
+    </button>
+  ) : (
+    <Link href={`/collectible/${encodeURIComponent(item.id)}`} aria-label={item.name} className={className}>
       {body}
     </Link>
   );

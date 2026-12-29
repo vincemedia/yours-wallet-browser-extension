@@ -55,7 +55,15 @@ export function InspectionDialog({
       ref={dialog}
       aria-label={title}
       onKeyDown={(e) => {
-        if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+        if (
+          e.defaultPrevented ||
+          e.altKey ||
+          e.ctrlKey ||
+          e.metaKey ||
+          e.repeat ||
+          (e.target as HTMLElement).closest('input, textarea, [role="menu"], [contenteditable]')
+        )
+          return;
         if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
           e.preventDefault();
           onStep(e.key === 'ArrowLeft' ? -1 : 1);

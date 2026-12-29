@@ -209,6 +209,17 @@ try {
     );
     await button.asElement().click();
   };
+  await wallet.click('[aria-label="Next page"]');
+  await wallet.waitForFunction(() => !document.body.innerText.includes('Front cover'));
+  await wallet.click('section.leather [aria-label="Art 2"]');
+  await wallet.waitForSelector('dialog[open]');
+  await wallet.keyboard.press('ArrowRight');
+  await wallet.waitForSelector('dialog[aria-label="Art 3"]');
+  await wallet.keyboard.press('Escape');
+  await wallet.waitForSelector('dialog[open]', { hidden: true });
+  await new Promise((resolve) => setTimeout(resolve, 700));
+  assert.ok(await wallet.$('section.leather [aria-label="Art 2"]'), 'Inspecting a card turned the album behind it');
+  console.log('Album position held through card inspection');
   const submitDisabled = () => wallet.$eval('form button[type=submit]', (b) => b.disabled);
   await wallet.click('[aria-label="Select collectibles"]');
   await tap('Art 2\nYours');
