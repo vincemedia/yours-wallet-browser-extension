@@ -36,6 +36,7 @@ import type {
 } from '@bsv/wallet-toolbox-client';
 import type { LocalWalletPermissionsManager } from '@1sat/wallet-browser';
 import { deriveDepositAddresses } from '@1sat/actions';
+import { registerWalletViews } from './utils/walletView';
 import { removeWindow } from './utils/chromeHelpers';
 import { Account, ChromeStorageObject, StorageConfig } from './services/types/chromeStorage.types';
 import { ChromeStorageService } from './services/ChromeStorage.service';
@@ -676,6 +677,7 @@ const showCounterpartyPermissionPrompt = (request: CounterpartyPermissionRequest
 
 // only run in background worker
 if (isInServiceWorker) {
+  registerWalletViews();
   const deleteAllIDBDatabases = async () => {
     const dbs = await indexedDB.databases();
     for (const db of dbs) {

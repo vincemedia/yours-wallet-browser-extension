@@ -75,6 +75,8 @@ function main() {
     if (manifest.version !== pkg.version) {
       fail(`version mismatch: package.json is ${pkg.version}, manifest.json is ${manifest.version}`);
     }
+    if (!manifest.permissions?.includes('sidePanel') || manifest.side_panel?.default_path !== 'index.html?sidePanel=1')
+      fail('Missing wallet side panel');
     if (!manifest.sandbox?.pages?.includes('demo.html')) fail('demo.html must remain sandboxed');
     const policy = manifest.content_security_policy?.sandbox ?? '';
     if (!/^sandbox\s/.test(policy) || policy.includes('allow-same-origin')) {
