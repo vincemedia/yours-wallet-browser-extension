@@ -1,10 +1,11 @@
 'use client';
+import { copyDemo } from '@/lib/demo-links';
 
 import { useState } from 'react';
 import Image from '@/image';
 import Link from '@/link';
 import { notFound } from '@/navigation';
-import { toast } from 'sonner';
+
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -106,8 +107,7 @@ export default function TransactionPage({ params }: { params: { id: string } }) 
       : `${formatBsv(entry.amount ?? 0)} BSV`;
 
   function copy(text: string, said: string) {
-    void navigator.clipboard?.writeText(text);
-    toast.success(said);
+    void copyDemo(text, said);
   }
 
   // A money transaction takes its colour from the asset that moved: gold for

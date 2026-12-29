@@ -1,4 +1,5 @@
 'use client';
+import { copyDemo, demoLink } from '@/lib/demo-links';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Image from '@/image';
@@ -436,8 +437,7 @@ export default function CollectionDetail({ params }: { params: { slug: string } 
               <button
                 type="button"
                 onClick={() => {
-                  void navigator.clipboard?.writeText(collection.outpoint);
-                  toast.success('Outpoint copied');
+                  void copyDemo(collection.outpoint, 'Outpoint copied');
                 }}
                 className="-mt-1 flex w-fit items-center gap-1.5 self-start rounded-full py-1 font-mono text-[0.68rem] text-[var(--tint-muted-foreground)] transition-colors hover:text-[var(--tint-foreground)]"
               >
@@ -532,10 +532,9 @@ export default function CollectionDetail({ params }: { params: { slug: string } 
             },
             {
               icon: Link2,
-              label: 'Copy a link to the set',
+              label: 'Copy local demo link',
               onSelect: () => {
-                void navigator.clipboard?.writeText(`${window.location.origin}/collection/${slug}`);
-                toast.success('Link copied');
+                void copyDemo(demoLink('/collection/' + slug), 'Local demo link copied');
               },
             },
           ]}

@@ -1,9 +1,10 @@
 'use client';
+import { copyDemo, demoLink } from '@/lib/demo-links';
 
 import Image from '@/image';
 import { useState } from 'react';
 import { Copy, Download, Link2, Share2 } from 'lucide-react';
-import { toast } from 'sonner';
+
 import { ProgressRing } from '@/components/progress-ring';
 import { Tint } from '@/components/tint';
 import { BottomSheet } from '@/components/ui/bottom-sheet';
@@ -36,17 +37,11 @@ export function ShareSheet({
   const stats = marketStats(item.collection);
   const [copied, setCopied] = useState(false);
 
-  const url =
-    typeof window === 'undefined' ? '' : `${window.location.origin}/collectible/${encodeURIComponent(item.id)}`;
-
+  const url = demoLink('/collectible/' + encodeURIComponent(item.id));
   async function copy(text: string, label: string) {
-    try {
-      await navigator.clipboard.writeText(text);
+    if (await copyDemo(text, label + ' copied')) {
       setCopied(true);
-      toast.success(`${label} copied`);
       setTimeout(() => setCopied(false), 1600);
-    } catch {
-      toast.error('Could not copy');
     }
   }
 
@@ -59,7 +54,6 @@ export function ShareSheet({
       await navigator.share({
         title: item.name,
         text: `${item.shortName}, ${ordinal(item.rank)} rarest in ${collection?.name}`,
-        url,
       });
     } catch {
       /* the user dismissed the share sheet */
@@ -67,7 +61,12 @@ export function ShareSheet({
   }
 
   return (
-    <BottomSheet open={open} onOpenChange={onOpenChange} title="Share">
+    <BottomSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Share"
+      description="Demo links open in this Chrome profile only."
+    >
       <Tint stops={item.palette.stops} intensity={1}>
         <div className="relative overflow-hidden rounded-[1.5rem] p-4" style={{ background: 'var(--tint-bg)' }}>
           <div
@@ -108,7 +107,7 @@ export function ShareSheet({
             </div>
           </div>
           <p className="relative mt-3 text-[0.68rem] text-[var(--tint-muted-foreground)]">
-            Held in {account.name} · yours.org · floor {formatBsv(stats.floor)} BSV
+            Demo · {account.name} · floor {formatBsv(stats.floor)} BSV
           </p>
         </div>
       </Tint>

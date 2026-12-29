@@ -1,25 +1,46 @@
 'use client';
+import { copyDemo, demoLink } from '@/lib/demo-links';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Image from '@/image';
-import { toast } from 'sonner';
+
 import { Check, Download, Link2, Share2 } from 'lucide-react';
 import { BottomSheet } from '@/components/ui/bottom-sheet';
 import { Button } from '@/components/ui/button';
 
-/**
- * Sending your showcase.
- *
- * The page was built to be sent and had no way of sending itself: no share
- * action anywhere on it, and a link preview that was the app's own generic
- * card. Both ends of that are fixed here — this is the action, and
- * `app/u/[handle]/opengraph-image.tsx` is the card.
- *
- * What the sheet shows is the card itself, fetched from the same route a chat
- * window will fetch it from. A mock-up of a link preview is a drawing of a
- * thing that might be true; this is the thing. It doubles as the download, so
- * a collector who would rather post a picture than a link has one.
- */
+// The extension has no Open Graph server. Render the downloadable card locally.
+function renderCard(name: string, handle: string) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1200;
+  canvas.height = 630;
+  const ctx = canvas.getContext('2d')!;
+  const fill = ctx.createLinearGradient(0, 0, 1200, 630);
+  fill.addColorStop(0, '#09271c');
+  fill.addColorStop(1, '#11161d');
+  ctx.fillStyle = fill;
+  ctx.fillRect(0, 0, 1200, 630);
+  for (let i = 0; i < 6; i++) {
+    ctx.save();
+    ctx.translate(1020, 560);
+    ctx.rotate(-0.88 + i * 0.24);
+    ctx.beginPath();
+    ctx.roundRect(-115, -425, 268, 425, 32);
+    ctx.fillStyle = ['#116d48', '#209460', '#34d399', '#94fb97', '#19bb84', '#11543e'][i];
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.fillStyle = '#a1ff8b';
+  ctx.font = '700 36px Outfit,sans-serif';
+  ctx.fillText('Yours  /  Demo', 55, 90);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '800 78px Outfit,sans-serif';
+  ctx.fillText(name, 55, 308, 575);
+  ctx.font = '500 38px Outfit,sans-serif';
+  ctx.fillStyle = '#b8cec7';
+  ctx.fillText('@' + handle, 55, 385, 490);
+  return canvas.toDataURL('image/png');
+}
+
 export function ShowcaseShareSheet({
   open,
   onOpenChange,
@@ -33,19 +54,15 @@ export function ShowcaseShareSheet({
   name: string;
 }) {
   const [copied, setCopied] = useState(false);
-  const [loaded, setLoaded] = useState(false);
-
-  const card = `/u/${encodeURIComponent(handle)}/opengraph-image`;
-  const url = typeof window === 'undefined' ? '' : `${window.location.origin}/u/${encodeURIComponent(handle)}`;
-
+  const [card, setCard] = useState('');
+  useEffect(() => {
+    if (open) setCard(renderCard(name, handle));
+  }, [open, name, handle]);
+  const url = demoLink('/u/' + encodeURIComponent(handle));
   async function copy() {
-    try {
-      await navigator.clipboard.writeText(url);
+    if (await copyDemo(url, 'Local demo link copied')) {
       setCopied(true);
-      toast.success('Link copied', { description: url.replace(/^https?:\/\//, '') });
       window.setTimeout(() => setCopied(false), 1600);
-    } catch {
-      toast.error('Could not copy');
     }
   }
 
@@ -58,7 +75,6 @@ export function ShowcaseShareSheet({
       await navigator.share({
         title: `${name} on Yours`,
         text: `Have a look at what ${name} is collecting.`,
-        url,
       });
     } catch {
       /* the user dismissed the share sheet */
@@ -70,25 +86,11 @@ export function ShowcaseShareSheet({
       open={open}
       onOpenChange={onOpenChange}
       title="Share your showcase"
-      description="This is what turns up wherever you paste the link."
+      description="Demo links open in this Chrome profile only. Save the card to share it elsewhere."
     >
       <div className="relative aspect-[1200/630] w-full overflow-hidden rounded-2xl bg-surface">
-        {/* Unoptimised on purpose: the point is the bytes a chat window will
-            actually get, not a resampled copy of them. */}
-        <Image
-          src={card}
-          alt={`The link preview for ${name}`}
-          fill
-          unoptimized
-          sizes="(max-width: 448px) 92vw, 412px"
-          className={`object-cover transition-opacity duration-[var(--dur-base)] ${
-            loaded ? 'opacity-100' : 'opacity-0'
-          }`}
-          onLoad={() => setLoaded(true)}
-        />
+        {card && <Image src={card} alt={'Demo showcase for ' + name} fill className="object-cover" />}
       </div>
-
-      <p className="px-1 font-mono text-[0.76rem] break-all text-muted-foreground">{url || `yours.org/u/${handle}`}</p>
 
       <div className="flex gap-2">
         <Button variant="brand" size="xl" className="flex-1" onClick={share}>

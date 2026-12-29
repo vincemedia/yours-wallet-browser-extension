@@ -1,4 +1,5 @@
 'use client';
+import { copyDemo, demoLink } from '@/lib/demo-links';
 
 import Image from '@/image';
 import Link from '@/link';
@@ -154,11 +155,10 @@ export function CollectionSheet({
             />
             <Action
               icon={Link2}
-              label="Copy link"
+              label="Copy local demo link"
               hint="To this set"
               onSelect={() => {
-                void navigator.clipboard?.writeText(`${window.location.origin}/collection/${collection.slug}`);
-                toast.success('Link copied');
+                void copyDemo(demoLink('/collection/' + collection.slug), 'Local demo link copied');
               }}
             />
           </div>

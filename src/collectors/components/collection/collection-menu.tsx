@@ -1,4 +1,5 @@
 'use client';
+import { copyDemo, demoLink } from '@/lib/demo-links';
 
 import { useState } from 'react';
 import { useRouter } from '@/navigation';
@@ -167,10 +168,9 @@ export function CollectionMenu({ holding, onClose }: { holding: CollectionHoldin
           : []),
         {
           icon: Link2,
-          label: 'Copy a link to the set',
+          label: 'Copy local demo link',
           onSelect: () => {
-            void navigator.clipboard?.writeText(`${window.location.origin}/collection/${collection.slug}`);
-            toast.success('Link copied');
+            void copyDemo(demoLink('/collection/' + collection.slug), 'Local demo link copied');
           },
         },
         {

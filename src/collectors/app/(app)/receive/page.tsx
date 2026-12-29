@@ -1,7 +1,8 @@
 'use client';
+import { copyDemo, demoLink } from '@/lib/demo-links';
 
 import { useState } from 'react';
-import { toast } from 'sonner';
+
 import Link from '@/link';
 import { ArrowUpRight, Check, Copy, Link as LinkIcon, Share2 } from 'lucide-react';
 import { DeckSheet } from '@/components/accounts/deck-sheet';
@@ -12,19 +13,6 @@ import { shortAddress } from '@/lib/format';
 import { useAccount } from '@/lib/use-account';
 import { cn } from '@/lib/utils';
 
-/**
- * Receiving.
- *
- * One address for both coins and collectibles, because on 1Sat they are the
- * same address and pretending otherwise would be inventing a distinction the
- * chain does not make. That address is in the code, which is what a sender
- * scans; what is written out underneath is the handle and the identity key,
- * because those are what somebody asks you for.
- *
- * Both are shortened from the middle. A key cut off at the end looks like a
- * key — you cannot tell it is truncated — and the last characters are the half
- * anybody checks a paste against.
- */
 type Copied = 'handle' | 'key' | 'showcase';
 
 const LABELS: Record<Copied, string> = {
@@ -38,16 +26,11 @@ export default function ReceivePage() {
   const [copied, setCopied] = useState<Copied | null>(null);
   const [switching, setSwitching] = useState(false);
 
-  const showcase = `${typeof window === 'undefined' ? 'https://yours.org' : window.location.origin}/u/${account.handle.split('@')[0]}`;
-
+  const showcase = demoLink('/u/' + encodeURIComponent(account.handle.split('@')[0]));
   async function copy(value: string, which: Copied) {
-    try {
-      await navigator.clipboard.writeText(value);
+    if (await copyDemo(value, LABELS[which] + ' copied')) {
       setCopied(which);
-      toast.success(`${LABELS[which]} copied`);
       window.setTimeout(() => setCopied(null), 1600);
-    } catch {
-      toast.error('Could not copy');
     }
   }
 
@@ -91,7 +74,7 @@ export default function ReceivePage() {
         <div className="flex w-full flex-col gap-2">
           <Button variant="brand" size="xl" className="w-full" onClick={() => copy(showcase, 'showcase')}>
             {copied === 'showcase' ? <Check className="size-4" /> : <LinkIcon className="size-4" />}
-            Copy showcase link
+            Copy local showcase link
           </Button>
           <Button
             variant="secondary"
@@ -128,7 +111,7 @@ export default function ReceivePage() {
             deck actually costs something: an address is a thing you give
             away and cannot take back. So the words are the switch. */}
         <p className="max-w-[22rem] text-center text-[0.76rem] text-balance text-muted-foreground">
-          Anything sent here lands in {account.name}.{' '}
+          Demo only. This code cannot receive payments.{' '}
           <button
             type="button"
             onClick={() => setSwitching(true)}
@@ -136,15 +119,11 @@ export default function ReceivePage() {
           >
             Switch decks
           </button>{' '}
-          to receive into a different one.
+          to preview another account.
         </p>
       </div>
 
-      <DeckSheet
-        open={switching}
-        onOpenChange={setSwitching}
-        description="The code and the address follow the one you pick"
-      />
+      <DeckSheet open={switching} onOpenChange={setSwitching} description="Choose a sample deck to preview" />
     </Screen>
   );
 }

@@ -1,4 +1,5 @@
 'use client';
+import { copyDemo, demoLink } from '@/lib/demo-links';
 
 import { useState } from 'react';
 import Link from '@/link';
@@ -82,15 +83,7 @@ import { cn } from '@/lib/utils';
  */
 const OUTPOINT = /^[0-9a-f]{64}_\d+$/;
 
-/** Where this prototype is being served from, for a link somebody can paste. */
-function origin(): string {
-  return typeof window === 'undefined' ? '' : window.location.origin;
-}
-
-async function copy(value: string, message: string) {
-  await navigator.clipboard.writeText(value);
-  toast.success(message);
-}
+const copy = copyDemo;
 
 /**
  * One collectible.
@@ -637,8 +630,8 @@ export default function CollectibleDetail({ params }: { params: { id: string } }
             {
               icon: Link2,
               label: 'Copy link',
-              hint: 'The public page for this one',
-              onSelect: () => copy(`${origin()}/collectible/${encodeURIComponent(item.id)}`, 'Link copied'),
+              hint: 'Opens a fresh demo in this browser',
+              onSelect: () => copy(demoLink('/collectible/' + encodeURIComponent(item.id)), 'Local demo link copied'),
             },
             {
               icon: Copy,

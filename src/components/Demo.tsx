@@ -18,7 +18,15 @@ export function ExpandWallet() {
 
 // The sandbox has no wallet API or storage. Leaving unmounts the entire demo,
 // including its router, sample holdings, timers, dialogs and pending actions.
-export function Demo({ onExit, exitLabel = 'Set up wallet' }: { onExit: () => void; exitLabel?: string }) {
+export function Demo({
+  onExit,
+  exitLabel = 'Set up wallet',
+  route = '',
+}: {
+  onExit: () => void;
+  exitLabel?: string;
+  route?: string;
+}) {
   return (
     <div className="flex h-full w-full flex-col bg-black text-white">
       <div className="flex shrink-0 items-center gap-2 bg-[#14251c] px-3 py-1 text-[13px] text-[#a1ff8b]">
@@ -35,7 +43,7 @@ export function Demo({ onExit, exitLabel = 'Set up wallet' }: { onExit: () => vo
         </button>
         <ExpandWallet />
       </div>
-      <iframe title="Yours demo" className="min-h-0 w-full flex-1 border-0" src="demo.html" />
+      <iframe title="Yours demo" className="min-h-0 w-full flex-1 border-0" src={'demo.html' + route} />
     </div>
   );
 }
