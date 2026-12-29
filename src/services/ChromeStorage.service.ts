@@ -82,7 +82,13 @@ export class ChromeStorageService {
    */
   replaceTopLevel = async (obj: Partial<ChromeStorageObject>): Promise<void> => this.set(obj);
 
+  // Storage events also fire in the writing document. Account creation must
+  // finish its recovery walkthrough there, while other views become stale.
+  private requestedSelection?: string;
+  isSelectionFromThisView = (identity: string) => !!identity && identity === this.requestedSelection;
+
   private set = async (obj: Partial<ChromeStorageObject>): Promise<void> => {
+    if (obj.selectedAccount) this.requestedSelection = obj.selectedAccount;
     return new Promise<void>((resolve, reject) => {
       chrome.storage.local.set(obj, async () => {
         if (chrome.runtime.lastError) {

@@ -1,12 +1,14 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
-import { useContext, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { MemoryRouter as Router, Route, Routes } from 'react-router-dom';
 import { Show } from './components/Show';
 import { UnlockWallet } from './components/UnlockWallet';
 import { UsbGate } from './components/UsbGate';
 import { UsbBackupPill } from './components/UsbBackupPill';
 import { useUsbBackupRunner } from './hooks/useUsbBackupRunner';
-import { BottomMenuContext } from './contexts/BottomMenuContext';
+import { Decks, DemoPage } from './pages/Decks';
+import { Catalog } from './pages/Catalog';
+import { expanded } from './components/Demo';
 import { useActivityDetector } from './hooks/useActivityDetector';
 import { useTheme } from './hooks/useTheme';
 import { AppsAndTools } from './pages/AppsAndTools';
@@ -37,8 +39,8 @@ const UsbBackupRunner = () => {
 export const App = () => {
   const { theme } = useTheme();
   const { isLocked, isReady, chromeStorageService, setIsLocked, isSwitchingAccount } = useServiceContext();
-  const menuContext = useContext(BottomMenuContext);
 
+  const [stale, setStale] = useState(false);
   const walletBg = theme.color.global.walletBackground;
 
   useActivityDetector(isLocked, isReady, chromeStorageService);
@@ -50,18 +52,42 @@ export const App = () => {
     return () => port.disconnect();
   }, []);
 
+  // An expanded tab can stay open while the toolbar switches accounts.
+  // Stop showing the previous deck before its actions can run on a new one.
+  useEffect(() => {
+    if (!isReady || isLocked || isSwitchingAccount) return;
+    const identity = chromeStorageService.getCurrentAccountObject().selectedAccount;
+    if (!identity) return;
+    const changed = (changes: Record<string, chrome.storage.StorageChange>, area: string) => {
+      if (area === 'session' && changes.passKey?.oldValue && !changes.passKey.newValue) setIsLocked(true);
+      if (area !== 'local' || !changes.selectedAccount || changes.selectedAccount.newValue === identity) return;
+      if (!chromeStorageService.isSelectionFromThisView(changes.selectedAccount.newValue)) setStale(true);
+    };
+    chrome.storage.onChanged.addListener(changed);
+    return () => chrome.storage.onChanged.removeListener(changed);
+  }, [chromeStorageService, isReady, isLocked, isSwitchingAccount, setIsLocked]);
+
   const handleUnlock = async () => {
     setIsLocked(false);
-    menuContext?.handleSelect('bsv');
   };
+
+  if (stale)
+    return (
+      <main className="flex min-h-96 flex-col items-center justify-center gap-4 p-6 text-center">
+        <h1 className="text-xl font-bold">The active deck changed in another window</h1>
+        <button className="rounded-full bg-brand px-5 py-3 font-semibold" onClick={() => window.location.reload()}>
+          Reload wallet
+        </button>
+      </main>
+    );
 
   if (!isReady) {
     return (
       <div
         className="flex items-center justify-center relative p-0"
         style={{
-          width: '24.5rem',
-          height: '33.75rem',
+          width: expanded ? 'min(100vw, 28rem)' : '24.5rem',
+          height: expanded ? '100dvh' : '37.5rem',
           backgroundColor: walletBg,
         }}
       >
@@ -74,14 +100,14 @@ export const App = () => {
     <div
       className="flex items-center justify-center relative p-0"
       style={{
-        width: '24.5rem',
-        height: '33.75rem',
+        width: expanded ? 'min(100vw, 28rem)' : '24.5rem',
+        height: expanded ? '100dvh' : '37.5rem',
         backgroundColor: walletBg,
       }}
     >
       <BlockHeightProvider>
         <SyncProvider>
-          <BottomMenuProvider>
+          <BottomMenuProvider key={isLocked ? 'locked' : 'active'}>
             <div
               className="flex items-center justify-center w-full h-full relative"
               style={{ backgroundColor: walletBg }}
@@ -116,6 +142,9 @@ export const App = () => {
                           <Route path="/sweep" element={<SweepMigration />} />
                           <Route path="/bsv-wallet" element={<BsvWallet />} />
                           <Route path="/ord-wallet" element={<OrdWallet />} />
+                          <Route path="/catalog" element={<Catalog />} />
+                          <Route path="/decks" element={<Decks />} />
+                          <Route path="/demo" element={<DemoPage />} />
                           <Route path="/tools" element={<AppsAndTools />} />
                           <Route path="/settings" element={<Settings />} />
                         </Routes>

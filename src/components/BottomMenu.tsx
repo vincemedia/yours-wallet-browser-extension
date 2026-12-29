@@ -1,8 +1,10 @@
-import { Theme } from '../theme.types';
-import { MenuItems } from '../contexts/BottomMenuContext';
-import { Show } from './Show';
-import { Wallet, Layers, Wrench, Settings, LucideIcon } from 'lucide-react';
+import { DeckAvatar } from '../components/DeckAvatar';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
+import { CloverIcon, CoinIcon, GridIcon, PandaIcon } from '@/components/shell/tab-icons';
+import { useServiceContext } from '../hooks/useServiceContext';
+import type { Theme } from '../theme.types';
+import type { MenuItems } from '../contexts/BottomMenuContext';
 
 export type BottomMenuProps = {
   selected: MenuItems | null;
@@ -10,113 +12,80 @@ export type BottomMenuProps = {
   theme: Theme;
 };
 
-export type MenuProps = {
-  badge?: string;
-  icon: LucideIcon;
-  label: string;
-  onClick: (e: React.MouseEvent<HTMLDivElement>) => void;
-  isSelected: boolean;
-  theme: Theme;
-};
+export function BottomMenu({ selected, handleSelect, theme }: BottomMenuProps) {
+  const { chromeStorageService } = useServiceContext();
+  const { account } = chromeStorageService.getCurrentAccountObject();
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    setCompact(false);
+    let last = 0;
+    const scroll = (e: Event) => {
+      if (!(e.target instanceof HTMLElement) || e.target.clientHeight < 170) return;
+      const y = e.target.scrollTop;
+      if (Math.abs(y - last) > 6 || y < 5) {
+        setCompact(y > 28 && y > last);
+        last = y;
+      }
+    };
+    document.addEventListener('scroll', scroll, true);
+    return () => document.removeEventListener('scroll', scroll, true);
+  }, [selected]);
 
-const Menu = (props: MenuProps) => {
-  const { theme, label, onClick, isSelected, icon: IconComponent, badge } = props;
-
-  const activeColor = theme.color.component.primaryButtonLeftGradient || '#A1FF8B';
-  const inactiveColor = theme.color.component.bottomMenuText + '80';
-
+  if (!account) return null;
+  const tabs = [
+    { id: 'catalog', label: 'Catalog', Icon: CloverIcon },
+    { id: 'tools', label: 'Apps', Icon: PandaIcon },
+    { id: 'ords', label: 'Collection', Icon: GridIcon },
+    { id: 'bsv', label: 'Cash', Icon: CoinIcon },
+    { id: 'decks', label: account.name || 'Decks', Icon: null },
+  ] as const;
   return (
-    <div
-      className="flex flex-col items-center justify-center flex-1 relative cursor-pointer py-2 select-none"
-      onClick={onClick}
+    <nav
+      aria-label="Sections"
+      className={
+        'absolute bottom-2.5 z-[100] flex gap-1 border border-white/10 bg-[#181b1ee8] p-1 shadow-xl backdrop-blur-xl transition-all ' +
+        (compact ? 'w-64 rounded-[1.4rem]' : 'w-[94%] rounded-[1.6rem]')
+      }
     >
-      {/* Active indicator dot */}
-      {isSelected && (
-        <motion.div
-          layoutId="tab-indicator"
-          className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-full"
-          style={{
-            background: `linear-gradient(90deg, ${activeColor}, ${theme.color.component.primaryButtonRightGradient || '#34D399'})`,
-          }}
-          transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-        />
-      )}
-
-      <motion.div
-        animate={{
-          scale: isSelected ? 1 : 0.95,
-          opacity: isSelected ? 1 : 0.65,
-        }}
-        transition={{ duration: 0.18, ease: 'easeOut' }}
-        className="flex flex-col items-center gap-1"
-      >
-        <IconComponent size={20} color={isSelected ? activeColor : inactiveColor} strokeWidth={isSelected ? 2 : 1.5} />
-        <span
-          className="text-[10px] font-medium tracking-wide"
-          style={{ color: isSelected ? activeColor : inactiveColor }}
-        >
-          {label}
-        </span>
-      </motion.div>
-
-      {/* Badge */}
-      {badge && (
-        <span
-          className="absolute top-1 right-2 text-[8px] font-bold px-1 py-0.5 rounded-full leading-none"
-          style={{ backgroundColor: '#bf4f74', color: '#fff' }}
-        >
-          {badge}
-        </span>
-      )}
-    </div>
+      {tabs.map(({ id, label, Icon }) => {
+        if (id === 'ords' && !theme.settings.services.ordinals) return null;
+        const active = (selected === 'settings' ? 'decks' : selected) === id;
+        return (
+          <button
+            key={id}
+            type="button"
+            onClick={() => handleSelect(id)}
+            aria-current={active ? 'page' : undefined}
+            aria-label={label}
+            className={
+              'relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[1.2rem] text-[10.5px] font-medium transition-all ' +
+              (active ? 'text-white' : 'text-[#a5aebb] hover:text-white') +
+              (compact ? ' h-10' : ' h-[52px]')
+            }
+          >
+            {active && (
+              <motion.span
+                layoutId="live-tab-pill"
+                className="absolute inset-0 rounded-[1.2rem] bg-[#193429]"
+                transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+              />
+            )}
+            {Icon ? (
+              <Icon
+                active={active}
+                className={'relative ' + (active ? 'text-brand-ink ' : '') + (compact ? 'size-5' : 'size-6')}
+              />
+            ) : (
+              <DeckAvatar
+                account={account}
+                size={22}
+                className={'ring-2 ' + (active ? 'ring-emerald-300' : 'ring-white/20')}
+              />
+            )}
+            {!compact && <span className="relative w-full truncate leading-none">{label}</span>}
+          </button>
+        );
+      })}
+    </nav>
   );
-};
-
-export default Menu;
-
-export const BottomMenu = (props: BottomMenuProps) => {
-  const { selected, handleSelect, theme } = props;
-  const active = selected ?? 'bsv';
-
-  return (
-    <div
-      className="flex items-center w-full absolute bottom-0 z-[100]"
-      style={{
-        height: '3.75rem',
-        backgroundColor: theme.color.component.bottomMenuBackground,
-        borderTop: `1px solid ${theme.color.global.gray}18`,
-      }}
-    >
-      <Menu
-        label="Coins"
-        theme={theme}
-        icon={Wallet}
-        onClick={() => handleSelect('bsv')}
-        isSelected={active === 'bsv'}
-      />
-      <Show when={theme.settings.services.ordinals}>
-        <Menu
-          label="Ordinals"
-          theme={theme}
-          icon={Layers}
-          onClick={() => handleSelect('ords')}
-          isSelected={active === 'ords'}
-        />
-      </Show>
-      <Menu
-        label="Tools"
-        theme={theme}
-        icon={Wrench}
-        onClick={() => handleSelect('tools')}
-        isSelected={active === 'tools'}
-      />
-      <Menu
-        label="Settings"
-        theme={theme}
-        icon={Settings}
-        onClick={() => handleSelect('settings')}
-        isSelected={active === 'settings'}
-      />
-    </div>
-  );
-};
+}

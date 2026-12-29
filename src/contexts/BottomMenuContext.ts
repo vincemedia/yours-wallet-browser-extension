@@ -1,6 +1,6 @@
 import { createContext } from 'react';
 
-export type MenuItems = 'bsv' | 'ords' | 'tools' | 'settings';
+export type MenuItems = 'bsv' | 'ords' | 'tools' | 'settings' | 'catalog' | 'decks' | 'demo';
 
 type BottomMenuContextType = {
   selected: MenuItems | null;
