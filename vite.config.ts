@@ -49,6 +49,7 @@ export default defineConfig({
     chunkSizeWarningLimit: 4000,
     rollupOptions: {
       input: {
+        demo: resolve(__dirname, 'demo.html'),
         main: resolve(__dirname, 'index.html'),
         'sweep-tab': resolve(__dirname, 'sweep-tab.html'),
         'prompt-tab': resolve(__dirname, 'prompt.html'),

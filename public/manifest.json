@@ -25,7 +25,9 @@
       "world": "MAIN"
     }
   ],
+  "sandbox": { "pages": ["demo.html"] },
   "content_security_policy": {
+    "sandbox": "sandbox allow-scripts allow-downloads; script-src 'self'; object-src 'none'; base-uri 'none';",
     "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
   },
   "icons": {

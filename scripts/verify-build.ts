@@ -18,7 +18,16 @@ import { fileURLToPath } from 'url';
 const root = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
 const build = resolve(root, 'build');
 
-const REQUIRED_FILES = ['manifest.json', 'index.html', 'sweep-tab.html', 'background.js', 'content.js', 'inject.js'];
+const REQUIRED_FILES = [
+  'manifest.json',
+  'index.html',
+  'demo.html',
+  'brand/fonts/outfit.woff2',
+  'sweep-tab.html',
+  'background.js',
+  'content.js',
+  'inject.js',
+];
 
 const errors: string[] = [];
 const notes: string[] = [];
@@ -66,7 +75,13 @@ function main() {
     if (manifest.version !== pkg.version) {
       fail(`version mismatch: package.json is ${pkg.version}, manifest.json is ${manifest.version}`);
     }
+    if (!manifest.sandbox?.pages?.includes('demo.html')) fail('demo.html must remain sandboxed');
+    const policy = manifest.content_security_policy?.sandbox ?? '';
+    if (!/^sandbox\s/.test(policy) || policy.includes('allow-same-origin')) {
+      fail('The demo must have an isolated origin');
+    }
     const referenced: string[] = [
+      ...(manifest.sandbox?.pages ?? []),
       manifest.background?.service_worker,
       manifest.action?.default_popup,
       ...(manifest.content_scripts ?? []).flatMap((cs: { js?: string[] }) => cs.js ?? []),
