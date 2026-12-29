@@ -1,6 +1,6 @@
 # Collector interface
 
-Load the unpacked `build` directory in Chrome. Use a separate profile and disposable testnet accounts for testing. The extension supports the toolbar popup and a taller view opened with **Open wallet in a tab**.
+Load the unpacked `build` directory in Chrome. Use a separate profile and disposable testnet accounts for testing. The toolbar opens a popup by default. Choose **Wallet view → Open in side panel** to keep the wallet beside the current tab. Chrome remembers the choice for that window until you choose **Switch to popup** or close the window. **Open wallet in a tab** remains available from both views. Each view starts a new screen session. Unsaved forms and Demo progress stay in the original view.
 
 ## First run and Demo
 
@@ -10,10 +10,11 @@ Chrome loads `demo.html` in a manifest sandbox. Its in-memory state, sample back
 
 ## Wallet behavior
 
-- Creating, importing and restoring accounts defaults to testnet. Choose the correct network before continuing. Existing accounts keep their network and key derivation.
-- Testnet opens Collection when ordinals are enabled. Mainnet opens Cash because opening Collection runs the extension's [existing OrdLock recovery](ordlock-listing-disable.md). It can automatically cancel wallet-owned listings. Creating new listings stays disabled.
+- New, imported and restored accounts default to Mainnet. Select Testnet for testing. Choose the correct network before continuing. Existing accounts keep their network and key derivation.
+- Unlock opens Collection on both networks, or Cash when ordinals are disabled. Browsing and refreshing Collection leave listings untouched. Confirm **Cancel Listing** to recover a listed item. [Sweep and send-all recovery](ordlock-listing-disable.md) can still automatically cancel listings. New listings remain disabled.
 - Collection searches loaded outputs. Use **Load more** for the next 50. Album displays supported image types. Grid and List include other outputs. Use **Select collectibles** to organize or transfer items. Folder membership and deck finishes are local to the device and scoped by network and identity.
-- Open the active deck tab and choose a deck to preview it. **Switch** changes the active account. Artwork previews use up to 200 image references from the last successful Collection load in this browser session. Cached balances and previews may be stale. Reload any other open view after switching.
+- Open the active deck tab and choose a deck to preview it. **Switch** changes the active account and returns to Decks. Reload any other open view after switching.
+- After unlock, Decks can show the last successful Collection load offline. Up to 200 public image records and 160-pixel thumbnails per account and network are encrypted in IndexedDB. Previewing a deck reads its local snapshot. Missing thumbnails use a placeholder. Images over 4 MiB or unavailable to the browser may be skipped. Opening Collection refreshes the cache after a password or USB key change. Removing a deck deletes its preview.
 - Catalog displays public 1Sat mainnet listings and completed sales in read-only mode on either network. Apps opens the wallet's integrations and permissions. Packs, community conversations, swaps and the simulated marketplace are in Demo.
 - Cash uses the wallet service for balances and receive addresses. If the exchange rate is unavailable, the balance is displayed in BSV. Retry failed balance or address requests after reconnecting.
 
@@ -28,9 +29,10 @@ bun run typecheck
 bun run test
 bun run build
 bun run verify:build
+bun run test:views
 bun run test:collectors
 ```
 
-The Chrome walkthrough needs Puppeteer's Chrome for Testing. It uses a temporary browser profile and checks sandbox isolation, keyboard focus, card inspection, pack opening, reset and the demo routes. It never needs a seed phrase or funded wallet.
+The view test checks native popup and panel switching across two windows, Mainnet selection, and a synthetic offline collectible with no signing keys. The Demo walkthrough needs Puppeteer's Chrome for Testing. It uses a temporary browser profile and checks sandbox isolation, keyboard focus, card inspection, pack opening, reset and the demo routes. It never needs a seed phrase or funded wallet.
 
 Before distribution, additionally exercise funded transfers and delisting on testnet, recovery from disposable backups, USB workflows, provider prompts and multi-window locking.
