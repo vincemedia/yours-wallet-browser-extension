@@ -3,6 +3,14 @@
  * error state and never navigates on failure, so cancelling the OS picker or
  * mistyping a code leaves the user where they were.
  */
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+} from '@/components/ui/dropdown-menu';
+import { ChevronDown } from 'lucide-react';
 import { FormEvent, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Check, CheckCircle2, Copy, HardDrive, Loader2 } from 'lucide-react';
@@ -120,28 +128,33 @@ export const LabelStep = ({ defaultLabel, note, buttonLabel = 'Continue', replac
       {note && <Note>{note}</Note>}
       <form onSubmit={(e) => void submit(e)} className="flex flex-col items-center w-full">
         {replaceOptions && replaceOptions.length > 0 && (
-          <label className="flex flex-col gap-1 w-[85%] mb-2 text-xs" style={{ color: MUTED, fontFamily: INTER }}>
+          <div className="flex flex-col gap-1 w-[85%] mb-2 text-xs" style={{ color: MUTED, fontFamily: INTER }}>
             Is this a key you already registered? A rotation on another wallet gives a drive a new secret, so its old
             entry here no longer opens anything.
-            <select
-              value={replaceId}
-              onChange={(e) => chooseReplace(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border text-sm outline-none"
-              style={{
-                backgroundColor: theme.color.global.row,
-                borderColor: theme.color.global.gray + '40',
-                color: theme.color.global.contrast,
-                fontFamily: INTER,
-              }}
-            >
-              <option value="">No, add it as a new key</option>
-              {replaceOptions.map((o) => (
-                <option key={o.id} value={o.id}>
-                  Yes, it replaces &ldquo;{o.label}&rdquo;
-                </option>
-              ))}
-            </select>
-          </label>
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                type="button"
+                className="flex items-center justify-between gap-2 rounded-xl bg-[#17191e] p-3 text-left text-white"
+                aria-label="USB key to replace"
+              >
+                <HardDrive size={16} />
+                {replaceOptions.find((o) => o.id === replaceId)?.label ?? 'No, add it as a new key'}{' '}
+                <ChevronDown size={16} />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="bg-[#17191e] text-white">
+                <DropdownMenuRadioGroup value={replaceId} onValueChange={chooseReplace}>
+                  <DropdownMenuRadioItem className="min-h-11" value="">
+                    No, add it as a new key
+                  </DropdownMenuRadioItem>
+                  {replaceOptions.map((o) => (
+                    <DropdownMenuRadioItem className="min-h-11" key={o.id} value={o.id}>
+                      <HardDrive /> Yes, replace “{o.label}”
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         )}
         <Input
           theme={theme}

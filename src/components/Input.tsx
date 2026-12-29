@@ -33,12 +33,12 @@ export const Input = (props: InputProps) => {
       <input
         {...allProps}
         onWheel={preventScroll}
-        className="w-[85%] h-9 px-4 py-3 mx-1 my-1 rounded-xl border text-sm outline-none transition-all duration-200 [&[type=number]]:[-moz-appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        className="w-[85%] h-11 px-4 py-3 mx-1 my-1 rounded-xl border text-sm outline-none transition-all duration-200 [&[type=number]]:[-moz-appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
         style={{
           backgroundColor: theme.color.global.row,
           borderColor: theme.color.global.gray + '40',
           color: theme.color.global.contrast,
-          fontFamily: "'Inter', Arial, Helvetica, sans-serif",
+          fontFamily: 'var(--font-outfit)',
           ...style,
         }}
         onFocus={(e) => {

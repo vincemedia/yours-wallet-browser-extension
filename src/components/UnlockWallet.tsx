@@ -5,7 +5,7 @@ import { useTheme } from '../hooks/useTheme';
 import { sleep } from '../utils/sleep';
 import { Input } from './Input';
 import { useServiceContext } from '../hooks/useServiceContext';
-import { YoursIcon } from './YoursIcon';
+import { AnimatedMark } from '@/components/brand/animated-mark';
 import { sendMessageAsync } from '../utils/chromeHelpers';
 import {
   type StickProbe,
@@ -221,7 +221,7 @@ export const UnlockWallet = (props: UnlockWalletProps) => {
   const stickLabel = (stickId: string) => usbSecurity?.sticks.find((s) => s.id === stickId)?.label ?? 'USB key';
 
   const linkClass = 'text-[11px] underline underline-offset-2 bg-transparent border-none p-0 cursor-pointer';
-  const linkStyle = { color: gray, fontFamily: "'Inter', Arial, Helvetica, sans-serif" };
+  const linkStyle = { color: gray, fontFamily: 'var(--font-outfit)' };
 
   const usbStatus = usbEnabled && (
     <motion.div
@@ -334,7 +334,7 @@ export const UnlockWallet = (props: UnlockWalletProps) => {
         transition={{ duration: 0.4, ease: 'easeOut' }}
         className="mb-8"
       >
-        <YoursIcon width="4rem" />
+        <AnimatedMark className="h-16" label="Yours" />
       </motion.div>
 
       {/* Title */}
@@ -378,11 +378,11 @@ export const UnlockWallet = (props: UnlockWalletProps) => {
               type="button"
               disabled={isProcessing}
               onClick={() => void handleAllowAccess()}
-              className="relative inline-flex items-center justify-center w-full font-bold text-sm rounded-xl h-10 px-4 outline-none select-none cursor-pointer border-none disabled:opacity-50 gap-2"
+              className="relative inline-flex items-center justify-center w-full font-bold text-sm rounded-2xl h-11 px-4 outline-none select-none cursor-pointer border-none disabled:opacity-50 gap-2"
               style={{
                 backgroundColor: bg,
                 color: contrast,
-                fontFamily: "'Inter', Arial, Helvetica, sans-serif",
+                fontFamily: 'var(--font-outfit)',
               }}
             >
               {isProcessing ? (
@@ -423,11 +423,11 @@ export const UnlockWallet = (props: UnlockWalletProps) => {
             <button
               type="button"
               onClick={() => void openUsbWindow('unlock')}
-              className="relative inline-flex items-center justify-center w-full font-bold text-sm rounded-xl h-10 px-4 outline-none select-none cursor-pointer border-none"
+              className="relative inline-flex items-center justify-center w-full font-bold text-sm rounded-2xl h-11 px-4 outline-none select-none cursor-pointer border-none"
               style={{
                 backgroundColor: bg,
                 color: contrast,
-                fontFamily: "'Inter', Arial, Helvetica, sans-serif",
+                fontFamily: 'var(--font-outfit)',
               }}
             >
               Unlock with USB key
@@ -482,7 +482,7 @@ export const UnlockWallet = (props: UnlockWalletProps) => {
                       style={{
                         backgroundColor: theme.color.global.row,
                         border: `1px solid ${selected ? contrast : gray + '40'}`,
-                        fontFamily: "'Inter', Arial, Helvetica, sans-serif",
+                        fontFamily: 'var(--font-outfit)',
                       }}
                     >
                       <span
@@ -540,11 +540,11 @@ export const UnlockWallet = (props: UnlockWalletProps) => {
               <button
                 type="submit"
                 disabled={isProcessing || !canSubmit}
-                className="relative inline-flex items-center justify-center w-full font-bold text-sm rounded-xl h-10 px-4 outline-none select-none cursor-pointer border-none disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none gap-2"
+                className="relative inline-flex items-center justify-center w-full font-bold text-sm rounded-2xl h-11 px-4 outline-none select-none cursor-pointer border-none disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none gap-2"
                 style={{
                   backgroundColor: bg,
                   color: contrast,
-                  fontFamily: "'Inter', Arial, Helvetica, sans-serif",
+                  fontFamily: 'var(--font-outfit)',
                 }}
               >
                 {isProcessing ? (

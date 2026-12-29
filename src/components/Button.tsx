@@ -27,10 +27,10 @@ export const Button = (props: ButtonProps) => {
   const outlineRight = theme.color.component.secondaryOutlineButtonGradientRight;
 
   const baseClass =
-    'relative inline-flex items-center justify-center w-full font-bold text-sm rounded-xl h-9 px-4 outline-none select-none cursor-pointer border-none disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none';
+    'relative inline-flex items-center justify-center w-full font-bold text-sm rounded-2xl h-11 px-4 outline-none select-none cursor-pointer border-none disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none';
 
   const getStyle = (): React.CSSProperties => {
-    const base: React.CSSProperties = { fontFamily: "'Inter', Arial, Helvetica, sans-serif" };
+    const base: React.CSSProperties = { fontFamily: 'var(--font-outfit)' };
     switch (type) {
       case 'primary':
         return {

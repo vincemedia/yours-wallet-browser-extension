@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import ProgressBar from '@ramonak/react-progress-bar';
-import { YoursIcon } from './YoursIcon';
+import { AnimatedMark } from '@/components/brand/animated-mark';
 import { Show } from './Show';
 import { Theme } from '../theme.types';
 
@@ -22,14 +22,14 @@ export const PageLoader = (props: PageLoaderProps) => {
       animate={{ opacity: 1 }}
       transition={{ duration: 0.25 }}
     >
-      <YoursIcon width="3.5rem" />
+      <AnimatedMark className="h-14" />
 
       {message && (
         <motion.p
           className="text-sm text-center mt-3 mb-2 px-6"
           style={{
             color: theme.color.component.pageLoaderText,
-            fontFamily: "'Inter', Arial, Helvetica, sans-serif",
+            fontFamily: 'var(--font-outfit)',
           }}
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
@@ -39,24 +39,7 @@ export const PageLoader = (props: PageLoaderProps) => {
         </motion.p>
       )}
 
-      <Show
-        when={showProgressBar && barProgress > 0}
-        whenFalseContent={
-          <motion.div
-            className="mt-4"
-            animate={{ rotate: 360 }}
-            transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-          >
-            <div
-              className="w-8 h-8 rounded-full border-[3px]"
-              style={{
-                borderColor: theme.color.global.contrast + '30',
-                borderTopColor: theme.color.component.pageLoaderSpinner,
-              }}
-            />
-          </motion.div>
-        }
-      >
+      <Show when={showProgressBar && barProgress > 0}>
         <div className="w-4/5 rounded-full my-1">
           <ProgressBar
             completed={barProgress}

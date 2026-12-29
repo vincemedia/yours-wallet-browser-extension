@@ -1,20 +1,25 @@
-@import 'tailwindcss';
+@import './collectors/app/globals.css';
+@source './';
 
 html,
 body,
 #root {
   max-width: 24.5rem;
+  margin-inline: auto;
   overflow-x: hidden;
 }
 
+html.wallet,
+.wallet body,
+.wallet #root {
+  max-width: 28rem;
+}
+
 body {
-  margin: 0;
-  /* The wallet box is a fixed 33.75rem; when a page overflows it, the document
-     scrolls and whatever is behind the box shows. Keep that the wallet colour. */
+  margin: 0 auto;
   background-color: #010101;
-  font-family:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans',
-    'Helvetica Neue', sans-serif;
+  font-family: var(--font-outfit);
+  color: white;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -29,4 +34,21 @@ body {
 
 code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
+}
+
+button:not(:disabled),
+a {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid #a1ff8b;
+  outline-offset: 2px;
+}
+@media (min-width: 480px) {
+  html {
+    background: radial-gradient(ellipse at 50% 0, #13362a, #050806 65%);
+  }
+  body {
+    box-shadow: 0 0 70px #0009;
+  }
 }
