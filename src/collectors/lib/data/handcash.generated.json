@@ -1,0 +1,656 @@
+[
+  {
+    "slug": "hc-play",
+    "outpoint": "local:hc-play",
+    "name": "HC PLAY",
+    "description": "The card everybody starts with. Part of HC PLAY, HandCash's three-tier membership set, each one a glTF model rather than a picture of one.",
+    "app": "HandCash",
+    "cover": {
+      "image": "/collectibles/handcash-hc-play.webp",
+      "thumb": "/collectibles/handcash-hc-play-thumb.webp",
+      "width": 1200,
+      "height": 1200
+    },
+    "coverHash": "9afc943f0e6e93de",
+    "royalties": null,
+    "palette": {
+      "stops": ["#4d8f63", "#3d6b49", "#101010"],
+      "average": "#26332a",
+      "luminance": 0.0258
+    },
+    "distinctArtwork": 1,
+    "items": [
+      {
+        "outpoint": "local:hc-play:1",
+        "num": null,
+        "height": 1200,
+        "mintNumber": "1",
+        "name": "Play #001",
+        "serial": "HC-HCPLAY-0001",
+        "issuer": "HandCash",
+        "venue": "HandCash Market",
+        "url": "https://handcash.io",
+        "rarityLabel": "Standard",
+        "traits": [
+          {
+            "name": "Tier",
+            "value": "HC PLAY"
+          },
+          {
+            "name": "Edition",
+            "value": "1 of 5"
+          },
+          {
+            "name": "Format",
+            "value": "3D model"
+          },
+          {
+            "name": "Issuer",
+            "value": "HandCash"
+          }
+        ],
+        "image": "/collectibles/handcash-hc-play.webp",
+        "thumb": "/collectibles/handcash-hc-play-thumb.webp",
+        "width": 1200,
+        "model": "/models/hc-play.glb",
+        "palette": {
+          "stops": ["#4d8f63", "#3d6b49", "#101010"],
+          "average": "#26332a",
+          "luminance": 0.0258
+        }
+      },
+      {
+        "outpoint": "local:hc-play:2",
+        "num": null,
+        "height": 1200,
+        "mintNumber": "2",
+        "name": "Play #002",
+        "serial": "HC-HCPLAY-0002",
+        "issuer": "HandCash",
+        "venue": "HandCash Market",
+        "url": "https://handcash.io",
+        "rarityLabel": "Standard",
+        "traits": [
+          {
+            "name": "Tier",
+            "value": "HC PLAY"
+          },
+          {
+            "name": "Edition",
+            "value": "2 of 5"
+          },
+          {
+            "name": "Format",
+            "value": "3D model"
+          },
+          {
+            "name": "Issuer",
+            "value": "HandCash"
+          }
+        ],
+        "image": "/collectibles/handcash-hc-play.webp",
+        "thumb": "/collectibles/handcash-hc-play-thumb.webp",
+        "width": 1200,
+        "model": "/models/hc-play.glb",
+        "palette": {
+          "stops": ["#4d8f63", "#3d6b49", "#101010"],
+          "average": "#26332a",
+          "luminance": 0.0258
+        }
+      },
+      {
+        "outpoint": "local:hc-play:3",
+        "num": null,
+        "height": 1200,
+        "mintNumber": "3",
+        "name": "Play #003",
+        "serial": "HC-HCPLAY-0003",
+        "issuer": "HandCash",
+        "venue": "HandCash Market",
+        "url": "https://handcash.io",
+        "rarityLabel": "Standard",
+        "traits": [
+          {
+            "name": "Tier",
+            "value": "HC PLAY"
+          },
+          {
+            "name": "Edition",
+            "value": "3 of 5"
+          },
+          {
+            "name": "Format",
+            "value": "3D model"
+          },
+          {
+            "name": "Issuer",
+            "value": "HandCash"
+          }
+        ],
+        "image": "/collectibles/handcash-hc-play.webp",
+        "thumb": "/collectibles/handcash-hc-play-thumb.webp",
+        "width": 1200,
+        "model": "/models/hc-play.glb",
+        "palette": {
+          "stops": ["#4d8f63", "#3d6b49", "#101010"],
+          "average": "#26332a",
+          "luminance": 0.0258
+        }
+      },
+      {
+        "outpoint": "local:hc-play:4",
+        "num": null,
+        "height": 1200,
+        "mintNumber": "4",
+        "name": "Play #004",
+        "serial": "HC-HCPLAY-0004",
+        "issuer": "HandCash",
+        "venue": "HandCash Market",
+        "url": "https://handcash.io",
+        "rarityLabel": "Standard",
+        "traits": [
+          {
+            "name": "Tier",
+            "value": "HC PLAY"
+          },
+          {
+            "name": "Edition",
+            "value": "4 of 5"
+          },
+          {
+            "name": "Format",
+            "value": "3D model"
+          },
+          {
+            "name": "Issuer",
+            "value": "HandCash"
+          }
+        ],
+        "image": "/collectibles/handcash-hc-play.webp",
+        "thumb": "/collectibles/handcash-hc-play-thumb.webp",
+        "width": 1200,
+        "model": "/models/hc-play.glb",
+        "palette": {
+          "stops": ["#4d8f63", "#3d6b49", "#101010"],
+          "average": "#26332a",
+          "luminance": 0.0258
+        }
+      },
+      {
+        "outpoint": "local:hc-play:5",
+        "num": null,
+        "height": 1200,
+        "mintNumber": "5",
+        "name": "Play #005",
+        "serial": "HC-HCPLAY-0005",
+        "issuer": "HandCash",
+        "venue": "HandCash Market",
+        "url": "https://handcash.io",
+        "rarityLabel": "Standard",
+        "traits": [
+          {
+            "name": "Tier",
+            "value": "HC PLAY"
+          },
+          {
+            "name": "Edition",
+            "value": "5 of 5"
+          },
+          {
+            "name": "Format",
+            "value": "3D model"
+          },
+          {
+            "name": "Issuer",
+            "value": "HandCash"
+          }
+        ],
+        "image": "/collectibles/handcash-hc-play.webp",
+        "thumb": "/collectibles/handcash-hc-play-thumb.webp",
+        "width": 1200,
+        "model": "/models/hc-play.glb",
+        "palette": {
+          "stops": ["#4d8f63", "#3d6b49", "#101010"],
+          "average": "#26332a",
+          "luminance": 0.0258
+        }
+      }
+    ]
+  },
+  {
+    "slug": "hc-play-pro",
+    "outpoint": "local:hc-play-pro",
+    "name": "HC PLAY PRO",
+    "description": "A tier up, and the first one people trade for. Part of HC PLAY, HandCash's three-tier membership set, each one a glTF model rather than a picture of one.",
+    "app": "HandCash",
+    "cover": {
+      "image": "/collectibles/handcash-hc-play-pro.webp",
+      "thumb": "/collectibles/handcash-hc-play-pro-thumb.webp",
+      "width": 1200,
+      "height": 1200
+    },
+    "coverHash": "badc47577efb0fbd",
+    "royalties": null,
+    "palette": {
+      "stops": ["#970102", "#680708", "#101010"],
+      "average": "#341717",
+      "luminance": 0.0104
+    },
+    "distinctArtwork": 1,
+    "items": [
+      {
+        "outpoint": "local:hc-play-pro:1",
+        "num": null,
+        "height": 1200,
+        "mintNumber": "1",
+        "name": "Pro #001",
+        "serial": "HC-HCPLAYPRO-0001",
+        "issuer": "HandCash",
+        "venue": "HandCash Market",
+        "url": "https://handcash.io",
+        "rarityLabel": "Rare",
+        "traits": [
+          {
+            "name": "Tier",
+            "value": "HC PLAY PRO"
+          },
+          {
+            "name": "Edition",
+            "value": "1 of 5"
+          },
+          {
+            "name": "Format",
+            "value": "3D model"
+          },
+          {
+            "name": "Issuer",
+            "value": "HandCash"
+          }
+        ],
+        "image": "/collectibles/handcash-hc-play-pro.webp",
+        "thumb": "/collectibles/handcash-hc-play-pro-thumb.webp",
+        "width": 1200,
+        "model": "/models/hc-play-pro.glb",
+        "palette": {
+          "stops": ["#970102", "#680708", "#101010"],
+          "average": "#341717",
+          "luminance": 0.0104
+        }
+      },
+      {
+        "outpoint": "local:hc-play-pro:2",
+        "num": null,
+        "height": 1200,
+        "mintNumber": "2",
+        "name": "Pro #002",
+        "serial": "HC-HCPLAYPRO-0002",
+        "issuer": "HandCash",
+        "venue": "HandCash Market",
+        "url": "https://handcash.io",
+        "rarityLabel": "Rare",
+        "traits": [
+          {
+            "name": "Tier",
+            "value": "HC PLAY PRO"
+          },
+          {
+            "name": "Edition",
+            "value": "2 of 5"
+          },
+          {
+            "name": "Format",
+            "value": "3D model"
+          },
+          {
+            "name": "Issuer",
+            "value": "HandCash"
+          }
+        ],
+        "image": "/collectibles/handcash-hc-play-pro.webp",
+        "thumb": "/collectibles/handcash-hc-play-pro-thumb.webp",
+        "width": 1200,
+        "model": "/models/hc-play-pro.glb",
+        "palette": {
+          "stops": ["#970102", "#680708", "#101010"],
+          "average": "#341717",
+          "luminance": 0.0104
+        }
+      },
+      {
+        "outpoint": "local:hc-play-pro:3",
+        "num": null,
+        "height": 1200,
+        "mintNumber": "3",
+        "name": "Pro #003",
+        "serial": "HC-HCPLAYPRO-0003",
+        "issuer": "HandCash",
+        "venue": "HandCash Market",
+        "url": "https://handcash.io",
+        "rarityLabel": "Rare",
+        "traits": [
+          {
+            "name": "Tier",
+            "value": "HC PLAY PRO"
+          },
+          {
+            "name": "Edition",
+            "value": "3 of 5"
+          },
+          {
+            "name": "Format",
+            "value": "3D model"
+          },
+          {
+            "name": "Issuer",
+            "value": "HandCash"
+          }
+        ],
+        "image": "/collectibles/handcash-hc-play-pro.webp",
+        "thumb": "/collectibles/handcash-hc-play-pro-thumb.webp",
+        "width": 1200,
+        "model": "/models/hc-play-pro.glb",
+        "palette": {
+          "stops": ["#970102", "#680708", "#101010"],
+          "average": "#341717",
+          "luminance": 0.0104
+        }
+      },
+      {
+        "outpoint": "local:hc-play-pro:4",
+        "num": null,
+        "height": 1200,
+        "mintNumber": "4",
+        "name": "Pro #004",
+        "serial": "HC-HCPLAYPRO-0004",
+        "issuer": "HandCash",
+        "venue": "HandCash Market",
+        "url": "https://handcash.io",
+        "rarityLabel": "Rare",
+        "traits": [
+          {
+            "name": "Tier",
+            "value": "HC PLAY PRO"
+          },
+          {
+            "name": "Edition",
+            "value": "4 of 5"
+          },
+          {
+            "name": "Format",
+            "value": "3D model"
+          },
+          {
+            "name": "Issuer",
+            "value": "HandCash"
+          }
+        ],
+        "image": "/collectibles/handcash-hc-play-pro.webp",
+        "thumb": "/collectibles/handcash-hc-play-pro-thumb.webp",
+        "width": 1200,
+        "model": "/models/hc-play-pro.glb",
+        "palette": {
+          "stops": ["#970102", "#680708", "#101010"],
+          "average": "#341717",
+          "luminance": 0.0104
+        }
+      },
+      {
+        "outpoint": "local:hc-play-pro:5",
+        "num": null,
+        "height": 1200,
+        "mintNumber": "5",
+        "name": "Pro #005",
+        "serial": "HC-HCPLAYPRO-0005",
+        "issuer": "HandCash",
+        "venue": "HandCash Market",
+        "url": "https://handcash.io",
+        "rarityLabel": "Rare",
+        "traits": [
+          {
+            "name": "Tier",
+            "value": "HC PLAY PRO"
+          },
+          {
+            "name": "Edition",
+            "value": "5 of 5"
+          },
+          {
+            "name": "Format",
+            "value": "3D model"
+          },
+          {
+            "name": "Issuer",
+            "value": "HandCash"
+          }
+        ],
+        "image": "/collectibles/handcash-hc-play-pro.webp",
+        "thumb": "/collectibles/handcash-hc-play-pro-thumb.webp",
+        "width": 1200,
+        "model": "/models/hc-play-pro.glb",
+        "palette": {
+          "stops": ["#970102", "#680708", "#101010"],
+          "average": "#341717",
+          "luminance": 0.0104
+        }
+      }
+    ]
+  },
+  {
+    "slug": "hc-play-elite",
+    "outpoint": "local:hc-play-elite",
+    "name": "HC PLAY ELITE",
+    "description": "The top of the three, and the one the floor is quoted on. Part of HC PLAY, HandCash's three-tier membership set, each one a glTF model rather than a picture of one.",
+    "app": "HandCash",
+    "cover": {
+      "image": "/collectibles/handcash-hc-play-elite.webp",
+      "thumb": "/collectibles/handcash-hc-play-elite-thumb.webp",
+      "width": 1200,
+      "height": 1200
+    },
+    "coverHash": "eea3df819f8b0180",
+    "royalties": null,
+    "palette": {
+      "stops": ["#9c8425", "#5a4b14", "#7d691e"],
+      "average": "#332e1b",
+      "luminance": 0.023
+    },
+    "distinctArtwork": 1,
+    "items": [
+      {
+        "outpoint": "local:hc-play-elite:1",
+        "num": null,
+        "height": 1200,
+        "mintNumber": "1",
+        "name": "Elite #001",
+        "serial": "HC-HCPLAYELITE-0001",
+        "issuer": "HandCash",
+        "venue": "HandCash Market",
+        "url": "https://handcash.io",
+        "rarityLabel": "Mythic",
+        "traits": [
+          {
+            "name": "Tier",
+            "value": "HC PLAY ELITE"
+          },
+          {
+            "name": "Edition",
+            "value": "1 of 5"
+          },
+          {
+            "name": "Format",
+            "value": "3D model"
+          },
+          {
+            "name": "Issuer",
+            "value": "HandCash"
+          }
+        ],
+        "image": "/collectibles/handcash-hc-play-elite.webp",
+        "thumb": "/collectibles/handcash-hc-play-elite-thumb.webp",
+        "width": 1200,
+        "model": "/models/hc-play-elite.glb",
+        "palette": {
+          "stops": ["#9c8425", "#5a4b14", "#7d691e"],
+          "average": "#332e1b",
+          "luminance": 0.023
+        }
+      },
+      {
+        "outpoint": "local:hc-play-elite:2",
+        "num": null,
+        "height": 1200,
+        "mintNumber": "2",
+        "name": "Elite #002",
+        "serial": "HC-HCPLAYELITE-0002",
+        "issuer": "HandCash",
+        "venue": "HandCash Market",
+        "url": "https://handcash.io",
+        "rarityLabel": "Mythic",
+        "traits": [
+          {
+            "name": "Tier",
+            "value": "HC PLAY ELITE"
+          },
+          {
+            "name": "Edition",
+            "value": "2 of 5"
+          },
+          {
+            "name": "Format",
+            "value": "3D model"
+          },
+          {
+            "name": "Issuer",
+            "value": "HandCash"
+          }
+        ],
+        "image": "/collectibles/handcash-hc-play-elite.webp",
+        "thumb": "/collectibles/handcash-hc-play-elite-thumb.webp",
+        "width": 1200,
+        "model": "/models/hc-play-elite.glb",
+        "palette": {
+          "stops": ["#9c8425", "#5a4b14", "#7d691e"],
+          "average": "#332e1b",
+          "luminance": 0.023
+        }
+      },
+      {
+        "outpoint": "local:hc-play-elite:3",
+        "num": null,
+        "height": 1200,
+        "mintNumber": "3",
+        "name": "Elite #003",
+        "serial": "HC-HCPLAYELITE-0003",
+        "issuer": "HandCash",
+        "venue": "HandCash Market",
+        "url": "https://handcash.io",
+        "rarityLabel": "Mythic",
+        "traits": [
+          {
+            "name": "Tier",
+            "value": "HC PLAY ELITE"
+          },
+          {
+            "name": "Edition",
+            "value": "3 of 5"
+          },
+          {
+            "name": "Format",
+            "value": "3D model"
+          },
+          {
+            "name": "Issuer",
+            "value": "HandCash"
+          }
+        ],
+        "image": "/collectibles/handcash-hc-play-elite.webp",
+        "thumb": "/collectibles/handcash-hc-play-elite-thumb.webp",
+        "width": 1200,
+        "model": "/models/hc-play-elite.glb",
+        "palette": {
+          "stops": ["#9c8425", "#5a4b14", "#7d691e"],
+          "average": "#332e1b",
+          "luminance": 0.023
+        }
+      },
+      {
+        "outpoint": "local:hc-play-elite:4",
+        "num": null,
+        "height": 1200,
+        "mintNumber": "4",
+        "name": "Elite #004",
+        "serial": "HC-HCPLAYELITE-0004",
+        "issuer": "HandCash",
+        "venue": "HandCash Market",
+        "url": "https://handcash.io",
+        "rarityLabel": "Mythic",
+        "traits": [
+          {
+            "name": "Tier",
+            "value": "HC PLAY ELITE"
+          },
+          {
+            "name": "Edition",
+            "value": "4 of 5"
+          },
+          {
+            "name": "Format",
+            "value": "3D model"
+          },
+          {
+            "name": "Issuer",
+            "value": "HandCash"
+          }
+        ],
+        "image": "/collectibles/handcash-hc-play-elite.webp",
+        "thumb": "/collectibles/handcash-hc-play-elite-thumb.webp",
+        "width": 1200,
+        "model": "/models/hc-play-elite.glb",
+        "palette": {
+          "stops": ["#9c8425", "#5a4b14", "#7d691e"],
+          "average": "#332e1b",
+          "luminance": 0.023
+        }
+      },
+      {
+        "outpoint": "local:hc-play-elite:5",
+        "num": null,
+        "height": 1200,
+        "mintNumber": "5",
+        "name": "Elite #005",
+        "serial": "HC-HCPLAYELITE-0005",
+        "issuer": "HandCash",
+        "venue": "HandCash Market",
+        "url": "https://handcash.io",
+        "rarityLabel": "Mythic",
+        "traits": [
+          {
+            "name": "Tier",
+            "value": "HC PLAY ELITE"
+          },
+          {
+            "name": "Edition",
+            "value": "5 of 5"
+          },
+          {
+            "name": "Format",
+            "value": "3D model"
+          },
+          {
+            "name": "Issuer",
+            "value": "HandCash"
+          }
+        ],
+        "image": "/collectibles/handcash-hc-play-elite.webp",
+        "thumb": "/collectibles/handcash-hc-play-elite-thumb.webp",
+        "width": 1200,
+        "model": "/models/hc-play-elite.glb",
+        "palette": {
+          "stops": ["#9c8425", "#5a4b14", "#7d691e"],
+          "average": "#332e1b",
+          "luminance": 0.023
+        }
+      }
+    ]
+  }
+]
