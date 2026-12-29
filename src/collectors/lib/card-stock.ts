@@ -70,3 +70,8 @@ export const BASE = `
      floating at the top of an empty A4. */
   @media print { .sheet { min-height: 297mm; padding: 12mm; } }
 `;
+
+// Deck names and handles can be edited in Demo. Treat them as plain text in
+// previews and offline sheets alike.
+export const escapeText = (text: string) =>
+  text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');

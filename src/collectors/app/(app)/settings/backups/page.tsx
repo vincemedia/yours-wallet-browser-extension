@@ -2,7 +2,6 @@
 import { copyDemo } from '@/lib/demo-links';
 
 import { useState } from 'react';
-import Link from '@/link';
 
 import { Check, Copy, Eye, EyeOff, Layers, Printer, ShieldCheck, TriangleAlert } from 'lucide-react';
 import { PrintSeedSheet } from '@/components/settings/print-seed-sheet';
@@ -75,7 +74,7 @@ export default function BackupsPage() {
         <section className="relative overflow-hidden rounded-[1.5rem] bg-surface p-4">
           <div
             className={cn(
-              'grid grid-cols-3 gap-2 transition-[filter] duration-[var(--dur-base)]',
+              'grid grid-cols-2 min-[390px]:grid-cols-3 gap-2 transition-[filter] duration-[var(--dur-base)]',
               !shown && 'blur-[7px] select-none',
             )}
             aria-hidden={!shown}
@@ -83,7 +82,7 @@ export default function BackupsPage() {
             {phrase.map((word, i) => (
               <span key={`${word}-${i}`} className="flex items-baseline gap-1.5 rounded-xl bg-background px-2.5 py-2">
                 <span className="text-[0.62rem] text-muted-foreground tabular-nums">{i + 1}</span>
-                <span className="text-[0.85rem] font-semibold">{word}</span>
+                <span className="text-[0.85rem] font-semibold wrap-anywhere">{word}</span>
               </span>
             ))}
           </div>
@@ -200,12 +199,8 @@ export default function BackupsPage() {
         <div className="flex items-start gap-3 rounded-2xl bg-surface p-3.5">
           <ShieldCheck className="mt-0.5 size-5 shrink-0 text-brand-ink" />
           <p className="text-[0.8rem] leading-snug text-pretty text-muted-foreground">
-            Each deck has its own phrase. Backing up {account.name} does not back up the others, and these twelve words
-            bring this one back on any phone from{' '}
-            <Link href="/restore" className="font-semibold underline underline-offset-2">
-              Restore a deck
-            </Link>
-            .
+            These words only illustrate how a backup looks. To restore a real deck, leave Demo and choose Restore Wallet
+            during setup.
           </p>
         </div>
       </div>
@@ -213,13 +208,11 @@ export default function BackupsPage() {
       <BottomSheet
         open={asking}
         onOpenChange={setAsking}
-        title="About to show twelve words"
-        description={`The whole of ${account.name}, in plain text.`}
+        title="Reveal sample words?"
+        description={`A practice backup for ${account.name}.`}
       >
         <ul className="flex flex-col gap-2.5">
-          <Point>
-            Anyone who reads them owns this account: the balance and every collectible in it. There is no undoing that.
-          </Point>
+          <Point>These sample words control no funds. Keep real recovery words private.</Point>
           <Point>
             Screenshots end up in photo backups, and photo backups end up in the cloud. Write them down on paper.
           </Point>

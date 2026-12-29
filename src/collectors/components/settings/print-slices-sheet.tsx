@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { Printer, Scissors, TriangleAlert } from 'lucide-react';
+import { Download, Scissors, TriangleAlert } from 'lucide-react';
 import { BottomSheet } from '@/components/ui/bottom-sheet';
 import { Button } from '@/components/ui/button';
 import type { Slice } from '@/lib/key-slices';
-import { printDocument } from '@/lib/print';
+import { SamplePreview } from './sample-preview';
+import { savePrintSheet } from '@/lib/print';
 import { renderSliceCards, SLICE_TEMPLATES, type SliceCardInput, type SliceTemplateId } from '@/lib/slice-card';
 import { cn } from '@/lib/utils';
 
@@ -83,12 +84,10 @@ export function PrintSlicesSheet({
   async function print() {
     setBusy(true);
     try {
-      await printDocument(renderSliceCards(picked, real), `${deck} key slices`);
+      await savePrintSheet(renderSliceCards(picked, real), `${deck} key slices`);
       onOpenChange(false);
     } catch {
-      toast.error('That did not reach the printer', {
-        description: 'Your browser may have blocked the dialogue.',
-      });
+      toast.error('Could not save the printable sheet');
     } finally {
       setBusy(false);
     }
@@ -146,13 +145,12 @@ export function PrintSlicesSheet({
         </div>
 
         <Button variant="brand" size="xl" className="w-full" disabled={busy || !slices.length} onClick={print}>
-          <Printer className="size-4" />
-          {busy ? 'Opening the printer' : `Print three ${picked === 'foil' ? 'foils' : 'cards'}`}
+          <Download className="size-4" />
+          {busy ? 'Preparing file' : `Save three ${picked === 'foil' ? 'foils' : 'cards'}`}
         </Button>
 
         <p className="px-1 text-center text-[0.72rem] text-pretty text-muted-foreground">
-          The pages are built on this device and handed straight to your printer. Nothing is uploaded, and no code is
-          ever put in a web address.
+          Open the downloaded HTML file in your browser and choose Print. It contains sample data only.
         </p>
       </div>
     </BottomSheet>
@@ -168,16 +166,5 @@ export function PrintSlicesSheet({
  */
 function Preview({ template, input }: { template: SliceTemplateId; input: SliceCardInput }) {
   const html = renderSliceCards(template, input, 0);
-  return (
-    <span className="relative block aspect-[210/150] w-full overflow-hidden rounded-xl bg-white">
-      <iframe
-        title={`${template} preview`}
-        aria-hidden
-        srcDoc={html}
-        scrolling="no"
-        className="pointer-events-none absolute top-0 left-0 origin-top-left border-0"
-        style={{ width: '794px', height: '567px', transform: 'scale(0.47)' }}
-      />
-    </span>
-  );
+  return <SamplePreview title={template + ' preview'} html={html} />;
 }

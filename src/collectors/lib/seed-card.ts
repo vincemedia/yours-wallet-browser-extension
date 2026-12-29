@@ -1,4 +1,4 @@
-import { BASE, CARD_H, CARD_W, CROPS, mark } from '@/lib/card-stock';
+import { BASE, CARD_H, CARD_W, CROPS, mark, escapeText } from '@/lib/card-stock';
 
 /**
  * Twelve words, as a trading card you can print.
@@ -76,8 +76,8 @@ function cardFace(input: CardInput, dark: boolean): string {
     <header>
       ${mark(9, ink)}
       <div class="title">
-        <span class="deck">${input.deck}</span>
-        <span class="handle">${input.handle}</span>
+        <span class="deck">${escapeText(input.deck)}</span>
+        <span class="handle">${escapeText(input.handle)}</span>
       </div>
       <span class="tier">RECOVERY</span>
     </header>
@@ -105,7 +105,7 @@ function guide(input: CardInput): string {
     <h2>Cut along the marks</h2>
     <div class="warn">
       <strong>Demo only</strong>
-      This sample for ${input.deck} cannot restore an account. Leave Demo to back up your wallet.
+      This sample for ${escapeText(input.deck)} cannot restore an account. Leave Demo to back up your wallet.
     </div>
   </div>`;
 }
@@ -156,7 +156,7 @@ export function renderSeedCard(template: TemplateId, input: CardInput): string {
   const body = cardFace(input, template === 'foil');
 
   return `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>${input.deck} recovery</title>
+<html lang="en"><head><meta charset="utf-8"><title>${escapeText(input.deck)} recovery</title>
 <style>${BASE}${styles[template]}</style></head>
 <body><div class="sheet">
   ${body}

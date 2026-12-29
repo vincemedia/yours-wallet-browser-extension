@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { Printer, TriangleAlert } from 'lucide-react';
+import { Download, TriangleAlert } from 'lucide-react';
 import { BottomSheet } from '@/components/ui/bottom-sheet';
 import { Button } from '@/components/ui/button';
-import { printDocument } from '@/lib/print';
+import { SamplePreview } from './sample-preview';
+import { savePrintSheet } from '@/lib/print';
 import { renderSeedCard, TEMPLATES, type CardInput, type TemplateId } from '@/lib/seed-card';
 import { cn } from '@/lib/utils';
 
@@ -90,12 +91,10 @@ export function PrintSeedSheet({
   async function print() {
     setBusy(true);
     try {
-      await printDocument(renderSeedCard(picked, { ...input, words }), `${deck} recovery`);
+      await savePrintSheet(renderSeedCard(picked, { ...input, words }), `${deck} recovery`);
       onOpenChange(false);
     } catch {
-      toast.error('That did not reach the printer', {
-        description: 'Your browser may have blocked the dialogue.',
-      });
+      toast.error('Could not save the printable sheet');
     } finally {
       setBusy(false);
     }
@@ -145,13 +144,12 @@ export function PrintSeedSheet({
         </div>
 
         <Button variant="brand" size="xl" className="w-full" disabled={busy} onClick={print}>
-          <Printer className="size-4" />
-          {busy ? 'Opening the printer' : `Print the ${TEMPLATES.find((t) => t.id === picked)?.name.toLowerCase()}`}
+          <Download className="size-4" />
+          {busy ? 'Preparing file' : `Save the ${TEMPLATES.find((t) => t.id === picked)?.name.toLowerCase()}`}
         </Button>
 
         <p className="px-1 text-center text-[0.72rem] text-pretty text-muted-foreground">
-          The page is built on this device and handed straight to your printer. Nothing is uploaded, and the words are
-          never put in a web address.
+          Open the downloaded HTML file in your browser and choose Print. It contains sample data only.
         </p>
       </div>
     </BottomSheet>
@@ -167,16 +165,5 @@ export function PrintSeedSheet({
  */
 function Preview({ template, input }: { template: TemplateId; input: CardInput }) {
   const html = renderSeedCard(template, input);
-  return (
-    <span className="relative block aspect-[210/150] w-full overflow-hidden rounded-xl bg-white">
-      <iframe
-        title={`${template} preview`}
-        aria-hidden
-        srcDoc={html}
-        scrolling="no"
-        className="pointer-events-none absolute top-0 left-0 origin-top-left border-0"
-        style={{ width: '794px', height: '567px', transform: 'scale(0.47)' }}
-      />
-    </span>
-  );
+  return <SamplePreview title={template + ' preview'} html={html} />;
 }

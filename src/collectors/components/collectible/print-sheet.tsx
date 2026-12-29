@@ -2,14 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { Loader2, Printer } from 'lucide-react';
+import { Loader2, Download } from 'lucide-react';
 import { BottomSheet } from '@/components/ui/bottom-sheet';
 import { Button } from '@/components/ui/button';
 import { collectionSize, getCollection } from '@/lib/data/collections';
 import { traitStats } from '@/lib/data/collections';
 import { formatBsv, formatDate } from '@/lib/format';
 import { historyFor } from '@/lib/provenance';
-import { printDocument } from '@/lib/print';
+import { savePrintSheet } from '@/lib/print';
 import { renderSheet, type CardBack, type Face, type SheetId, type SheetInput } from '@/lib/binder-sheet';
 import type { Collectible } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -88,9 +88,9 @@ export function PrintSheet({
   async function run() {
     setBusy(true);
     try {
-      await printDocument(renderSheet(chosen, input), title);
+      await savePrintSheet(renderSheet(chosen, input), title);
     } catch {
-      toast.error('That did not reach the printer');
+      toast.error('Could not save the printable sheet');
     } finally {
       setBusy(false);
     }
@@ -151,11 +151,13 @@ export function PrintSheet({
         {chosen === 'binder'
           ? `${pages} ${pages === 1 ? 'sheet' : 'sheets'} of A4 · cut marks on every card`
           : 'One sheet of A4 · trim both and sleeve them back to back'}
+        <br />
+        Open the downloaded HTML file in your browser and choose Print.
       </p>
 
       <Button variant="brand" size="xl" className="mt-1 w-full" disabled={busy || !items.length} onClick={run}>
-        {busy ? <Loader2 className="size-4 animate-spin" /> : <Printer className="size-4" />}
-        {busy ? 'Sending' : 'Print'}
+        {busy ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
+        {busy ? 'Preparing file' : 'Save printable sheet'}
       </Button>
     </BottomSheet>
   );
