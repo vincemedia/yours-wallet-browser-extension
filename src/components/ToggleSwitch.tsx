@@ -4,6 +4,7 @@ import { Theme } from '../theme.types';
 
 export type ToggleSwitchProps = {
   on: boolean;
+  label: string;
   theme: Theme;
   onChange?: (e: ChangeEvent<HTMLInputElement>) => void;
 };
@@ -21,10 +22,17 @@ export const ToggleSwitch = (props: ToggleSwitchProps) => {
   const trackOff = theme.color.global.contrast + '30';
 
   return (
-    <label className="flex items-center gap-2.5 cursor-pointer">
-      <input checked={on} type="checkbox" onChange={handleChange} className="sr-only" />
+    <label className="flex min-h-11 items-center gap-2.5 cursor-pointer">
+      <input
+        aria-label={props.label}
+        role="switch"
+        checked={on}
+        type="checkbox"
+        onChange={handleChange}
+        className="peer sr-only"
+      />
       <div
-        className="relative w-10 h-5 rounded-full transition-colors duration-300"
+        className="relative peer-focus-visible:ring-2 peer-focus-visible:ring-brand-ink peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background w-10 h-5 rounded-full transition-colors duration-300"
         style={{ background: on ? trackOn : trackOff }}
       >
         <motion.div

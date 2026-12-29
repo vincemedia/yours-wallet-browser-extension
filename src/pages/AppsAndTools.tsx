@@ -1,19 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  ArrowLeft,
-  Lock,
-  Unlock,
-  Code,
-  KeyRound,
-  Heart,
-  Compass,
-  Github,
-  ExternalLink,
-  ChevronRight,
-  ArrowRightLeft,
-} from 'lucide-react';
+import { Lock, Unlock, Code, KeyRound, Heart, Compass, Github, ExternalLink, ArrowRightLeft } from 'lucide-react';
 import { Button } from '../components/Button';
 import { PageLoader } from '../components/PageLoader';
 import yoursLogo from '../assets/logos/icon.png';
@@ -23,7 +11,13 @@ import { useBottomMenu } from '../hooks/useBottomMenu';
 import { useTheme } from '../hooks/useTheme';
 import { BSV_DECIMAL_CONVERSION, YOURS_DEV_WALLET, featuredApps } from '../utils/constants';
 import { formatNumberWithCommasAndDecimals, truncate } from '../utils/format';
-import { TopNav } from '../components/TopNav';
+import {
+  WalletSection,
+  WalletBackHeader as BackHeader,
+  WalletAction as MenuRow,
+  WalletGroup as RowGroup,
+  WalletGroupTitle as SectionLabel,
+} from '../components/WalletSection';
 import { useServiceContext } from '../hooks/useServiceContext';
 import { lockBsv, unlockBsv, sendBsv } from '@1sat/actions';
 import { LOCK_BASKET } from '@1sat/types';
@@ -70,73 +64,6 @@ const containerVariants = {
     transition: { staggerChildren: 0.06, delayChildren: 0.04 },
   },
 };
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 10 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.2, ease: 'easeOut' } },
-};
-
-// ── Reusable primitives ─────────────────────────────────────────────────────
-
-const SectionLabel = ({ children }: { children: React.ReactNode }) => (
-  <div className="px-1 pb-1.5 pt-4 first:pt-0">
-    <span className="text-[10px] font-semibold uppercase tracking-widest" style={{ color: '#98A2B3' }}>
-      {children}
-    </span>
-  </div>
-);
-
-type MenuRowProps = {
-  icon: React.ReactNode;
-  title: string;
-  description?: string;
-  onClick?: () => void;
-  trailingIcon?: React.ReactNode;
-};
-
-const MenuRow = ({ icon, title, description, onClick, trailingIcon }: MenuRowProps) => (
-  <motion.button
-    variants={itemVariants}
-    whileTap={{ scale: 0.985 }}
-    onClick={onClick}
-    className="flex w-full items-center gap-3 rounded-xl px-4 py-3.5 text-left transition-colors duration-150 bg-[#17191E] hover:bg-[#1f2128]"
-  >
-    <span style={{ color: '#A1FF8B' }} className="shrink-0">
-      {icon}
-    </span>
-    <span className="flex min-w-0 flex-1 flex-col">
-      <span className="text-sm font-semibold" style={{ color: '#FFFFFF' }}>
-        {title}
-      </span>
-      {description && (
-        <span className="truncate text-xs leading-snug" style={{ color: '#98A2B3' }}>
-          {description}
-        </span>
-      )}
-    </span>
-    {trailingIcon ?? <ChevronRight size={16} style={{ color: '#98A2B3' }} className="shrink-0" />}
-  </motion.button>
-);
-
-const RowGroup = ({ children }: { children: React.ReactNode }) => (
-  <div className="flex w-full flex-col gap-0.5">{children}</div>
-);
-
-const BackHeader = ({ title, onBack }: { title: string; onBack: () => void }) => (
-  <div className="flex w-full items-center gap-3 pb-4">
-    <motion.button
-      whileTap={{ scale: 0.9 }}
-      onClick={onBack}
-      className="flex h-8 w-8 items-center justify-center rounded-lg"
-      style={{ background: '#17191E' }}
-    >
-      <ArrowLeft size={16} style={{ color: '#FFFFFF' }} />
-    </motion.button>
-    <span className="text-base font-bold" style={{ color: '#FFFFFF' }}>
-      {title}
-    </span>
-  </div>
-);
 
 const FormatPill = ({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) => (
   <motion.button
@@ -379,19 +306,19 @@ export const AppsAndTools = () => {
         variants={containerVariants}
         initial="hidden"
         animate="visible"
-        className="flex w-full flex-col gap-1"
+        className="flex w-full flex-col [&>div]:mb-5"
       >
-        <h1 className="text-display pt-2 text-[28px]">Apps and tools</h1>
+        <h1 className="text-display mb-4 text-[28px]">Apps and tools</h1>
         <RowGroup>
           <MenuRow
             icon={<Compass size={18} />}
-            title="Discover apps"
+            label="Discover apps"
             description="Explore apps that work with Yours"
             onClick={() => setPage('discover-apps')}
           />
           <MenuRow
             icon={<KeyRound size={18} />}
-            title="Connected apps"
+            label="Connected apps"
             description="Review and revoke permissions"
             onClick={() => menuContext.handleSelect('settings', 'permissions')}
           />
@@ -401,7 +328,7 @@ export const AppsAndTools = () => {
           <Show when={theme.settings.services.locks}>
             <MenuRow
               icon={<Lock size={18} />}
-              title="Lock BSV"
+              label="Lock BSV"
               description="Lock your coins for a set period of time"
               onClick={() => setPage('lock-page')}
             />
@@ -409,20 +336,20 @@ export const AppsAndTools = () => {
           <Show when={theme.settings.services.locks}>
             <MenuRow
               icon={<Unlock size={18} />}
-              title="Pending Locks"
+              label="Pending Locks"
               description="View the pending coins you've locked"
               onClick={() => setPage('unlock')}
             />
           </Show>
           <MenuRow
             icon={<Code size={18} />}
-            title="TX Decoder"
+            label="TX Decoder"
             description="Decode raw transactions for inspection"
             onClick={() => setPage('tx-decoder')}
           />
           <MenuRow
             icon={<ArrowRightLeft size={18} />}
-            title="Migrate Legacy Assets"
+            label="Migrate Legacy Assets"
             description="Opens the migration tool to move old assets to BRC-100"
             onClick={() => {
               menuContext?.clearSelection();
@@ -431,7 +358,7 @@ export const AppsAndTools = () => {
           />
           <MenuRow
             icon={<KeyRound size={18} />}
-            title="Sweep Private Key"
+            label="Sweep Private Key"
             description="Scan and sweep assets from an external WIF key"
             onClick={() => setPage('sweep-wif')}
           />
@@ -443,17 +370,17 @@ export const AppsAndTools = () => {
           <Show when={theme.settings.walletName === 'Yours'}>
             <MenuRow
               icon={<Heart size={18} />}
-              title="Support Yours"
+              label="Support Yours"
               description="Fund Yours Wallet's open source developers"
               onClick={() => setPage('sponsor')}
             />
           </Show>
           <MenuRow
             icon={<Github size={18} />}
-            title="Contribute or Integrate"
+            label="Contribute or Integrate"
             description="All the tools you need to get involved"
             onClick={() => window.open(theme.settings.repo, '_blank')}
-            trailingIcon={<ExternalLink size={14} style={{ color: '#98A2B3' }} className="shrink-0" />}
+            right={<ExternalLink size={14} style={{ color: '#98A2B3' }} className="shrink-0" />}
           />
         </RowGroup>
       </motion.div>
@@ -873,12 +800,7 @@ export const AppsAndTools = () => {
   // ── Render ────────────────────────────────────────────────────────────────
 
   return (
-    <div
-      className="flex w-full flex-col items-center overflow-x-hidden overflow-y-auto pb-20"
-      style={{ height: 'calc(75%)', background: '#010101' }}
-    >
-      <TopNav />
-
+    <WalletSection page={page}>
       {/* Processing loaders */}
       <Show when={isProcessing && page === 'unlock'}>
         <PageLoader theme={theme} message="Gathering info..." />
@@ -904,6 +826,6 @@ export const AppsAndTools = () => {
           {page === 'sweep-wif' && wifSweepPage}
         </AnimatePresence>
       </div>
-    </div>
+    </WalletSection>
   );
 };

@@ -441,7 +441,7 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
 
         <Show when={importWallet === 'other'}>
           <div className="flex items-center w-[87%] my-2 gap-3">
-            <ToggleSwitch theme={theme} on={isExpertImport} onChange={handleExpertToggle} />
+            <ToggleSwitch label="Expert import" theme={theme} on={isExpertImport} onChange={handleExpertToggle} />
             <span className="text-xs text-left" style={{ color: gray }}>
               Use custom derivations
             </span>

@@ -1,5 +1,5 @@
 import { DeckAvatar } from '../components/DeckAvatar';
-import { ChevronDown, Copy, Layers, Lock, Plus, RotateCcw, Settings } from 'lucide-react';
+import { ChevronDown, Copy, Github, Layers, Lock, Plus, RotateCcw, Settings } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -13,15 +13,18 @@ import { useServiceContext } from '../hooks/useServiceContext';
 import { useBottomMenu } from '../hooks/useBottomMenu';
 import { useSnackbar } from '../hooks/useSnackbar';
 import { useSwitchDeck } from '../hooks/useSwitchDeck';
+import { useTheme } from '../hooks/useTheme';
 import { WalletView } from './WalletView';
 
 export function TopNav() {
   const { chromeStorageService, lockWallet } = useServiceContext();
   const { account, selectedAccount } = chromeStorageService.getCurrentAccountObject();
+  const { theme } = useTheme();
   const switchDeck = useSwitchDeck();
   const { handleSelect } = useBottomMenu();
   const { addSnackbar } = useSnackbar();
   if (!account) return null;
+  const decks = chromeStorageService.getAllAccounts();
   return (
     <header className="absolute inset-x-0 top-0 z-30 flex h-14 items-center gap-2 bg-background/95 px-4 backdrop-blur-xl">
       <YoursMark id="wallet-brand" className="h-7 max-[360px]:hidden" />
@@ -34,33 +37,43 @@ export function TopNav() {
           <span className="max-w-28 truncate">{account.name}</span>
           <ChevronDown size={14} />
         </DropdownMenuTrigger>
-        <DropdownMenuContent className="w-64 shadow-2xl" aria-label="Decks">
+        <DropdownMenuContent className="w-72 max-w-[calc(100vw-20px)] shadow-2xl" aria-label="Decks">
           <DropdownMenuRadioGroup value={selectedAccount} onValueChange={switchDeck}>
-            {chromeStorageService.getAllAccounts().map((deck) => (
-              <DropdownMenuRadioItem
-                className="min-h-11 gap-2 rounded-xl pl-2"
-                key={deck.addresses.identityAddress}
-                value={deck.addresses.identityAddress}
-              >
-                <DeckAvatar account={deck} size={28} />
-                <span className="truncate">{deck.name}</span>
-                <span className="text-xs text-muted-foreground">{deck.network}</span>
-              </DropdownMenuRadioItem>
+            {decks.map((deck) => (
+              <div key={deck.addresses.identityAddress} className="flex items-center gap-1">
+                <DropdownMenuRadioItem
+                  className="min-h-12 min-w-0 flex-1 gap-2 rounded-lg pl-2"
+                  aria-label={`Switch to ${deck.name} on ${deck.network}`}
+                  value={deck.addresses.identityAddress}
+                >
+                  <DeckAvatar account={deck} size={28} />
+                  <span className="flex min-w-0 flex-col">
+                    <span className="truncate font-semibold">{deck.name}</span>
+                    <span className="text-xs capitalize text-muted-foreground">{deck.network}</span>
+                  </span>
+                </DropdownMenuRadioItem>
+                {deck.primaryAddress && (
+                  <DropdownMenuItem
+                    aria-label={`Copy receive address for ${deck.name} on ${deck.network}`}
+                    title={deck.primaryAddress}
+                    className="min-h-11 shrink-0 gap-1 px-2"
+                    onSelect={() =>
+                      void navigator.clipboard.writeText(deck.primaryAddress!).then(
+                        () => addSnackbar(`${deck.name} receive address copied`, 'success'),
+                        () => addSnackbar('Copy failed', 'error'),
+                      )
+                    }
+                  >
+                    <span className="font-mono text-xs text-muted-foreground">
+                      {deck.primaryAddress.slice(0, 4)}…{deck.primaryAddress.slice(-4)}
+                    </span>
+                    <Copy />
+                  </DropdownMenuItem>
+                )}
+              </div>
             ))}
           </DropdownMenuRadioGroup>
           <div className="my-1 border-t border-white/10" />
-          {account.primaryAddress && (
-            <DropdownMenuItem
-              onSelect={() =>
-                void navigator.clipboard.writeText(account.primaryAddress!).then(
-                  () => addSnackbar('Receive address copied', 'success'),
-                  () => addSnackbar('Copy failed', 'error'),
-                )
-              }
-            >
-              <Copy /> Copy receive address
-            </DropdownMenuItem>
-          )}
           <DropdownMenuItem onSelect={() => handleSelect('decks')}>
             <Layers /> Manage decks
           </DropdownMenuItem>
@@ -69,6 +82,11 @@ export function TopNav() {
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => handleSelect('settings', 'restore-account')}>
             <RotateCcw /> Restore / Import
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <a href={theme.settings.repo} target="_blank" rel="noreferrer">
+              <Github /> View on GitHub
+            </a>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

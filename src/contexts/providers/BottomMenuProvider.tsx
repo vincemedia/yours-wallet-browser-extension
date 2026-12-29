@@ -13,11 +13,14 @@ export const BottomMenuProvider = (props: BottomMenuProviderProps) => {
   const { isLocked, isSwitchingAccount } = useServiceContext();
   const { theme } = useTheme();
   const [selected, setSelected] = useState<MenuItems | null>(null);
+  // The same deep link can be opened again after navigating within Settings.
+  const [selectionVersion, setSelectionVersion] = useState(0);
   const [query, setQuery] = useState('');
   const [isVisible, setIsVisible] = useState(false);
 
   const handleSelect = useCallback((item: MenuItems, pageQuery?: string) => {
     setSelected(item);
+    setSelectionVersion((n) => n + 1);
     setQuery(pageQuery ?? '');
   }, []);
 
@@ -43,6 +46,7 @@ export const BottomMenuProvider = (props: BottomMenuProviderProps) => {
         showMenu,
         hideMenu,
         query,
+        selectionVersion,
       }}
     >
       {!isLocked && !isSwitchingAccount && isVisible && selected !== 'demo' && (

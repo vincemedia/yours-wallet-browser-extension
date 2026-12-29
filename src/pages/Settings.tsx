@@ -9,7 +9,6 @@ import {
   LogOut,
   Database,
   Gauge,
-  ChevronLeft,
   ChevronRight,
   Download,
   QrCode as QrCodeIcon,
@@ -36,7 +35,14 @@ import { Input } from '../components/Input';
 import { QrCode } from '../components/QrCode';
 import { Show } from '../components/Show';
 import { SpeedBump } from '../components/SpeedBump';
-import { TopNav } from '../components/TopNav';
+import {
+  WalletSection,
+  WalletBackHeader as SubPageHeader,
+  WalletAction as SettingRow,
+  WalletGroup,
+  WalletGroupTitle,
+} from '../components/WalletSection';
+import { DeckAvatar } from '../components/DeckAvatar';
 import { useBottomMenu } from '../hooks/useBottomMenu';
 import { useIdentity, resolveImageUrl } from '../hooks/useIdentity';
 import { useTheme } from '../hooks/useTheme';
@@ -130,54 +136,6 @@ const rowVariant = {
 
 // --- Sub-components ---
 
-type SettingRowProps = {
-  icon: React.ReactNode;
-  label: string;
-  description?: React.ReactNode;
-  right?: React.ReactNode;
-  onClick?: () => void;
-  isFirst?: boolean;
-  isLast?: boolean;
-  danger?: boolean;
-};
-
-const SettingRow = ({ icon, label, description, right, onClick, isFirst, isLast, danger }: SettingRowProps) => {
-  return (
-    <motion.div
-      variants={rowVariant}
-      whileTap={onClick ? { scale: 0.985 } : undefined}
-      onClick={onClick}
-      className={`flex items-center justify-between px-4 py-3 bg-[#17191E] ${onClick ? 'cursor-pointer hover:bg-[#1f2128]' : ''} ${isFirst ? 'rounded-t-xl' : ''} ${isLast ? 'rounded-b-xl' : ''} transition-colors duration-150`}
-    >
-      <div className="flex items-center gap-3 flex-1 min-w-0">
-        <div
-          className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
-          style={{ backgroundColor: danger ? 'rgba(239,68,68,0.15)' : 'rgba(161,255,139,0.1)' }}
-        >
-          <span style={{ color: danger ? '#ef4444' : '#A1FF8B' }}>{icon}</span>
-        </div>
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold leading-tight truncate" style={{ color: danger ? '#ef4444' : '#FFFFFF' }}>
-            {label}
-          </p>
-          {description && (
-            <p className="text-xs mt-0.5 leading-tight" style={{ color: '#98A2B3' }}>
-              {description}
-            </p>
-          )}
-        </div>
-      </div>
-      {right !== undefined ? (
-        <div className="flex-shrink-0 ml-3">{right}</div>
-      ) : onClick ? (
-        <ChevronRight size={16} color="#98A2B3" className="flex-shrink-0 ml-2" />
-      ) : null}
-    </motion.div>
-  );
-};
-
-const Divider = () => <div className="h-px mx-4" style={{ backgroundColor: 'rgba(152,162,179,0.1)' }} />;
-
 const formatBackupFreshness = (iso?: string): string => {
   if (!iso) return 'Never backed up';
   const min = Math.floor((Date.now() - new Date(iso).getTime()) / 60_000);
@@ -195,14 +153,10 @@ type SectionProps = {
 };
 
 const Section = ({ title, children }: SectionProps) => (
-  <motion.div variants={rowVariant} className="w-full mb-4">
-    <p className="text-xs font-semibold uppercase tracking-widest mb-2 px-1" style={{ color: '#98A2B3' }}>
-      {title}
-    </p>
-    <div className="rounded-xl overflow-hidden" style={{ border: '1px solid rgba(152,162,179,0.12)' }}>
-      {children}
-    </div>
-  </motion.div>
+  <motion.section variants={rowVariant} className="w-full mb-5">
+    <WalletGroupTitle>{title}</WalletGroupTitle>
+    <WalletGroup>{children}</WalletGroup>
+  </motion.section>
 );
 
 type IdentifierRowProps = {
@@ -213,39 +167,24 @@ type IdentifierRowProps = {
 };
 
 const IdentifierRow = ({ label, value, copied, onCopy }: IdentifierRowProps) => (
-  <motion.div variants={rowVariant} onClick={onCopy} className="w-full cursor-pointer pt-1" title={`Copy ${label}`}>
+  <motion.button
+    type="button"
+    aria-label={`Copy ${label}`}
+    variants={rowVariant}
+    onClick={onCopy}
+    className="w-full cursor-pointer pt-1"
+    title={`Copy ${label}`}
+  >
     <div className="flex items-center justify-center gap-1.5">
-      <span className="text-[9px] uppercase tracking-wider" style={{ color: '#475467' }}>
+      <span className="text-[9px] uppercase tracking-wider" style={{ color: '#98A2B3' }}>
         {label}
       </span>
-      <span className="text-[10px] font-mono" style={{ color: '#475467' }}>
+      <span className="text-[10px] font-mono" style={{ color: '#98A2B3' }}>
         {value.length > 40 ? `${value.slice(0, 12)}...${value.slice(-8)}` : value}
       </span>
-      {copied ? <Check size={10} style={{ color: '#34D399' }} /> : <Copy size={10} style={{ color: '#475467' }} />}
+      {copied ? <Check size={13} style={{ color: '#34D399' }} /> : <Copy size={13} style={{ color: '#98A2B3' }} />}
     </div>
-  </motion.div>
-);
-
-type SubPageHeaderProps = {
-  title: string;
-  onBack: () => void;
-};
-
-const SubPageHeader = ({ title, onBack }: SubPageHeaderProps) => (
-  <div className="flex items-center gap-3 mb-5 w-full">
-    <motion.button
-      whileHover={{ scale: 1.08 }}
-      whileTap={{ scale: 0.92 }}
-      onClick={onBack}
-      className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
-      style={{ backgroundColor: '#17191E', border: '1px solid rgba(152,162,179,0.15)' }}
-    >
-      <ChevronLeft size={18} color="#FFFFFF" />
-    </motion.button>
-    <h2 className="text-base font-bold" style={{ color: '#FFFFFF' }}>
-      {title}
-    </h2>
-  </div>
+  </motion.button>
 );
 
 const describeRepair = (record: ReconcileRecord, outcome: ReconcileOutcome): string => {
@@ -274,7 +213,7 @@ export const Settings = () => {
   const { theme } = useTheme();
   const { addSnackbar } = useSnackbar();
   const { record: repairRecord, outcome: repairOutcome, runRepair } = useStorageRepair();
-  const { query, handleSelect } = useBottomMenu();
+  const { query, handleSelect, selectionVersion, selected } = useBottomMenu();
   const [showSpeedBump, setShowSpeedBump] = useState(false);
   const { chromeStorageService, keysService, lockWallet, wallet, apiContext } = useServiceContext();
   // The USB Security Key page is reachable from two places; back returns to whichever opened it.
@@ -487,13 +426,15 @@ export const Settings = () => {
   // React to query deep-links (e.g. clicking "+ Add New Account" in the TopNav
   // wallet switcher while already on the Settings page).
   useEffect(() => {
+    if (selected !== 'settings') return;
     if (query === 'permissions') setPage('permissions');
     else if (query === 'manage-accounts') setPage('manage-accounts');
     else if (query === 'create-account') setPage('create-account');
     else if (query === 'restore-account') setPage('restore-account');
     else if (query === 'storage') setPage('storage');
     else if (query === 'troubleshooting') setPage('troubleshooting');
-  }, [query]);
+    else setPage('main');
+  }, [query, selectionVersion, selected]);
 
   // Identity key comes from the wallet itself, not cached storage. The popup's
   // ChromeCWI sends the admin originator, so this bypasses permission prompts.
@@ -908,15 +849,8 @@ export const Settings = () => {
   // --- Page renders ---
 
   const mainPage = (
-    <motion.div
-      key="main"
-      variants={stagger}
-      initial="initial"
-      animate="animate"
-      exit="exit"
-      className="w-full px-4 pb-20"
-    >
-      <h1 className="text-display pt-2 text-[28px]">Settings</h1>
+    <motion.div key="main" variants={stagger} initial="initial" animate="animate" exit="exit" className="w-full px-4">
+      <h1 className="text-display mb-4 text-[28px]">Settings</h1>
       {/* Account section */}
       <Section title="Account">
         <SettingRow
@@ -924,15 +858,12 @@ export const Settings = () => {
           label="Manage Accounts"
           description="Create, restore, or edit accounts"
           onClick={() => setPage('manage-accounts')}
-          isFirst
         />
-        <Divider />
         <SettingRow
           icon={<Shield size={16} />}
           label="Permissions"
           description="Review and revoke connected apps and permissions"
           onClick={() => setPage('permissions')}
-          isLast
         />
       </Section>
 
@@ -943,12 +874,9 @@ export const Settings = () => {
           label="Wallet Backup"
           description="Backup seed, download JSON, or QR code"
           onClick={() => setPage('export-keys-options')}
-          isFirst
-          isLast={!usbSupported}
         />
         {usbSupported && (
           <>
-            <Divider />
             <SettingRow
               icon={<Usb size={16} />}
               label="USB Security Key"
@@ -969,7 +897,6 @@ export const Settings = () => {
                 setUsbBackTo('main');
                 setPage('usb-security');
               }}
-              isLast
             />
           </>
         )}
@@ -982,9 +909,7 @@ export const Settings = () => {
           label="Identity"
           description="On-chain BAP identity and profile"
           onClick={() => setPage('identity')}
-          isFirst
         />
-        <Divider />
         <SettingRow
           icon={<Gauge size={16} />}
           label="Custom Fee Rate"
@@ -992,6 +917,7 @@ export const Settings = () => {
           right={
             <Input
               theme={theme}
+              aria-label="Custom fee rate in satoshis per kilobyte"
               placeholder="100"
               type="number"
               onChange={(e) => setCustomFeeRate(Number(e.target.value))}
@@ -1001,7 +927,6 @@ export const Settings = () => {
             />
           }
         />
-        <Divider />
         <SettingRow
           icon={<Lock size={16} />}
           label="Auto-Lock (min)"
@@ -1009,6 +934,7 @@ export const Settings = () => {
           right={
             <Input
               theme={theme}
+              aria-label="Auto-lock in minutes"
               placeholder="10"
               type="number"
               onChange={(e) => setLockTimeout(Number(e.target.value))}
@@ -1027,8 +953,6 @@ export const Settings = () => {
           label="Troubleshooting"
           description="Repair sync, repair log, and support"
           onClick={() => setPage('troubleshooting')}
-          isFirst
-          isLast
         />
       </Section>
 
@@ -1039,24 +963,20 @@ export const Settings = () => {
           label="Lock Wallet"
           description="Immediately lock the wallet"
           onClick={handleLockWallet}
-          isFirst
-          isLast
         />
-        <Divider />
         <SettingRow
           icon={<LogOut size={16} />}
           label="Sign Out"
           description={`Sign out of ${theme.settings.walletName} Wallet completely`}
           onClick={handleSignOutIntent}
-          isFirst
-          isLast
           danger
         />
       </Section>
 
       {/* Build info footer — click to copy for bug reports */}
-      <div
-        className="mt-6 text-center text-xs cursor-pointer select-none"
+      <button
+        type="button"
+        className="mt-2 min-h-11 w-full text-center text-xs select-none"
         style={{ color: theme.color.global.gray }}
         title="Click to copy build info"
         onClick={() => {
@@ -1065,7 +985,7 @@ export const Settings = () => {
         }}
       >
         {buildInfo}
-      </div>
+      </button>
     </motion.div>
   );
 
@@ -1103,7 +1023,7 @@ export const Settings = () => {
       initial="initial"
       animate="animate"
       exit="exit"
-      className="w-full px-4 pb-20"
+      className="w-full px-4"
     >
       <SubPageHeader title="Troubleshooting" onBack={() => setPage('main')} />
       <motion.div variants={stagger} initial="initial" animate="animate" className="w-full">
@@ -1113,12 +1033,9 @@ export const Settings = () => {
             label={repairOutcome === 'running' ? 'Repairing...' : 'Repair Sync'}
             description="Check local and remote storage against each other and fix differences"
             onClick={repairOutcome === 'running' ? undefined : handleRepairSync}
-            isFirst
-            isLast={!repairRecord}
           />
           {repairRecord && repairOutcome && (
             <>
-              <Divider />
               <SettingRow
                 icon={<Copy size={16} />}
                 label="Copy Repair Log"
@@ -1132,7 +1049,6 @@ export const Settings = () => {
                   </>
                 }
                 onClick={handleCopyRepairLog}
-                isLast
               />
             </>
           )}
@@ -1144,8 +1060,6 @@ export const Settings = () => {
             label="Discord"
             description="Ask the Yours team for help. Paste your repair log if sync looks wrong."
             onClick={() => window.open(DISCORD_SUPPORT_URL, '_blank')}
-            isFirst
-            isLast
           />
         </Section>
       </motion.div>
@@ -1169,22 +1083,18 @@ export const Settings = () => {
             label="Create Account"
             description="Create a new account"
             onClick={() => setPage('create-account')}
-            isFirst
           />
-          <Divider />
           <SettingRow
             icon={<Download size={16} />}
             label="Restore / Import"
             description="Import or restore an existing account"
             onClick={() => setPage('restore-account')}
           />
-          <Divider />
           <SettingRow
             icon={<Pencil size={16} />}
             label="Edit Account"
             description="Edit an existing account"
             onClick={() => setPage('account-list')}
-            isLast
           />
         </Section>
       </motion.div>
@@ -1286,12 +1196,10 @@ export const Settings = () => {
               label="Master Backup"
               description={`Back up all ${chromeStorageService.getAllAccounts().length} account${chromeStorageService.getAllAccounts().length === 1 ? '' : 's'} — keys, transactions, and settings`}
               onClick={handleMasterBackupIntent}
-              isFirst
             />
           </motion.div>
           {usbSupported && (
             <>
-              <Divider />
               <SettingRow
                 icon={<Usb size={16} />}
                 label="USB Security Key"
@@ -1317,20 +1225,17 @@ export const Settings = () => {
               />
             </>
           )}
-          <Divider />
           <SettingRow
             icon={<Download size={16} />}
             label="Download Keys"
             description="Download seed, private, and public keys as JSON"
             onClick={handleExportKeysIntent}
           />
-          <Divider />
           <SettingRow
             icon={<QrCodeIcon size={16} />}
             label="Export as QR Code"
             description="Display private keys as QR code for mobile import"
             onClick={handleExportKeysAsQrCodeIntent}
-            isLast
           />
         </Section>
       </motion.div>
@@ -1346,7 +1251,7 @@ export const Settings = () => {
       initial="initial"
       animate="animate"
       exit="exit"
-      className="w-full px-4 pb-24"
+      className="w-full px-4"
     >
       <SubPageHeader title="Identity" onBack={() => setPage('main')} />
 
@@ -1477,7 +1382,8 @@ export const Settings = () => {
       <SubPageHeader title="Edit Account" onBack={() => setPage('manage-accounts')} />
       <motion.div variants={stagger} initial="initial" animate="animate" className="w-full space-y-2">
         {chromeStorageService.getAllAccounts().map((account) => (
-          <motion.div
+          <motion.button
+            type="button"
             key={account.addresses.identityAddress}
             variants={rowVariant}
             whileTap={{ scale: 0.99 }}
@@ -1487,23 +1393,15 @@ export const Settings = () => {
               setEnteredAccountIcon(account.icon);
               setPage('edit-account');
             }}
-            className="flex items-center justify-between px-4 py-3 rounded-xl cursor-pointer transition-colors duration-150 bg-[#17191E] hover:bg-[#1f2128]"
-            style={{
-              border: '1px solid rgba(152,162,179,0.12)',
-            }}
+            className="flex w-full items-center gap-3 rounded-xl bg-surface px-4 py-3 text-left hover:bg-surface-raised"
           >
-            <div className="flex items-center gap-3 flex-1 min-w-0">
-              <img
-                src={account.icon || activeCircle}
-                className="w-9 h-9 rounded-full object-cover flex-shrink-0"
-                alt={account.name}
-              />
-              <p className="text-sm font-semibold truncate" style={{ color: '#FFFFFF' }}>
-                {account.name}
-              </p>
-            </div>
-            <ChevronRight size={16} color="#98A2B3" className="flex-shrink-0 ml-2" />
-          </motion.div>
+            <DeckAvatar account={account} size={36} />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-semibold">{account.name}</span>
+              <span className="block text-xs capitalize text-muted-foreground">{account.network}</span>
+            </span>
+            <ChevronRight size={16} className="shrink-0 text-muted-foreground" />
+          </motion.button>
         ))}
       </motion.div>
     </motion.div>
@@ -1572,7 +1470,7 @@ export const Settings = () => {
       initial="initial"
       animate="animate"
       exit="exit"
-      className="w-full px-4 pb-24"
+      className="w-full px-4"
     >
       <SubPageHeader title="USB Security Key" onBack={() => setPage(usbBackTo)} />
       <motion.div variants={stagger} initial="initial" animate="animate" className="w-full space-y-4">
@@ -1644,7 +1542,6 @@ export const Settings = () => {
                 };
                 return (
                   <div key={stick.id}>
-                    {i > 0 && <Divider />}
                     <SettingRow
                       icon={<Usb size={16} />}
                       label={stick.label}
@@ -1664,8 +1561,6 @@ export const Settings = () => {
                           )}
                         </span>
                       }
-                      isFirst={i === 0}
-                      isLast={i === usbSecurity.sticks.length - 1}
                       right={
                         <div className="flex items-center gap-2">
                           {inserted && (
@@ -1718,12 +1613,17 @@ export const Settings = () => {
                     ? `Large (${Math.round(usbBackupBytes / (1024 * 1024))} MB). Keep a master backup file too`
                     : 'Encrypted copy on each key. Key + password restores it'
                 }
-                right={<ToggleSwitch theme={theme} on={usbBackupOn} onChange={() => void handleToggleUsbBackup()} />}
-                isFirst
+                right={
+                  <ToggleSwitch
+                    label="USB backup"
+                    theme={theme}
+                    on={usbBackupOn}
+                    onChange={() => void handleToggleUsbBackup()}
+                  />
+                }
               />
               {usbBackupOn && (
                 <>
-                  <Divider />
                   <SettingRow
                     icon={usbBackingUp ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
                     label="Back up now"
@@ -1738,32 +1638,28 @@ export const Settings = () => {
                   />
                 </>
               )}
-              <Divider />
               <SettingRow
                 icon={<Plus size={16} />}
                 label="Add another USB key"
                 description="Needs a registered key inserted"
                 onClick={() => void openUsbWindow('add')}
               />
-              <Divider />
               <SettingRow
                 icon={<AlertTriangle size={16} />}
                 label="Lost a key? Rotate"
                 description="Old keys stop working"
                 onClick={() => void openUsbWindow('rotate')}
               />
-              <Divider />
               <SettingRow
                 icon={<Lock size={16} />}
                 label="Turn off"
                 description="Password-only unlock"
                 onClick={() => void openUsbWindow('disable')}
                 danger
-                isLast
               />
             </Section>
 
-            <motion.p variants={rowVariant} className="text-[10px] text-center px-2" style={{ color: '#475467' }}>
+            <motion.p variants={rowVariant} className="text-[10px] text-center px-2" style={{ color: '#98A2B3' }}>
               Not a hardware wallet. Keys are in memory while unlocked.
             </motion.p>
           </>
@@ -1792,20 +1688,7 @@ export const Settings = () => {
           />
         }
       >
-        <div
-          className="flex flex-col items-center w-full overflow-x-hidden"
-          style={{
-            backgroundColor: '#010101',
-            minHeight: '100%',
-            height: 'calc(75%)',
-            overflowY: 'auto',
-          }}
-        >
-          <TopNav />
-
-          {/* Page spacer for fixed TopNav */}
-          <div className="h-14 w-full flex-shrink-0" />
-
+        <WalletSection page={page}>
           {/* Page transitions */}
           <AnimatePresence mode="wait">
             {page === 'main' && mainPage}
@@ -1892,7 +1775,7 @@ export const Settings = () => {
 
             {page === 'troubleshooting' && troubleshootingPage}
           </AnimatePresence>
-        </div>
+        </WalletSection>
       </Show>
       {showAvatarPicker && (
         <AvatarPicker

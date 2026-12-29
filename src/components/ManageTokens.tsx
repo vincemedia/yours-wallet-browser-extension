@@ -152,6 +152,8 @@ export const ManageTokens = (props: ManageTokensProps) => {
                   {/* Right: toggle */}
                   <div className="flex items-center gap-2 flex-shrink-0">
                     <motion.button
+                      aria-label={`Favorite ${getTokenName(t)}`}
+                      aria-pressed={isFav}
                       whileTap={{ scale: 0.85 }}
                       onClick={() => t?.id && handleToggleFavorite(t.id)}
                       className="outline-none border-none bg-transparent cursor-pointer p-1"
@@ -165,7 +167,12 @@ export const ManageTokens = (props: ManageTokensProps) => {
                         }}
                       />
                     </motion.button>
-                    <ToggleSwitch on={isFav} theme={theme} onChange={() => t?.id && handleToggleFavorite(t.id)} />
+                    <ToggleSwitch
+                      label={`Show ${getTokenName(t)} in Cash`}
+                      on={isFav}
+                      theme={theme}
+                      onChange={() => t?.id && handleToggleFavorite(t.id)}
+                    />
                   </div>
                 </motion.div>
               );

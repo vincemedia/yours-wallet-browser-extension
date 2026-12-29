@@ -19,7 +19,7 @@ export function DeckAvatar({
       className={'relative inline-flex shrink-0 overflow-hidden rounded-full ' + className}
       style={{ width: size, height: size }}
     >
-      <Avatar seed={account.name} size={size} />
+      <Avatar seed={account.name} size={size} className="[&>svg]:size-full!" />
       {src && src !== HOSTED_YOURS_IMAGE && (
         <img
           className={'absolute inset-0 size-full object-cover ' + (loaded === src ? '' : 'opacity-0')}
