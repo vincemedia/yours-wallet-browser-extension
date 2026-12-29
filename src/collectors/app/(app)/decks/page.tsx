@@ -94,12 +94,12 @@ export default function AccountsPage() {
         {/* Under the stack rather than on top of it: the decks are the screen,
             and the two ways to end up with another one are what you do when
             none of the ones on screen is the one you wanted. */}
-        <div className="flex gap-2">
-          <Button variant="secondary" size="xl" className="flex-1" onClick={() => setMaking(true)}>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" size="xl" className="max-[370px]:px-2 flex-1" onClick={() => setMaking(true)}>
             <Plus className="size-4" />
             New deck
           </Button>
-          <Button variant="secondary" size="xl" className="flex-1" asChild>
+          <Button variant="secondary" size="xl" className="max-[370px]:px-2 flex-1" asChild>
             <Link href="/restore">
               <RotateCcw className="size-4" />
               Restore one

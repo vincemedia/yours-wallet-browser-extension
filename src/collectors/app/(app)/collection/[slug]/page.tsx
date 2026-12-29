@@ -448,14 +448,14 @@ export default function CollectionDetail({ params }: { params: { slug: string } 
 
             <SetMarket collection={collection} owned={ownedItems} />
 
-            <div className="flex gap-2">
-              <Button variant="brand" size="xl" className="flex-1" asChild>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="brand" size="xl" className="max-[370px]:px-2 flex-1" asChild>
                 <Link href={`/market/buy?collection=${slug}`}>
                   <ShoppingBag className="size-4" />
                   Buy from {formatBsv(stats.floor)} BSV
                 </Link>
               </Button>
-              <Button variant="secondary" size="xl" className="bg-[var(--tint-raised)]" asChild>
+              <Button variant="secondary" size="xl" className="max-[370px]:px-2 bg-[var(--tint-raised)]" asChild>
                 <Link href={`/market/buy?collection=${slug}&tab=offers`} aria-label="Offers">
                   <Tag className="size-4" />
                   {stats.offers}
