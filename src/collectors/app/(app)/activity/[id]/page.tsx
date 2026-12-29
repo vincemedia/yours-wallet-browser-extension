@@ -1,4 +1,5 @@
 'use client';
+import { DemoExternal } from '@/components/demo-external';
 import { copyDemo } from '@/lib/demo-links';
 
 import { useState } from 'react';
@@ -253,10 +254,10 @@ export default function TransactionPage({ params }: { params: { id: string } }) 
                   Copy id
                 </Button>
                 <Button variant="secondary" size="xl" className="flex-1 bg-[var(--tint-surface)]" asChild>
-                  <a href={explorerTx(txid)} target="_blank" rel="noreferrer noopener">
+                  <DemoExternal href={explorerTx(txid)}>
                     <ExternalLink className="size-4" />
                     Explorer
-                  </a>
+                  </DemoExternal>
                 </Button>
               </div>
             </Section>
@@ -371,14 +372,12 @@ function Row({
         )}
       >
         {href ? (
-          <a
+          <DemoExternal
             href={href}
-            target="_blank"
-            rel="noreferrer noopener"
             className="text-brand-ink underline underline-offset-2 transition-opacity hover:opacity-80"
           >
             {value}
-          </a>
+          </DemoExternal>
         ) : (
           value
         )}

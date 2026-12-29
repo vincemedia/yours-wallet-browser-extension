@@ -1,4 +1,5 @@
 'use client';
+import { DemoExternal } from '@/components/demo-external';
 import { copyDemo, demoLink } from '@/lib/demo-links';
 
 import Image from '@/image';
@@ -242,9 +243,9 @@ function Action({
 
   if (href) {
     return external ? (
-      <a href={href} target="_blank" rel="noreferrer" className={shape}>
+      <DemoExternal href={href} className={shape}>
         {inner}
-      </a>
+      </DemoExternal>
     ) : (
       <Link href={href} className={shape}>
         {inner}

@@ -1,4 +1,5 @@
 'use client';
+import { DemoExternal } from '@/components/demo-external';
 import { copyDemo, demoLink } from '@/lib/demo-links';
 
 import { useState } from 'react';
@@ -547,16 +548,14 @@ export default function CollectibleDetail({ params }: { params: { id: string } }
                   one, and the transaction that inscribed it where it does
                   not — which is the claim the rest of this block is making. */}
               {project ? (
-                <a
+                <DemoExternal
                   href={project.href}
-                  target="_blank"
-                  rel="noreferrer noopener"
                   className="mt-1.5 flex items-center gap-3 rounded-2xl bg-[var(--tint-surface)] p-3.5 text-[0.85rem] font-semibold transition-colors hover:bg-[var(--tint-raised)]"
                 >
                   <ExternalLink className="size-4 shrink-0 text-[var(--tint-muted-foreground)]" />
                   <span className="min-w-0 flex-1">{project.label}</span>
                   <ArrowUpRight className="size-4 shrink-0 text-[var(--tint-muted-foreground)]" />
-                </a>
+                </DemoExternal>
               ) : null}
             </Section>
           </div>

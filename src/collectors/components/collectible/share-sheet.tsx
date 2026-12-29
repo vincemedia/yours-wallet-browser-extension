@@ -1,6 +1,8 @@
 'use client';
 import { copyDemo, demoLink } from '@/lib/demo-links';
 
+import { toast } from 'sonner';
+import { bundledArt, downloadDemoFile } from '@/lib/demo-download';
 import Image from '@/image';
 import { useState } from 'react';
 import { Copy, Download, Link2, Share2 } from 'lucide-react';
@@ -55,8 +57,8 @@ export function ShareSheet({
         title: item.name,
         text: `${item.shortName}, ${ordinal(item.rank)} rarest in ${collection?.name}`,
       });
-    } catch {
-      /* the user dismissed the share sheet */
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) void copy(url, 'Link');
     }
   }
 
@@ -126,10 +128,21 @@ export function ShareSheet({
         >
           {copied ? <Copy className="size-[1.1rem]" /> : <Link2 className="size-[1.1rem]" />}
         </Button>
-        <Button variant="secondary" size="icon-xl" className="size-13 rounded-2xl" aria-label="Save image" asChild>
-          <a href={item.image} download>
-            <Download className="size-[1.1rem]" />
-          </a>
+        <Button
+          variant="secondary"
+          size="icon-xl"
+          className="size-13 rounded-2xl"
+          aria-label="Save image"
+          onClick={async () => {
+            try {
+              const art = await bundledArt(item.image);
+              downloadDemoFile(art, item.shortName, art.type.slice(6).replace(/[^a-z0-9]/g, ''));
+            } catch {
+              toast.error('Could not save this image');
+            }
+          }}
+        >
+          <Download className="size-[1.1rem]" />
         </Button>
       </div>
     </BottomSheet>

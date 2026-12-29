@@ -1,4 +1,5 @@
 'use client';
+import { DemoExternal } from '@/components/demo-external';
 
 import { useState } from 'react';
 import Image from '@/image';
@@ -363,14 +364,12 @@ export default function ShowcasePage({ params }: { params: { handle: string } })
 
           <p className="mt-10 text-center text-[0.72rem] text-[var(--tint-muted-foreground)]">
             Kept in Yours ·{' '}
-            <a
+            <DemoExternal
               href="https://yours.org"
-              target="_blank"
-              rel="noreferrer"
               className="underline underline-offset-2 transition-colors hover:text-[var(--tint-foreground)]"
             >
               yours.org
-            </a>
+            </DemoExternal>
           </p>
 
           {mine ? (

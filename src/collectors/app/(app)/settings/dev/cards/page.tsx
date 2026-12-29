@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { SamplePreview as Stage } from '@/components/settings/sample-preview';
+import { useEffect, useState } from 'react';
 import { Screen } from '@/components/shell/screen';
 import { sliceWords } from '@/lib/key-slices';
 import { renderSeedCard, TEMPLATES, type CardInput } from '@/lib/seed-card';
@@ -99,8 +100,7 @@ export default function SeedCardsPage() {
     <Screen back="/settings/dev" title="Backup card templates" eyebrow="Demo bench">
       <div className="flex flex-col gap-6 px-4 pt-2 pb-10">
         <p className="text-[0.82rem] text-pretty text-muted-foreground">
-          Every template at full size, with placeholder words. The real thing lives behind Keys and backup, and prints
-          whatever the deck&rsquo;s own phrase is.
+          These templates use sample words. To save a printable example, open Keys and backup in Demo.
         </p>
 
         <h2 className="text-[0.76rem] font-bold tracking-wide text-muted-foreground uppercase">Twelve words</h2>
@@ -119,10 +119,7 @@ export default function SeedCardsPage() {
         <h2 className="mt-2 text-[0.76rem] font-bold tracking-wide text-muted-foreground uppercase">
           Key slices &mdash; any two of three
         </h2>
-        <p className="text-[0.82rem] text-pretty text-muted-foreground">
-          One page per slice, three to a job. Slice one is shown; the other two are the same card with their own code
-          and square.
-        </p>
+        <p className="text-[0.82rem] text-pretty text-muted-foreground">Each sample has three pages, one per slice.</p>
 
         {SLICE_TEMPLATES.map((t) => (
           <section key={t.id} className="flex flex-col gap-2">
@@ -138,55 +135,5 @@ export default function SeedCardsPage() {
         ))}
       </div>
     </Screen>
-  );
-}
-
-/** A4 at 96dpi. The document is laid out at that width and then shrunk. */
-const PAGE = 794;
-/** Until the frame reports its own content height, which it does on load. */
-const TALL = 900;
-
-/**
- * One page, scaled to whatever column it lands in.
- *
- * Measured rather than done in CSS: `calc(100cqw / 794)` divides a length by a
- * number, which gives a length, and `scale()` needs a ratio. Dividing by a
- * length is not something to rely on yet, so the width is observed and the
- * ratio computed from it.
- */
-function Stage({ title, html }: { title: string; html: string }) {
-  const box = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0);
-  const [tall, setTall] = useState(TALL);
-
-  useEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const measure = () => setScale(el.clientWidth / PAGE);
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  return (
-    <div ref={box} className="relative w-full overflow-hidden rounded-2xl bg-white">
-      <div style={{ height: tall * scale }}>
-        <iframe
-          title={title}
-          srcDoc={html}
-          scrolling="no"
-          // The sheet is as tall as it needs to be, which is shorter than A4
-          // and longer than a guess. Asked once the document has laid out.
-          onLoad={(e) => {
-            const doc = e.currentTarget.contentDocument;
-            const sheet = doc?.querySelector('.sheet');
-            if (sheet) setTall(Math.ceil(sheet.getBoundingClientRect().height));
-          }}
-          className="origin-top-left border-0"
-          style={{ width: PAGE, height: tall, transform: `scale(${scale})` }}
-        />
-      </div>
-    </div>
   );
 }

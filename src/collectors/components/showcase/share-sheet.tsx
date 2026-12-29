@@ -76,8 +76,8 @@ export function ShowcaseShareSheet({
         title: `${name} on Yours`,
         text: `Have a look at what ${name} is collecting.`,
       });
-    } catch {
-      /* the user dismissed the share sheet */
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) void copy();
     }
   }
 

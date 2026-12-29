@@ -70,6 +70,7 @@
     "test": "bun test src",
     "test:recovery": "node scripts/test-recovery.mjs",
     "test:views": "node scripts/test-wallet-views.mjs",
+    "test:demo-parity": "node scripts/test-demo-parity.mjs",
     "test:collectors": "node scripts/test-collectors.mjs",
     "verify:build": "tsx scripts/verify-build.ts",
     "package": "tsx scripts/package.ts",

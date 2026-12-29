@@ -16,7 +16,8 @@ export async function copyDemo(text: string, message: string) {
     // Chrome can deny clipboard access in an opaque sandbox. Keep the text
     // selectable there without proxying clipboard writes through the wallet.
     const dialog = document.createElement('dialog');
-    dialog.className = 'fixed inset-0 m-auto w-[86%] rounded-3xl bg-surface p-5 text-foreground backdrop:bg-black/70';
+    dialog.className =
+      'pointer-events-auto fixed inset-0 m-auto w-[86%] rounded-3xl bg-surface p-5 text-foreground backdrop:bg-black/70';
     const title = document.createElement('p');
     title.textContent = 'Select and copy this demo text';
     dialog.setAttribute('aria-label', title.textContent);
@@ -32,7 +33,8 @@ export async function copyDemo(text: string, message: string) {
     close.onclick = () => dialog.close();
     dialog.onclose = () => dialog.remove();
     dialog.append(title, field, close);
-    document.body.append(dialog);
+    const host = document.querySelector('dialog[open]:modal, [role="dialog"][data-state="open"]');
+    (host ?? document.body).append(dialog);
     dialog.showModal();
     field.select();
     return false;

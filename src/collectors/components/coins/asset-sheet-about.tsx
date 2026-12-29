@@ -1,4 +1,5 @@
 'use client';
+import { DemoExternal } from '@/components/demo-external';
 
 import { useRouter } from '@/navigation';
 import { ArrowUpRight, Check, Gift } from 'lucide-react';
@@ -73,15 +74,13 @@ export function AssetAbout({
               <Gift className="mt-0.5 size-4 shrink-0 text-brand-ink" />
               {note.perk.body}
             </p>
-            <a
+            <DemoExternal
               href={note.perk.href}
-              target="_blank"
-              rel="noopener noreferrer"
               className="flex items-center gap-1 self-start text-[0.8rem] font-semibold text-brand-ink underline-offset-4 hover:underline"
             >
               {note.perk.label}
               <ArrowUpRight className="size-3.5" />
-            </a>
+            </DemoExternal>
           </div>
         ) : null}
 
