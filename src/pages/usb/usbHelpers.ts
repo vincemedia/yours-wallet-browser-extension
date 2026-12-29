@@ -6,7 +6,7 @@ import { makeStickFile, readStickFile, writeStickFile } from '../../services/Usb
 import type { UsbSecurity, UsbStickEntry } from '../../services/types/chromeStorage.types';
 import { newStickId, newStickSecret } from '../../utils/usbCrypto';
 
-export const INTER = "'Inter', Arial, Helvetica, sans-serif";
+export const WALLET_FONT = 'var(--font-outfit)';
 export const MONO = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace";
 export const DANGER = '#ef4444';
 export const WARN = '#f59e0b';

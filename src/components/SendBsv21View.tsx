@@ -467,7 +467,7 @@ export const SendBsv21View = ({ token, onBack }: SendBsv21ViewProps) => {
                       className="flex-1 bg-transparent h-9 px-4 text-sm outline-none border-none"
                       style={{
                         color: contrast,
-                        fontFamily: "'Inter', Arial, Helvetica, sans-serif",
+                        fontFamily: 'var(--font-outfit)',
                       }}
                       value={recipient.amountInput}
                       onChange={(e) => updateRecipient(recipient.id, 'amountInput', e.target.value)}

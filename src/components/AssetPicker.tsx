@@ -99,7 +99,7 @@ export const AssetPicker = ({ onBack, onSelect, assets }: AssetPickerProps) => {
             backgroundColor: row,
             borderColor: gray + '40',
             color: contrast,
-            fontFamily: "'Inter', Arial, Helvetica, sans-serif",
+            fontFamily: 'var(--font-outfit)',
           }}
         />
       </div>

@@ -111,7 +111,7 @@ export const UsbGate = ({ children }: { children: ReactNode }) => {
               color: '#FBBF24',
               backgroundColor: theme.color.global.row,
               border: '1px solid #FBBF2440',
-              fontFamily: "'Inter', Arial, Helvetica, sans-serif",
+              fontFamily: 'var(--font-outfit)',
             }}
           >
             Unlocked with recovery code · USB key not checked this session
@@ -162,7 +162,7 @@ export const UsbGate = ({ children }: { children: ReactNode }) => {
           style={{
             backgroundColor: theme.color.global.walletBackground,
             color: contrast,
-            fontFamily: "'Inter', Arial, Helvetica, sans-serif",
+            fontFamily: 'var(--font-outfit)',
           }}
         >
           {busy ? (

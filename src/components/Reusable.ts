@@ -80,7 +80,7 @@ export const DateTimePicker = ({
         width: '85%',
         height: '2.25rem',
         fontSize: '0.875rem',
-        fontFamily: "'Inter', Arial, Helvetica, sans-serif",
+        fontFamily: 'var(--font-outfit)',
         padding: '0.75rem 1rem',
         margin: '0.25rem',
         outline: 'none',

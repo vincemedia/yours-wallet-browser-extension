@@ -399,7 +399,7 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
               backgroundColor: row,
               borderColor: gray + '40',
               color: contrast,
-              fontFamily: "'Inter', Arial, Helvetica, sans-serif",
+              fontFamily: 'var(--font-outfit)',
             }}
             onFocus={(e) => {
               e.currentTarget.style.borderColor = accentLeft + '80';

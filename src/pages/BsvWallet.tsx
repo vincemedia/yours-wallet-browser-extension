@@ -1576,7 +1576,7 @@ export const BsvWallet = () => {
                   className="min-w-0 flex-1 bg-transparent h-9 px-4 text-sm outline-none border-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none [-moz-appearance:textfield]"
                   style={{
                     color: theme.color.global.contrast,
-                    fontFamily: "'Inter', Arial, Helvetica, sans-serif",
+                    fontFamily: 'var(--font-outfit)',
                   }}
                   value={recipient.amount !== null && recipient.amount !== undefined ? recipient.amount : ''}
                   onChange={(e) => {
@@ -1828,7 +1828,7 @@ export const BsvWallet = () => {
                   className="min-w-0 flex-1 bg-transparent h-9 px-4 text-sm outline-none border-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none [-moz-appearance:textfield]"
                   style={{
                     color: theme.color.global.contrast,
-                    fontFamily: "'Inter', Arial, Helvetica, sans-serif",
+                    fontFamily: 'var(--font-outfit)',
                   }}
                   value={
                     recipient.satSendAmount !== null && recipient.satSendAmount !== undefined

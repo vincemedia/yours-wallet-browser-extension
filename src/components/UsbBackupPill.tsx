@@ -150,7 +150,7 @@ export const UsbBackupPill = () => {
               backgroundColor: theme.color.global.row,
               border: `1px solid ${accent}40`,
               color: state.kind === 'error' ? AMBER : contrast,
-              fontFamily: "'Inter', Arial, Helvetica, sans-serif",
+              fontFamily: 'var(--font-outfit)',
               boxShadow: '0 4px 12px rgba(0,0,0,0.35)',
             }}
           >

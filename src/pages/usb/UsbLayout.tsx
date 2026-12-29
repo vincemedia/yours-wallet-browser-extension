@@ -2,7 +2,7 @@ import { PropsWithChildren, ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { AlertTriangle, Info } from 'lucide-react';
 import { useTheme } from '../../hooks/useTheme';
-import { DANGER, INTER, MUTED, WARN } from './usbHelpers';
+import { DANGER, WALLET_FONT, MUTED, WARN } from './usbHelpers';
 
 export const fade = {
   initial: { opacity: 0, y: 8 },
@@ -19,7 +19,7 @@ export const UsbShell = ({ children }: PropsWithChildren) => {
       style={{
         backgroundColor: theme.color.global.walletBackground,
         color: theme.color.global.contrast,
-        fontFamily: INTER,
+        fontFamily: WALLET_FONT,
         padding: '1.5rem 1.5rem 2rem',
         boxSizing: 'border-box',
       }}
@@ -153,7 +153,7 @@ export const TextLink = ({ label, onClick, disabled }: { label: string; onClick:
     onClick={onClick}
     disabled={disabled}
     className="mt-3 text-xs bg-transparent border-none cursor-pointer select-none disabled:opacity-50 disabled:cursor-not-allowed"
-    style={{ color: MUTED, fontFamily: INTER }}
+    style={{ color: MUTED, fontFamily: WALLET_FONT }}
   >
     {label}
   </button>

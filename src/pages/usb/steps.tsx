@@ -20,7 +20,7 @@ import { useTheme } from '../../hooks/useTheme';
 import { pickDrive } from '../../services/UsbKey.service';
 import { decodeRecoveryCode, encodeRecoveryCode } from '../../utils/usbCrypto';
 import { ErrorText, Heading, Note, StepBody, TextLink } from './UsbLayout';
-import { errorText, INTER, isAbort, MONO, MUTED, WARN } from './usbHelpers';
+import { errorText, WALLET_FONT, isAbort, MONO, MUTED, WARN } from './usbHelpers';
 
 // --- Choose drive ---
 
@@ -128,7 +128,7 @@ export const LabelStep = ({ defaultLabel, note, buttonLabel = 'Continue', replac
       {note && <Note>{note}</Note>}
       <form onSubmit={(e) => void submit(e)} className="flex flex-col items-center w-full">
         {replaceOptions && replaceOptions.length > 0 && (
-          <div className="flex flex-col gap-1 w-[85%] mb-2 text-xs" style={{ color: MUTED, fontFamily: INTER }}>
+          <div className="flex flex-col gap-1 w-[85%] mb-2 text-xs" style={{ color: MUTED, fontFamily: WALLET_FONT }}>
             Is this a key you already registered? A rotation on another wallet gives a drive a new secret, so its old
             entry here no longer opens anything.
             <DropdownMenu>
@@ -410,7 +410,7 @@ export const Checkbox = ({
         className="mt-0.5 shrink-0 cursor-pointer"
         style={{ accentColor: theme.color.component.primaryButtonLeftGradient }}
       />
-      <span style={{ color: theme.color.global.contrast, fontFamily: INTER }}>
+      <span style={{ color: theme.color.global.contrast, fontFamily: WALLET_FONT }}>
         {label}
         {warning && (
           <span className="block mt-0.5" style={{ color: WARN }}>
