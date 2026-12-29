@@ -10,7 +10,7 @@
 
 [![Meet Yours. A one-minute launch film about managing Bitcoin SV and collectibles in Chrome.](docs/trailer/Yours-Wallet.png)](https://raw.githubusercontent.com/vincemedia/yours-wallet-browser-extension/ux-refresh/docs/trailer/Yours-Wallet.mp4)
 
-**[Watch the launch film](https://raw.githubusercontent.com/vincemedia/yours-wallet-browser-extension/ux-refresh/docs/trailer/Yours-Wallet.mp4)** · [English captions](docs/trailer/Yours-Wallet.en.srt) · [Setup walkthrough](docs/ux-refresh.md)
+**[Download the launch film (MP4, 42 MB)](https://raw.githubusercontent.com/vincemedia/yours-wallet-browser-extension/ux-refresh/docs/trailer/Yours-Wallet.mp4)** · [English captions](docs/trailer/Yours-Wallet.en.srt) · [Setup walkthrough](docs/ux-refresh.md)
 
 </div>
 

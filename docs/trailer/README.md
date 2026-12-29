@@ -1,6 +1,6 @@
 # Meet Yours
 
-[Watch the launch film](https://raw.githubusercontent.com/vincemedia/yours-wallet-browser-extension/ux-refresh/docs/trailer/Yours-Wallet.mp4) · [Cover](Yours-Wallet.png) · [English captions](Yours-Wallet.en.srt) · [Setup tutorial](../ux-refresh.md)
+[Download the launch film (MP4, 42 MB)](https://raw.githubusercontent.com/vincemedia/yours-wallet-browser-extension/ux-refresh/docs/trailer/Yours-Wallet.mp4) · [Cover](Yours-Wallet.png) · [English captions](Yours-Wallet.en.srt) · [Setup tutorial](../ux-refresh.md)
 
 A collector wants to set aside 0.1 BSV for the next find. We follow the payment from Flexfolio to Trading, then open the receiving account to see what arrived. Both accounts run in Demo. The sample transfer moves no real funds.
 
