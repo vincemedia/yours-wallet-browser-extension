@@ -2,7 +2,7 @@ import validate from 'bitcoin-address-validation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { WalletOutput } from '@bsv/sdk';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Check, ImageOff, Send, Tag, X } from 'lucide-react';
+import { ArrowLeft, ImageOff, Send, Tag, X } from 'lucide-react';
 import { cancelOrdinalListing, listOrdinals, sendOrdinals } from '@1sat/actions';
 import { readAssetIdTag } from '@1sat/types';
 import { Ordinal } from '../components/Ordinal';
@@ -14,31 +14,12 @@ import { useServiceContext } from '../hooks/useServiceContext';
 import { sleep } from '../utils/sleep';
 import { TopNav } from '../components/TopNav';
 import { getErrorMessage } from '../utils/tools';
-import { useIntersectionObserver } from '../hooks/useIntersectObserver';
-import { getTagValue, getOutputName, hasTag, resolveOriginOutpoint } from '../utils/format';
+import { LiveCollection } from '../components/LiveCollection';
+import { getTagValue, getOutputName, resolveOriginOutpoint } from '../utils/format';
 import { cancelOwnedOrdLockListings, ORDLOCK_LISTING_DISABLED_MESSAGE } from '../utils/cancelOrdLockListings';
 
 type Addresses = Record<string, string>;
 type PageState = 'main' | 'transfer' | 'list' | 'cancel';
-type FilterTab = 'all' | 'listings' | 'ordinals';
-
-// ─── animation variants ───────────────────────────────────────────────────────
-
-const containerVariants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.045 } },
-};
-
-const cardVariants = {
-  hidden: { opacity: 0, scale: 0.92, y: 12 },
-  show: {
-    opacity: 1,
-    scale: 1,
-    y: 0,
-    transition: { type: 'spring', damping: 20, stiffness: 260 },
-  },
-};
-
 const slideUp = {
   hidden: { opacity: 0, y: 32 },
   show: { opacity: 1, y: 0, transition: { type: 'spring', damping: 26, stiffness: 300 } },
@@ -50,120 +31,6 @@ const pageFade = {
   show: { opacity: 1, x: 0, transition: { type: 'spring', damping: 28, stiffness: 280 } },
   exit: { opacity: 0, x: -16, transition: { duration: 0.15 } },
 };
-
-// ─── SkeletonCard ─────────────────────────────────────────────────────────────
-
-const SkeletonCard = () => (
-  <div className="rounded-xl overflow-hidden animate-pulse" style={{ background: '#17191E', aspectRatio: '1/1' }} />
-);
-
-// ─── OrdCard — grid card wrapper with selection overlay ───────────────────────
-
-type OrdCardProps = {
-  output: WalletOutput;
-  url: string;
-  selected: boolean;
-  disabled?: boolean;
-  onClick: () => void;
-  theme: ReturnType<typeof useTheme>['theme'];
-  index: number;
-};
-
-const OrdCard = ({ output, url, selected, disabled, onClick, theme, index }: OrdCardProps) => {
-  return (
-    <motion.div
-      variants={cardVariants}
-      custom={index}
-      animate={{ opacity: disabled ? 0.3 : 1 }}
-      transition={{ duration: 0.2 }}
-      className="relative rounded-xl overflow-hidden"
-      style={{
-        background: '#17191E',
-        border: selected ? '1.5px solid #A1FF8B' : '1px solid rgba(255,255,255,0.06)',
-        aspectRatio: '1/1',
-        cursor: disabled ? 'not-allowed' : 'pointer',
-        pointerEvents: disabled ? 'none' : 'auto',
-      }}
-      whileTap={disabled ? undefined : { scale: 0.96 }}
-      onClick={disabled ? undefined : onClick}
-    >
-      {/* Ordinal content fills the card */}
-      <div className="w-full h-full flex items-center justify-center">
-        <Ordinal theme={theme} output={output} url={url} isTransfer size="100%" />
-      </div>
-
-      {/* Selection checkmark */}
-      <AnimatePresence>
-        {selected && (
-          <motion.div
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0, opacity: 0 }}
-            transition={{ type: 'spring', damping: 18, stiffness: 350 }}
-            className="absolute top-1.5 right-1.5 flex items-center justify-center rounded-full w-5 h-5"
-            style={{ background: '#A1FF8B' }}
-          >
-            <Check size={12} color="#010101" strokeWidth={3} />
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Listed badge */}
-      {output.tags?.includes('ordlock') && (
-        <div
-          className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-md text-[0.55rem] font-bold"
-          style={{ background: '#E5A920', color: '#010101' }}
-        >
-          Listed
-        </div>
-      )}
-
-      {/* Name label */}
-      <div
-        className="absolute bottom-0 left-0 right-0 px-1.5 py-1"
-        style={{
-          background: 'linear-gradient(to top, rgba(1,1,1,0.85) 0%, transparent 100%)',
-        }}
-      >
-        <p className="text-white text-[0.6rem] font-medium truncate">{getOutputName(output)}</p>
-      </div>
-    </motion.div>
-  );
-};
-
-// ─── FilterPill ───────────────────────────────────────────────────────────────
-
-const FilterPill = ({
-  label,
-  active,
-  onClick,
-  count,
-}: {
-  label: string;
-  active: boolean;
-  onClick: () => void;
-  count?: number;
-}) => (
-  <motion.button
-    onClick={onClick}
-    whileTap={{ scale: 0.95 }}
-    className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-colors"
-    style={{
-      background: active ? 'linear-gradient(135deg, #A1FF8B, #34D399)' : '#17191E',
-      color: active ? '#010101' : '#98A2B3',
-      border: active ? 'none' : '1px solid rgba(255,255,255,0.06)',
-    }}
-  >
-    {label}
-    {count !== undefined && count > 0 && (
-      <span className="text-[0.6rem] px-1 rounded-full" style={{ background: active ? 'rgba(0,0,0,0.2)' : '#2a2d33' }}>
-        {count}
-      </span>
-    )}
-  </motion.button>
-);
-
-// ─── FlowHeader ───────────────────────────────────────────────────────────────
 
 const FlowHeader = ({ title, onBack }: { title: string; onBack: () => void }) => (
   <div className="flex items-center gap-3 px-4 pt-4 pb-3">
@@ -197,19 +64,16 @@ export const OrdWallet = () => {
   const [successTxId, setSuccessTxId] = useState('');
   const { addSnackbar, message } = useSnackbar();
   const [ordinals, setOrdinals] = useState<WalletOutput[]>([]);
-  const [from, setFrom] = useState<string>();
-  const listedOrdinals = ordinals.filter((o) => o.tags?.includes('ordlock'));
-  const myOrdinals = ordinals.filter((o) => !o.tags?.includes('ordlock'));
+  const [offset, setOffset] = useState(0);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const loadGeneration = useRef(0);
   const [useSameAddress, setUseSameAddress] = useState(false);
   const [addresses, setAddresses] = useState<Addresses>({});
   const [addressErrors, setAddressErrors] = useState<Addresses>({});
   const [commonAddress, setCommonAddress] = useState('');
-  const [activeFilter, setActiveFilter] = useState<FilterTab>('all');
 
-  // ── selection logic (unchanged) ─────────────────────────────────────────────
-
-  // Selection mode: once you start selecting, you're locked to one type.
-  // 'transfer' = selecting unlisted items, 'cancel' = selecting listed items, null = nothing selected.
   const isListedOrdinal = (o: WalletOutput) => o.tags?.includes('ordlock') ?? false;
 
   // Selection mode: once you start selecting, you're locked to one type.
@@ -242,16 +106,10 @@ export const OrdWallet = () => {
     if (selectionMode === null) return false;
     const isListing = isListedOrdinal(ord);
     if (selectionMode === 'transfer' && isListing) return true;
-    if (selectionMode === 'cancel' && !isListing) return true;
+    // Cancellation confirms a single outpoint. Allow deselection of that listing.
+    if (selectionMode === 'cancel') return selectedOrdinals[0]?.outpoint !== ord.outpoint;
     return false;
   };
-
-  // ── intersection observer for infinite scroll ───────────────────────────────
-
-  const { isIntersecting, elementRef } = useIntersectionObserver({
-    root: null,
-    threshold: 1.0,
-  });
 
   // ── data loading (unchanged) ────────────────────────────────────────────────
 
@@ -281,35 +139,37 @@ export const OrdWallet = () => {
           return contentType !== 'panda/tag' && contentType !== 'yours/tag';
         });
         setOrdinals(filteredAgain);
-        setFrom(again.length.toString());
+        setOffset(again.length);
+        setHasMore(again.length === 50);
       } catch (err) {
         console.warn('[OrdWallet] post-cancel refresh failed', err);
       }
     }
   };
 
-  const loadOrdinals = useCallback(async () => {
-    if (!apiContext) return;
-    if (ordinals.length === 0) setIsProcessing(true);
-    const offset = from ? parseInt(from, 10) : 0;
-    const { outputs } = await listOrdinals.execute(apiContext, { limit: 50, offset });
-
-    const filtered = outputs.filter((o) => {
-      const contentType = getTagValue(o.tags, 'type');
-      return contentType !== 'panda/tag' && contentType !== 'yours/tag';
-    });
-
-    setFrom((offset + outputs.length).toString());
-    setOrdinals((prev) => [...prev, ...filtered]);
-    setIsProcessing(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [apiContext, from]);
-
-  useEffect(() => {
-    if (isIntersecting && from) {
-      loadOrdinals();
-    }
-  }, [isIntersecting, from, loadOrdinals]);
+  const loadOrdinals = useCallback(
+    async (start = 0) => {
+      const generation = ++loadGeneration.current;
+      setLoading(true);
+      setLoadError(false);
+      try {
+        const { outputs } = await listOrdinals.execute(apiContext, { limit: 50, offset: start });
+        if (generation !== loadGeneration.current) return;
+        const filtered = outputs.filter((o) => !['panda/tag', 'yours/tag'].includes(getTagValue(o.tags, 'type') ?? ''));
+        setOffset(start + outputs.length);
+        setHasMore(outputs.length === 50);
+        setOrdinals((prev) =>
+          Array.from(new Map([...(start ? prev : []), ...filtered].map((o) => [o.outpoint, o])).values()),
+        );
+        if (!start) setSelectedOrdinals([]);
+      } catch {
+        if (generation === loadGeneration.current) setLoadError(true);
+      } finally {
+        if (generation === loadGeneration.current) setLoading(false);
+      }
+    },
+    [apiContext],
+  );
 
   useEffect(() => {
     if (!successTxId) return;
@@ -319,9 +179,11 @@ export const OrdWallet = () => {
   }, [successTxId, message]);
 
   useEffect(() => {
-    loadOrdinals();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    void loadOrdinals();
+    return () => {
+      loadGeneration.current++;
+    };
+  }, [loadOrdinals]);
 
   // Once listed OrdLock outputs appear after load, cancel→recover (session-deduped).
   useEffect(() => {
@@ -342,18 +204,7 @@ export const OrdWallet = () => {
     setCommonAddress('');
   };
 
-  const refreshOrdinals = async () => {
-    const { outputs } = await listOrdinals.execute(apiContext, { limit: 50, offset: 0 });
-
-    const filtered = outputs.filter((o) => {
-      const contentType = getTagValue(o.tags, 'type');
-      return contentType !== 'panda/tag' && contentType !== 'yours/tag';
-    });
-
-    setOrdinals(filtered);
-    setFrom(outputs.length.toString());
-    void maybeAutoCancelOrdLocks(filtered);
-  };
+  const refreshOrdinals = () => loadOrdinals();
 
   const requireAssetId = (output: WalletOutput): string | undefined => {
     const id = readAssetIdTag(output.tags);
@@ -424,17 +275,20 @@ export const OrdWallet = () => {
       return;
     }
 
-    const cancelRes = await cancelOrdinalListing.execute(apiContext, { id });
-
-    if (!cancelRes.txid || cancelRes.error) {
-      addSnackbar(getErrorMessage(cancelRes.error), 'error');
+    try {
+      const cancelRes = await cancelOrdinalListing.execute(apiContext, { id });
+      if (!cancelRes.txid || cancelRes.error) {
+        addSnackbar(getErrorMessage(cancelRes.error), 'error');
+        return;
+      }
+      setSuccessTxId(cancelRes.txid);
+      addSnackbar('Successfully canceled the listing!', 'success');
+      refreshOrdinals();
+    } catch (error) {
+      addSnackbar(error instanceof Error ? error.message : 'Cancellation failed', 'error');
+    } finally {
       setIsProcessing(false);
-      return;
     }
-
-    setSuccessTxId(cancelRes.txid);
-    addSnackbar('Successfully canceled the listing!', 'success');
-    refreshOrdinals();
   };
 
   const handleAddressChange = useCallback((outpoint: string, address: string) => {
@@ -476,25 +330,6 @@ export const OrdWallet = () => {
     }
   }, [commonAddress, useSameAddress, handleCommonAddressChange]);
 
-  // ── derived display list based on active filter ─────────────────────────────
-
-  const displayList = (() => {
-    const base = ordinals.filter((output) => {
-      const contentType = getTagValue(output.tags, 'type');
-      return contentType !== 'application/bsv-20';
-    });
-    if (activeFilter === 'listings') return base.filter((o) => o.tags?.includes('ordlock'));
-    if (activeFilter === 'ordinals') return base.filter((o) => !o.tags?.includes('ordlock'));
-    return base;
-  })();
-
-  const totalNftCount = ordinals.filter((output) => {
-    const contentType = getTagValue(output.tags, 'type');
-    return contentType !== 'application/bsv-20';
-  }).length;
-
-  // ── selected ordinal is a listing? ─────────────────────────────────────────
-
   const selectedIsListing = selectionMode === 'cancel';
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -509,90 +344,24 @@ export const OrdWallet = () => {
       animate="show"
       exit="exit"
       className="flex flex-col"
-      style={{ height: '100%', paddingBottom: '3.75rem' }}
+      style={{ height: '100%', paddingBottom: '4.5rem' }}
     >
-      {/* Filter pills */}
-      <div className="flex gap-2 px-4 pt-3 pb-2">
-        <FilterPill
-          label="All"
-          active={activeFilter === 'all'}
-          onClick={() => setActiveFilter('all')}
-          count={totalNftCount}
+      {loading && !ordinals.length ? (
+        <PageLoader theme={theme} message="Opening collection..." />
+      ) : (
+        <LiveCollection
+          outputs={ordinals}
+          selected={selectedOrdinals}
+          disabled={isOrdinalDisabled}
+          toggle={toggleOrdinalSelection}
+          clear={() => setSelectedOrdinals([])}
+          error={loadError}
+          refresh={refreshOrdinals}
+          hasMore={hasMore}
+          more={() => loadOrdinals(offset)}
+          loading={loading}
         />
-        <FilterPill
-          label="My Listings"
-          active={activeFilter === 'listings'}
-          onClick={() => setActiveFilter('listings')}
-          count={listedOrdinals.length}
-        />
-        <FilterPill
-          label="My Ordinals"
-          active={activeFilter === 'ordinals'}
-          onClick={() => setActiveFilter('ordinals')}
-          count={
-            myOrdinals.filter((o) => {
-              const ct = getTagValue(o.tags, 'type');
-              return ct !== 'application/bsv-20';
-            }).length
-          }
-        />
-      </div>
-
-      {/* Grid */}
-      <div
-        className="flex-1 overflow-y-auto px-4"
-        style={{ paddingBottom: selectedOrdinals.length > 0 ? '8rem' : '5rem' }}
-      >
-        {isProcessing && ordinals.length === 0 ? (
-          /* Skeleton loading state */
-          <div className="grid grid-cols-2 gap-2.5 pt-1">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <SkeletonCard key={i} />
-            ))}
-          </div>
-        ) : displayList.length === 0 ? (
-          /* Empty state */
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="flex flex-col items-center justify-center gap-3 pt-16"
-          >
-            <div className="w-14 h-14 rounded-2xl flex items-center justify-center" style={{ background: '#17191E' }}>
-              <ImageOff size={26} color="#98A2B3" />
-            </div>
-            <p className="text-sm" style={{ color: '#98A2B3' }}>
-              {theme.settings.services.ordinals ? 'No ordinals yet' : 'Ordinals not supported'}
-            </p>
-          </motion.div>
-        ) : (
-          /* NFT grid with staggered entrance */
-          <motion.div
-            className="grid grid-cols-2 gap-2.5 pt-1"
-            variants={containerVariants}
-            initial="hidden"
-            animate="show"
-          >
-            {displayList.map((output, index) => {
-              const originOutpoint = resolveOriginOutpoint(output);
-              const outpoint = output.outpoint;
-              return (
-                <OrdCard
-                  key={originOutpoint ?? outpoint}
-                  output={output}
-                  url={`${getContentUrl(originOutpoint ?? outpoint)}?outpoint=${outpoint}`}
-                  selected={selectedOrdinals.some((s) => s.outpoint === outpoint)}
-                  disabled={isOrdinalDisabled(output)}
-                  onClick={() => toggleOrdinalSelection(output)}
-                  theme={theme}
-                  index={index}
-                />
-              );
-            })}
-            {/* Infinite scroll sentinel */}
-            <div ref={elementRef} style={{ height: '1px', gridColumn: '1/-1' }} />
-          </motion.div>
-        )}
-      </div>
+      )}
 
       {/* Bottom action bar — slides up when items are selected */}
       <AnimatePresence>
@@ -604,7 +373,7 @@ export const OrdWallet = () => {
             exit="exit"
             className="absolute left-0 right-0 flex gap-2 px-4 py-3"
             style={{
-              bottom: '3.75rem',
+              bottom: '4.5rem',
               background: 'rgba(1,1,1,0.92)',
               backdropFilter: 'blur(12px)',
               borderTop: '1px solid rgba(255,255,255,0.06)',
@@ -629,7 +398,7 @@ export const OrdWallet = () => {
                 }}
               >
                 <X size={15} />
-                {selectedOrdinals.length > 1 ? `Cancel ${selectedOrdinals.length} Listings` : 'Cancel Listing'}
+                Cancel Listing
               </motion.button>
             ) : (
               <>
@@ -1126,7 +895,7 @@ export const OrdWallet = () => {
   return (
     <div
       className="flex flex-col relative"
-      style={{ width: '100%', height: '100vh', background: '#010101', overflow: 'hidden' }}
+      style={{ width: '100%', height: '100%', background: '#010101', overflow: 'hidden' }}
     >
       <TopNav />
 
