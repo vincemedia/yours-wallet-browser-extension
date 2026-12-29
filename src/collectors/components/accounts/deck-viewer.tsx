@@ -35,7 +35,7 @@ export function DeckViewer({
   account: { name: string; avatarSeed: string; avatarItem?: string | null };
   visible: DeckArt[];
   finish: Finish;
-  onFinish: (finish: Finish) => void;
+  onFinish?: (finish: Finish) => void;
   onCollection?: () => void;
   collectionLabel?: string;
 }) {
@@ -329,7 +329,7 @@ export function DeckViewer({
                 </Button>
               )}
               <span className="ml-2 flex-1 truncate text-sm font-semibold text-white/70">{account.name}</span>
-              {!item && (
+              {!item && onFinish && (
                 <Button
                   variant="ghost"
                   size="icon-xl"
@@ -348,7 +348,7 @@ export function DeckViewer({
               ref={stage}
               className="relative grid min-h-0 flex-1 grid-cols-1 grid-rows-1 place-items-center [container-type:size]"
             >
-              {editing && !item && (
+              {editing && !item && onFinish && (
                 <div
                   data-controls
                   role="group"

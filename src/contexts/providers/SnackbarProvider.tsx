@@ -1,4 +1,4 @@
-import { ReactNode, useState } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Snackbar } from '../../components/Snackbar';
 import { useTheme } from '../../hooks/useTheme';
 import { SNACKBAR_TIMEOUT } from '../../utils/constants';
@@ -15,12 +15,15 @@ export const SnackbarProvider = (props: SnackbarProviderProps) => {
   const [duration, setDuration] = useState<number>(SNACKBAR_TIMEOUT);
   const [snackBarType, setSnackBarType] = useState<SnackbarType | null>(null);
 
+  const timer = useRef<number>();
+  useEffect(() => () => window.clearTimeout(timer.current), []);
   const addSnackbar = (msg: string, type: SnackbarType, dur?: number) => {
     setMessage(msg);
     setSnackBarType(type);
     setDuration(dur || SNACKBAR_TIMEOUT);
 
-    setTimeout(() => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
       setMessage(null);
       setSnackBarType(null);
       setDuration(SNACKBAR_TIMEOUT);
@@ -29,7 +32,7 @@ export const SnackbarProvider = (props: SnackbarProviderProps) => {
 
   return (
     <SnackbarContext.Provider value={{ message, snackBarType, addSnackbar }}>
-      {message && <Snackbar theme={theme} message={message} type={snackBarType} duration={duration} />}
+      {message && <Snackbar key={message} theme={theme} message={message} type={snackBarType} duration={duration} />}
       {children}
     </SnackbarContext.Provider>
   );

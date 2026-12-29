@@ -37,7 +37,7 @@ const getSnackbarConfig = (type: SnackbarType | null, theme: Theme) => {
 };
 
 export const Snackbar = (props: SnackbarProps) => {
-  const { message, type, theme, duration = 2.5 } = props;
+  const { message, type, theme, duration = 2500 } = props;
   const { bg, textColor, Icon } = getSnackbarConfig(type, theme);
 
   return (
@@ -46,7 +46,8 @@ export const Snackbar = (props: SnackbarProps) => {
       animate={{ y: 0, opacity: 1, scale: 1 }}
       exit={{ y: 12, opacity: 0, scale: 0.95 }}
       transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-      className="flex items-center gap-2.5 w-[90%] absolute bottom-0 mb-4 mx-auto left-0 right-0 rounded-xl px-4 py-3 z-[9999]"
+      role={type === 'error' ? 'alert' : 'status'}
+      className="pointer-events-none flex items-center gap-2.5 w-[90%] absolute bottom-0 mb-4 mx-auto left-0 right-0 rounded-xl px-4 py-3 z-[9999]"
       style={{ backgroundColor: bg }}
     >
       <Icon size={18} style={{ color: textColor, flexShrink: 0 }} />
@@ -60,7 +61,7 @@ export const Snackbar = (props: SnackbarProps) => {
         style={{ backgroundColor: textColor + '60', originX: 0 }}
         initial={{ scaleX: 1 }}
         animate={{ scaleX: 0 }}
-        transition={{ duration, ease: 'linear' }}
+        transition={{ duration: duration / 1000, ease: 'linear' }}
       />
     </motion.div>
   );

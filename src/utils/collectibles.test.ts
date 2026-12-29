@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { getOutputName } from './format';
 import { asCard, parseMarket, snapshotKey } from './collectibles';
 
 const id = '1'.repeat(64) + '_0';
@@ -39,6 +40,11 @@ describe('collector data boundaries', () => {
     };
     expect(asCard(output, (ref) => '/' + ref)).toMatchObject({ id, name: 'Card', image: '/' + origin });
     expect(asCard({ ...output, tags: ['type:text/html'] }, (ref) => ref)).toBeUndefined();
+  });
+  test('ignores malformed collectible labels before rendering', () => {
+    expect(getOutputName({ customInstructions: '{"name":{"invalid":true}}', tags: ['name:On-chain name'] })).toBe(
+      'On-chain name',
+    );
   });
   test('isolates snapshots across networks and identities', () => {
     expect(

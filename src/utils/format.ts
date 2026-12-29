@@ -103,7 +103,7 @@ export const getOutputName = (
   if (output.customInstructions) {
     try {
       const parsed = JSON.parse(output.customInstructions);
-      if (parsed.name) return parsed.name;
+      if (typeof parsed?.name === 'string' && parsed.name.trim()) return parsed.name;
     } catch {
       /* ignore */
     }

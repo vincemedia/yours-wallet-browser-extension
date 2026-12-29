@@ -1329,7 +1329,7 @@ export const BsvWallet = () => {
                 icon={bsvCoin}
                 ticker="BSV"
                 decimals={8}
-                usdBalance={bsvBalance * exchangeRate}
+                usdBalance={exchangeRate > 0 ? bsvBalance * exchangeRate : undefined}
                 showPointer={true}
                 onClick={() => {
                   setSendSource('main');
@@ -1432,7 +1432,7 @@ export const BsvWallet = () => {
       ticker: 'BSV',
       icon: bsvCoin,
       balance: bsvBalance,
-      usdBalance: bsvBalance * exchangeRate,
+      usdBalance: exchangeRate > 0 ? bsvBalance * exchangeRate : undefined,
     },
     ...(services.mnee
       ? [

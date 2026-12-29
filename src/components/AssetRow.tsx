@@ -24,7 +24,7 @@ export type AssetRowProps = {
   icon: string;
   ticker: string;
   balance: number;
-  usdBalance: number;
+  usdBalance?: number;
   showPointer: boolean;
   isMNEE?: boolean;
   animate?: boolean;
@@ -99,7 +99,7 @@ export const AssetRow = (props: AssetRowProps) => {
               )}${isLock ? (isDisplaySat ? `${balance === 0.00000001 ? ' SAT' : ' SATS'}` : ' BSV') : ''}`}
             </span>
             <span className="text-xs mt-0.5 text-right" style={{ color: theme.color.global.gray }}>
-              {isLock ? `Block ${nextUnlock}` : formatUSD(usdBalance)}
+              {isLock ? `Block ${nextUnlock}` : usdBalance === undefined ? 'USD unavailable' : formatUSD(usdBalance)}
             </span>
           </div>
         }

@@ -7,7 +7,7 @@ import { formatLargeNumber, formatUSD, showAmount } from '../utils/format';
 import { Show } from './Show';
 
 export type PickableAsset =
-  | { kind: 'bsv'; ticker: 'BSV'; icon: string; balance: number; usdBalance: number }
+  | { kind: 'bsv'; ticker: 'BSV'; icon: string; balance: number; usdBalance?: number }
   | { kind: 'mnee'; ticker: 'MNEE'; icon: string; balance: number; usdBalance: number }
   | { kind: 'bsv21'; token: Bsv21Balance; icon: string };
 
@@ -32,7 +32,7 @@ const getDisplayBalance = (asset: PickableAsset): { primary: string; secondary: 
     case 'bsv':
       return {
         primary: `${formatLargeNumber(asset.balance, 3)} BSV`,
-        secondary: formatUSD(asset.usdBalance),
+        secondary: asset.usdBalance === undefined ? 'USD unavailable' : formatUSD(asset.usdBalance),
       };
     case 'mnee':
       return {

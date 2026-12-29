@@ -63,10 +63,14 @@ export function Decks() {
           account={{ name: viewed.name, avatarSeed: viewed.name }}
           visible={snapshot?.cards ?? []}
           finish={finish}
-          onFinish={(value) => {
-            setFinish(value);
-            localStorage.setItem(finishKey, value);
-          }}
+          onFinish={
+            viewingOther
+              ? undefined
+              : (value) => {
+                  setFinish(value);
+                  localStorage.setItem(finishKey, value);
+                }
+          }
           onCollection={() => {
             if (viewingOther) setPreview(selectedAccount);
             else handleSelect('ords');
