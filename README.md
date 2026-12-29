@@ -1,153 +1,73 @@
-![Example Image](/public/banner.png)
+<div align="center">
 
-[![License](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![CI](https://github.com/yours-org/yours-wallet/actions/workflows/ci.yml/badge.svg)](https://github.com/yours-org/yours-wallet/actions/workflows/ci.yml)
-
-<a href="https://chromewebstore.google.com/detail/yours-wallet/mlbnicldlpdimbjdcncnklfempedeipj" target="_blank">Download Chrome Extension</a>
+<img src="public/brand/icon-192.png" width="72" height="72" alt="">
 
 # Yours Wallet
 
-Open-source, non-custodial BSV wallet built on BRC-100. Chrome extension with multi-device sync, on-chain identity, and ordinal support.
+**Browse your collectibles like a box of cards. Send and receive BSV from the same Chrome wallet.**
 
-## What It Does
+**[Watch a pack open in five seconds →](docs/ux-refresh.md#open-your-first-pack)**
 
-Yours Wallet manages BSV, 1Sat Ordinals, BSV-21 tokens, and MNEE stablecoins from a single Chrome extension. It uses the BRC-100 wallet standard for transaction management, which means your wallet tracks both your keys and your transaction history to locate assets on-chain.
+[Try the demo in Chrome](#try-the-demo-in-chrome) · [Connect an app](docs/provider-api.md) · [Explore the code](#build-with-yours)
 
-### Key Features
+</div>
 
-- **Non-custodial** — Private keys are encrypted and stored locally. They never leave your device.
-- **BRC-100 architecture** — Modern transaction system with invoices, output tracking, and certificate management.
-- **Remote storage** — Back up your transaction history to a remote server. Sync across multiple devices with the same keys. Choose from known providers or run your own.
-- **On-chain identity** — Publish a BAP identity profile (name, avatar, bio) directly to the blockchain.
-- **Multi-account** — Manage multiple accounts from a single wallet.
-- **1Sat Ordinals** — View, transfer, list, and cancel listings. Multi-select with mode locking (transfer or cancel, not both).
-- **BSV-21 tokens** — View balances, send tokens with full decimal precision.
-- **MNEE stablecoin** — Native MNEE USD support with send and receive.
+A friend asks, **“Can you show me that card with the pink sunset and the sunglasses?”**
 
-## Architecture
+You remember the artwork, but which set was it in?
 
-```
-Chrome Extension (popup UI)
-  ├── React + Framer Motion frontend
-  ├── CWI → background service worker (BRC-100 wallet interface)
-  └── @1sat/actions (send, inscribe, lock, identity, etc.)
+In Yours, each account is a **deck**. The Flexfolio demo deck holds **127 collectibles across nine sets**. Open it and you’ll spot _Vapor Pepe_ right on top. Flip the card to see the set name, _Counterfeit Rares_.
 
-Background Service Worker
-  ├── @1sat/wallet-browser (wallet factory)
-  ├── @bsv/wallet-toolbox-mobile (storage, sync, monitor)
-  ├── WalletPermissionsManager (BRC-100 permission grants)
-  └── Remote storage (active + backup via wallet-toolbox)
-```
+<table>
+<tr>
+<th width="33%">Open deck</th>
+<th width="33%">Pick a card</th>
+<th width="33%">Flip it over</th>
+</tr>
+<tr>
+<td align="center"><a href="docs/images/flexfolio.png"><img src="docs/images/flexfolio.png" width="248" alt="The open Flexfolio deck box in Demo, with 127 collectibles across nine sets and a View cards button."></a></td>
+<td align="center"><a href="docs/images/vapor-pepe.png"><img src="docs/images/vapor-pepe.png" width="248" alt="Vapor Pepe wearing sunglasses against a pink sunset, shown as card 1 of 127."></a></td>
+<td align="center"><a href="docs/images/counterfeit-rares.png"><img src="docs/images/counterfeit-rares.png" width="248" alt="The reverse of Vapor Pepe shows the Counterfeit Rares set name."></a></td>
+</tr>
+</table>
 
-### Storage Model
+## Inside your wallet
 
-Your wallet data lives in one **active** storage location and can be backed up to additional **backup** remotes:
+**Which account holds that card?** After unlocking, open the tab with your account name. You can preview the last artwork loaded for each deck without switching accounts. Choose **Switch** when you’re ready to use one.
 
-- **Local (default)** — Browser IndexedDB. Data lives only on this device.
-- **Remote active** — A BRC-100 storage server. All devices with your keys sync here. Enables multi-device access.
-- **Remote backups** — Copies of your data on additional servers for safety.
+- **Collection** opens as an album. Search by name, set or outpoint, group favorites into folders, or select several collectibles to transfer together.
+- **Cash** brings BSV, BSV-21 tokens and MNEE together. Send a payment or check your BSV and MNEE history. Use **Receive** to show your address and QR code.
+- **Catalog** shows public 1Sat Ordinals listings and completed sales on Mainnet. Browsing is read-only. You can [cancel an existing listing](docs/ordlock-listing-disable.md) from Collection.
+- **Apps** lets you review connected sites, revoke permissions and open tools such as the transaction decoder.
 
-New wallets start local-only. Users add remotes from the provider list or enter a custom URL.
+Keep the wallet beside a site with **Wallet view → Open in side panel**, or use the toolbar popup for a quick payment.
 
-### Payment for Storage
+## Try the demo in Chrome
 
-Storage uses metered pricing. Each provider offers free baseline capacity (typically 1 GB). Usage beyond that is billed in satoshis per GB. Payments happen transparently — the SDK catches HTTP 507 responses and auto-pays via BRC-29 derivation. Users consent once during onboarding; after that, it's invisible.
+For the version shown here, build [`ux-refresh`](https://github.com/vincemedia/yours-wallet-browser-extension/tree/ux-refresh) from this fork. The [Chrome Web Store listing](https://chromewebstore.google.com/detail/yours-wallet/mlbnicldlpdimbjdcncnklfempedeipj) is for the [upstream Yours Wallet](https://github.com/yours-org/yours-wallet).
 
-## Becoming a Storage Provider
+Use [Node.js 24.22.1](.nvmrc) and [Bun 1.2.10](.bun-version) for this build.
 
-Anyone can run a BRC-100 storage server using the `1sat serve` command. Offer free community storage, run a paid service, or just host your own personal backup.
-
-```bash
-bunx @1sat/cli init
-1sat config set server.accounts.enabled true
-1sat config set server.accounts.baselineBytes 1073741824  # 1 GB free
-1sat serve
-```
-
-See the full guide: **[Remote Storage Provider Guide](docs/remote-storage-provider.md)**
-
-To appear in the wallet's provider picker, submit a PR adding your server to `src/components/ProviderPicker.tsx`.
-
-## Development
-
-### Prerequisites
-
-- [Bun](https://bun.sh)
-- Chrome browser
-
-### Setup
-
-```bash
-git clone https://github.com/yours-org/yours-wallet.git
-cd yours-wallet
-bun install
+```sh
+git clone --branch ux-refresh --single-branch https://github.com/vincemedia/yours-wallet-browser-extension.git
+cd yours-wallet-browser-extension
+bun install --frozen-lockfile
 bun run build
+bun run verify:build
 ```
 
-### Loading in Chrome
+1. In a separate Chrome profile, open `chrome://extensions` and enable **Developer mode**. Running two copies of Yours in one profile can cause duplicate prompts.
+2. Choose **Load unpacked** and select the generated `build/` folder.
+3. Open Yours. A fresh install starts in **Demo**. Choose **Flexfolio**, tap the deck box and select **View cards**. Tap the card to flip it.
 
-1. Open `chrome://extensions/`
-2. Enable **Developer mode** (toggle in the top right)
-3. Click **Load unpacked** and select the `build/` folder
+Demo uses sample data. You can [open a pack](docs/ux-refresh.md#open-your-first-pack) or try a trade without creating a wallet or moving funds. Leaving Demo clears the session.
 
-> **WARNING:** If you have the production Yours Wallet installed from the Chrome Web Store, **disable it first**. Running two instances simultaneously causes conflicts — duplicate popups, message collisions, and broken behavior. Toggle the store version off in `chrome://extensions/` before loading your dev build.
+**Ready for your own deck?** Choose **Set up wallet** to create or restore an account. Mainnet is the default. Choose Testnet for testing. Review **Settings → Wallet Backup** for key exports, a master backup and transaction history storage.
 
-After code changes, run `bun run build` again and click the reload icon on the extension card in `chrome://extensions/`.
+## Build with Yours
 
-### Project Structure
+Yours is an open-source, non-custodial wallet built on BRC-100. Apps can request permission to connect, sign messages and send payments. Users can publish a BAP identity and sync transaction history across devices through a remote storage provider.
 
-```
-src/
-  ├── background.ts          # Service worker (wallet lifecycle, message handling)
-  ├── initWallet.ts           # Wallet factory (createWebWallet, storage config)
-  ├── pages/
-  │   ├── BsvWallet.tsx       # Main wallet view (balances, send, receive)
-  │   ├── OrdWallet.tsx       # Ordinals grid with selection modes
-  │   ├── Settings.tsx        # Settings (identity, backup, accounts)
-  │   └── StorageStatus.tsx   # Remote storage management UI
-  ├── components/
-  │   ├── BackupPromo.tsx     # Onboarding walkthrough (keys + backup)
-  │   ├── ProviderPicker.tsx  # Known providers + custom remote entry
-  │   └── AvatarPicker.tsx    # Profile image (upload or pick from ordinals)
-  ├── hooks/
-  │   ├── useIdentity.ts      # BAP identity (publish, update, inscribe avatar)
-  │   └── useRemoteStatus.ts  # Live /account/status from known providers
-  └── docs/
-      └── remote-storage-provider.md  # Provider setup guide
-```
+[Provider API](docs/provider-api.md) · [Run a storage provider](docs/remote-storage-provider.md) · [Test the extension](docs/ux-refresh.md#verification) · [Verify a release](docs/releasing.md)
 
-### Provider API
-
-Integrate Yours Wallet into your dApp: **[Provider API Documentation](docs/provider-api.md)**
-
-Covers connection, sending BSV, ordinals, tokens, MNEE, identity, locks, message signing, and marketplace operations. Working example app: [test-1sat-sdk](https://github.com/b-open-io/1sat-sdk/tree/master/test-1sat-sdk)
-
-### Releases
-
-Releases are built by GitHub Actions, never on a developer machine. Every tagged version ships as a reproducible zip with per-file checksums and a signed provenance attestation, so anyone can confirm that what is on the Chrome Web Store matches this source. See **[Releasing](docs/releasing.md)** for how to cut a release and how to verify one.
-
-### Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
-
-## Issues, Features, and PRs
-
-Found a bug or want a feature? Fix it yourself with the help of an AI agent.
-
-The **[Contributing with Agents](docs/contributing-with-agents.md)** guide gives AI coding assistants (Claude Code, Cursor, Copilot, etc.) the full context they need to understand the codebase, make changes, and submit a PR. Point your agent at that doc and describe what you want — it has the architecture, conventions, key files, and common patterns.
-
-```
-# Example: have your agent fix an issue
-"Read docs/contributing-with-agents.md, then fix issue #123"
-```
-
-Or [create an issue](https://github.com/yours-org/yours-wallet/issues) and the team will get to it.
-
-## Contact
-
-- [@yoursxbt on X](https://twitter.com/yoursxbt)
-- [Discord](https://discord.gg/qHs6hTkmsf)
-
-## License
-
-[MIT License](https://opensource.org/licenses/MIT)
+[Contributing](CONTRIBUTING.md) · [Working with coding agents](docs/contributing-with-agents.md) · [Upstream issues](https://github.com/yours-org/yours-wallet/issues) · [@yoursxbt](https://x.com/yoursxbt) · [Discord](https://discord.gg/qHs6hTkmsf) · [MIT license](LICENSE.md)

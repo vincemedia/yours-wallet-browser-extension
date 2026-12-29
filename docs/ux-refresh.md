@@ -1,10 +1,33 @@
-# Collector interface
+# A first look at Yours Wallet
 
-Load the unpacked `build` directory in Chrome. Use a separate profile and disposable testnet accounts for testing. The toolbar opens a popup by default. Choose **Wallet view → Open in side panel** to keep the wallet beside the current tab. Chrome remembers the choice for that window until you choose **Switch to popup** or close the window. **Open wallet in a tab** remains available from both views. Each view starts a new screen session. Unsaved forms and Demo progress stay in the original view.
+## Open your first pack
 
-## First run and Demo
+Flexfolio starts with **127 collectibles and three unopened packs**. Here’s what happens when you open one in Demo.
 
-A fresh installation opens a labelled Demo with sample holdings. **Set up wallet** discards the session and opens the wallet setup screen. **Try the demo** starts over, including the three unopened packs. An unlocked wallet can open Demo from the active deck tab and return with **Back to wallet**.
+<table>
+<tr>
+<th width="50%">Tear the wrapper</th>
+<th width="50%">Inspect the card</th>
+</tr>
+<tr>
+<td align="center"><a href="images/open-a-pack.gif"><img src="images/open-a-pack.gif" width="280" alt="Five-second Demo recording of a sealed pack opening to reveal Twetch number 58."></a></td>
+<td align="center"><a href="images/twetch-58.png"><img src="images/twetch-58.png" width="280" alt="The Twetch number 58 detail screen reads In your collection and Held by You."></a></td>
+</tr>
+</table>
+
+[Load the extension in Chrome](../README.md#try-the-demo-in-chrome), then follow along in **Demo**. If you already have an unlocked wallet, open the tab with your account name and choose **Try the demo**.
+
+1. Choose **Collection** in the bottom bar. The **3 packs** row sits above the album.
+2. Choose **3 packs** and then **Tear it open**. The first pack reveals **Twetch #58**.
+3. Choose **Inspect**. The card now says **Held by You**. Return to **Collection** to find 128 collectibles and two unopened packs.
+
+The cards, prices and trades in this example are simulated. To reset a fresh install’s Demo, choose **Set up wallet** and then **Try the demo**. If you opened Demo from an existing account, choose **Back to wallet**.
+
+## Use the popup or side panel
+
+The toolbar opens a popup by default. Choose **Wallet view → Open in side panel** to keep the wallet beside the current tab. Chrome remembers the choice for that window until you choose **Switch to popup** or close the window. **Open wallet in a tab** is available from both views. Each view starts a new session. Unsaved forms and Demo progress stay in the original view.
+
+## How Demo works
 
 Chrome loads `demo.html` in a manifest sandbox. Its in-memory state, sample backup words, balances, activity and trades are discarded when the iframe closes. Demo QR codes are for demonstration only. Local demo links open a fresh session in the same Chrome profile. Use the downloadable showcase card for sharing elsewhere. External sites have copyable links because the sandbox cannot open tabs. To print a card or binder, save the self-contained HTML sheet, open it in a browser and choose Print. Demo backup sheets contain sample data only. The parent owns the exit control. The sandbox has no extension storage access or signing bridge.
 
@@ -20,7 +43,7 @@ Chrome loads `demo.html` in a manifest sandbox. Its in-memory state, sample back
 
 ## Verification
 
-Use the Node version in `.nvmrc` and Bun.
+Use the versions in [`.nvmrc`](../.nvmrc) and [`.bun-version`](../.bun-version). For manual tests, use a separate Chrome profile and disposable Testnet accounts. After changing code, run `bun run build` and reload the extension in `chrome://extensions`.
 
 ```sh
 bun install --frozen-lockfile
