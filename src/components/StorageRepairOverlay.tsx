@@ -107,6 +107,9 @@ export const StorageRepairOverlay = () => {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Wallet sync repair"
           className="flex flex-col items-center justify-center w-full h-full z-[1000] absolute px-6"
           style={{ backgroundColor: theme.color.global.walletBackground }}
         >

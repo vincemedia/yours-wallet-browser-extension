@@ -12,6 +12,7 @@ export const SyncingBlocks = () => {
     <Show when={showSyncPage}>
       {percentCompleted !== 100 && (
         <div
+          aria-busy="true"
           className="flex flex-col items-center justify-center w-full h-full z-[1000] absolute"
           style={{ backgroundColor: theme.color.global.walletBackground }}
         >

@@ -168,6 +168,10 @@ try {
         window.aborted = message.params.reference;
         return args[0]({ success: true, data: { aborted: true } });
       }
+      if (message.action === 'signAction' && message.params?.reference === 'fixture' && window.mockPayment) {
+        window.mockPayment = false;
+        return args[0]({ success: true, data: { txid: 'a'.repeat(64), tx: window.draft.signableTransaction.tx } });
+      }
       if (['createAction', 'signAction'].includes(message.action)) {
         window.spends++;
         throw Error('Unexpected transaction');
@@ -360,6 +364,45 @@ try {
   await wallet.waitForFunction(() => window.aborted === 'fixture');
   assert.equal(await wallet.evaluate(() => window.spends), 0);
   console.log('Recipient switching, edited MAX, verified fees and cancelling without a signature passed');
+  await wallet.waitForSelector('[role=dialog]', { hidden: true });
+  assert.equal(await wallet.evaluate(() => localStorage.getItem('yours.rating.shown')), null);
+  await wallet.evaluate(() => {
+    window.mockPayment = true;
+  });
+  await tap('Send 0.25 BSV');
+  await tap('Check fee');
+  await wallet.waitForFunction(() => document.body.innerText.includes('Total debit'));
+  await tap('Send');
+  await wallet.waitForFunction(() => document.body.innerText.includes('Transaction Successful!'));
+  assert.equal(await wallet.$('[data-slot=drawer-content]'), null, 'Receipt obscured by rating');
+  const sheet = '[data-slot=drawer-content]';
+  const review = sheet + ' a[href*="chromewebstore.google.com"]';
+  const waitForRating = async () => {
+    await wallet.waitForFunction(() => document.body.innerText.includes('Do you enjoy the app?'));
+    await wallet.waitForFunction(() => document.activeElement?.ariaLabel === 'Close');
+    await wallet.$eval('[data-slot=drawer-content]', async (el) => {
+      await Promise.allSettled(el.getAnimations().map((a) => a.finished));
+      if (el.scrollWidth > el.clientWidth) throw Error('Rating options overflow the wallet');
+    });
+  };
+  await waitForRating();
+  await tap('Yes');
+  await wallet.waitForSelector(review);
+  const reviewUrl = 'https://chromewebstore.google.com/detail/yours-wallet/mlbnicldlpdimbjdcncnklfempedeipj/reviews';
+  assert.equal(await wallet.$eval(review, (el) => el.href), reviewUrl);
+  assert.equal(await wallet.$eval(review, (el) => el.target), '_blank');
+  await tap('Not now');
+  await wallet.waitForSelector(sheet, { hidden: true });
+  await wallet.click('[aria-label=Settings]');
+  await tap('Rate this app\nReview Yours on the Chrome Web Store');
+  await waitForRating();
+  await tap('No');
+  await wallet.waitForSelector(sheet + ' a[href*="discord.gg"]');
+  assert.equal(await wallet.$eval(review, (el) => el.href), reviewUrl);
+  await wallet.keyboard.press('Escape');
+  await wallet.waitForFunction(() => document.activeElement?.innerText?.startsWith('Rate this app'));
+  assert.equal(await wallet.evaluate(() => window.spends), 0);
+  console.log('Simulated payment, rating, manual reopening, support and focus return passed');
   await wallet.evaluate(() => sessionStorage.setItem('fixtureDeck', 'Second'));
   await Promise.all([
     wallet.waitForNavigation({ waitUntil: 'domcontentloaded' }),

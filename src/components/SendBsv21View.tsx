@@ -1,3 +1,4 @@
+import { useRatingPrompt } from './RatingPrompt';
 import { WalletBackHeader } from './WalletSection';
 import { validDestination } from '../utils/recipients';
 import { useEffect, useRef, useState } from 'react';
@@ -63,6 +64,7 @@ const newRecipient = (): Bsv21Recipient => ({
 export const SendBsv21View = ({ token, onBack }: SendBsv21ViewProps) => {
   const { apiContext } = useServiceContext();
   const { theme } = useTheme();
+  const requestRating = useRatingPrompt();
   const { addSnackbar } = useSnackbar();
   const getTokenName = (b: { sym?: string }): string => b.sym || 'Null';
   const [recipients, setRecipients] = useState<Bsv21Recipient[]>([newRecipient()]);
@@ -268,6 +270,7 @@ export const SendBsv21View = ({ token, onBack }: SendBsv21ViewProps) => {
     sentAtomicRef.current = total;
     setSuccessTxId(sendRes.txid);
     addSnackbar('Tokens Sent!', 'success');
+    requestRating('payment');
   };
 
   const openOverlayPrompt = async (

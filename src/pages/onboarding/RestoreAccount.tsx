@@ -21,6 +21,7 @@ import { useBottomMenu } from '../../hooks/useBottomMenu';
 import { useSnackbar } from '../../hooks/useSnackbar';
 import { useTheme } from '../../hooks/useTheme';
 import { sleep } from '../../utils/sleep';
+import { ratingAfterImport } from '../../utils/rating';
 import { useServiceContext } from '../../hooks/useServiceContext';
 import { SupportedWalletImports } from '../../services/types/keys.types';
 import { SettingsPage } from '../Settings';
@@ -658,6 +659,7 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
           type="primary"
           label="Enter"
           onClick={() => {
+            ratingAfterImport();
             window.location.reload();
           }}
         />

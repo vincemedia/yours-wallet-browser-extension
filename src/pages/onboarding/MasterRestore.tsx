@@ -7,6 +7,7 @@ import { PageLoader } from '../../components/PageLoader';
 import { Show } from '../../components/Show';
 import { useSnackbar } from '../../hooks/useSnackbar';
 import { useTheme } from '../../hooks/useTheme';
+import { ratingAfterImport } from '../../utils/rating';
 import { useServiceContext } from '../../hooks/useServiceContext';
 import { restoreMasterFromZip } from '../../utils/masterImporter';
 import { useNavigate } from 'react-router-dom';
@@ -72,6 +73,7 @@ export const MasterRestore = () => {
       setPasswordError(false);
       await restoreMasterFromZip(chromeStorageService, handleProgress, selectedFile, password);
       addSnackbar('Wallet restored successfully!', 'success');
+      ratingAfterImport();
       window.location.reload();
     } catch (error) {
       console.error('Error restoring from ZIP file', error);

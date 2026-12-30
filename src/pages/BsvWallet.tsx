@@ -1,3 +1,4 @@
+import { useRatingPrompt } from '../components/RatingPrompt';
 import { WalletBackHeader } from '../components/WalletSection';
 import { AnimatedNumber } from '@/components/animated-number';
 import { reviewedWallet, type PaymentCost } from '../utils/reviewedPayment';
@@ -100,6 +101,7 @@ export const BsvWallet = () => {
   urlParams.delete('reload');
   const [pageState, setPageState] = useState<PageState>(query === 'receive' ? 'receive' : 'main');
   const [sendSource, setSendSource] = useState<PageState>('main');
+  const requestRating = useRatingPrompt();
   const { addSnackbar } = useSnackbar();
   const { chromeStorageService, apiContext, keysService } = useServiceContext();
   const { profile: identityProfile } = useIdentity(apiContext, chromeStorageService);
@@ -772,6 +774,7 @@ export const BsvWallet = () => {
           setMneeHistoryRefreshKey((k) => k + 1);
           setPageState('main');
           addSnackbar('Transaction Successful!', 'success');
+          if (res.txid) requestRating('payment');
         } catch (error: unknown) {
           console.error('MNEE transfer error:', error);
           const errorMessage = error instanceof Error ? error.message : String(error);
@@ -921,6 +924,7 @@ export const BsvWallet = () => {
           setBsvHistoryRefreshKey((k) => k + 1);
           setPageState('main');
           addSnackbar('Transaction Successful!', 'success');
+          requestRating('payment');
         } catch {
           addSnackbar('Could not confirm payment. Check history before retrying.', 'error');
         } finally {

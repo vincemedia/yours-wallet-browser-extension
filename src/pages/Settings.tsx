@@ -1,3 +1,4 @@
+import { useRatingPrompt } from '../components/RatingPrompt';
 import { Moon, Sun } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -26,6 +27,7 @@ import {
   Minus,
   Usb,
   LifeBuoy,
+  Star,
   Wrench,
 } from 'lucide-react';
 import { FaDiscord } from 'react-icons/fa';
@@ -216,6 +218,7 @@ const buildInfo = `v${manifestVersion} · ${__BUILD_COMMIT__}`;
 
 export const Settings = () => {
   const { theme, light, toggleLight } = useTheme();
+  const requestRating = useRatingPrompt();
   const { addSnackbar } = useSnackbar();
   const { record: repairRecord, outcome: repairOutcome, runRepair } = useStorageRepair();
   const { query, handleSelect, selectionVersion, selected } = useBottomMenu();
@@ -959,6 +962,12 @@ export const Settings = () => {
 
       {/* Help section */}
       <Section title="Help">
+        <SettingRow
+          icon={<Star size={16} />}
+          label="Rate this app"
+          description="Review Yours on the Chrome Web Store"
+          onClick={() => requestRating('settings')}
+        />
         <SettingRow
           icon={<LifeBuoy size={16} />}
           label="Troubleshooting"

@@ -10,6 +10,7 @@ import { useBottomMenu } from '../../hooks/useBottomMenu';
 import { useSnackbar } from '../../hooks/useSnackbar';
 import { useTheme } from '../../hooks/useTheme';
 import { sleep } from '../../utils/sleep';
+import { ratingAfterImport } from '../../utils/rating';
 import { useServiceContext } from '../../hooks/useServiceContext';
 import { WifKeys } from '../../services/types/keys.types';
 import { useNavigate } from 'react-router-dom';
@@ -332,6 +333,7 @@ export const ImportAccount = ({ onNavigateBack, newWallet = false }: ImportAccou
           type="primary"
           label="Enter"
           onClick={() => {
+            ratingAfterImport();
             window.location.reload();
           }}
         />

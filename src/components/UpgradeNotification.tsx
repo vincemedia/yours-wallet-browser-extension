@@ -17,6 +17,9 @@ export const UpgradeNotification = ({ onDismiss }: UpgradeNotificationProps) => 
       animate={{ y: 0, opacity: 1 }}
       exit={{ y: '100%', opacity: 0 }}
       transition={{ type: 'spring', stiffness: 280, damping: 32 }}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Wallet upgrade"
       className="flex flex-col items-center justify-center w-full h-full absolute z-[1000]"
       style={{ backgroundColor: theme.color.global.walletBackground }}
     >

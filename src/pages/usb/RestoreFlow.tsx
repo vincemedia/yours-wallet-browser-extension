@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
+import { ratingAfterImport } from '../../utils/rating';
 import { useServiceContext } from '../../hooks/useServiceContext';
 import { driveHasUsbBackup, readUsbBackup } from '../../services/usbBackup';
 import { saveHandle } from '../../services/UsbKey.service';
@@ -80,6 +81,7 @@ export const RestoreFlow = () => {
     // This drive is now a registered key on this computer too.
     await saveHandle(payload.usb.stickId, drive);
     setPartial(partialAccounts);
+    ratingAfterImport();
     setStep(2);
     return null;
   };

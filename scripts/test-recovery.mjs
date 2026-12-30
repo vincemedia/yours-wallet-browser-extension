@@ -79,7 +79,14 @@ async function walkthrough(backup) {
     if (backup) assert.ok(identity === backup.identity, 'Restored a different identity');
     await click('Enter');
     await page.waitForSelector('nav [aria-current][aria-label=Collection]', { timeout: 30000 });
+    const prompt = '[data-slot=drawer-content][data-state=open]';
     if (backup) {
+      await page.waitForSelector(prompt, { timeout: 8000 });
+      assert.match(await page.$eval(prompt, (el) => el.innerText), /Do you enjoy the app/);
+      await page.waitForFunction(() => document.activeElement?.ariaLabel === 'Close');
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('[data-slot=drawer-content]', { hidden: true });
+      await page.waitForFunction(() => document.activeElement?.ariaLabel === 'Collection');
       await page.click('[aria-label="Lock wallet"]');
       await page.waitForSelector('input[type=password]');
       await page.type('input[type=password]', randomUUID());
@@ -91,6 +98,8 @@ async function walkthrough(backup) {
       await click('Unlock');
       await page.waitForSelector('nav [aria-current][aria-label=Collection]', { timeout: 60000 });
     }
+    await new Promise((resolve) => setTimeout(resolve, 1800));
+    assert.equal(await page.$(prompt), null, 'Creation or unlocking should not request a rating');
     console.log(backup ? 'Testnet recovery matched the original account' : 'Testnet creation passed');
     return { words, identity };
   } finally {

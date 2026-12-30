@@ -1,3 +1,4 @@
+import { useRatingPrompt } from '../components/RatingPrompt';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -98,6 +99,7 @@ const AmountChip = ({ label, active, onClick }: { label: string; active: boolean
 
 export const AppsAndTools = () => {
   const { theme } = useTheme();
+  const requestRating = useRatingPrompt();
   const { addSnackbar } = useSnackbar();
   const navigate = useNavigate();
   const menuContext = useBottomMenu();
@@ -192,6 +194,7 @@ export const AppsAndTools = () => {
       });
       if (result.txid) {
         setPage('sponsor-thanks');
+        if (!result.error) requestRating('payment');
       } else {
         addSnackbar(result.error || 'Transaction failed', 'error');
       }
