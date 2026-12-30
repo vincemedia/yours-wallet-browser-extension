@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { reviewImport, previewAddresses } from '../../utils/walletImport';
+import { reviewImport, previewAddresses, mobileIdentityPath } from '../../utils/walletImport';
 import { chainOf } from '../../utils/constants';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -78,13 +78,14 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
     if (isExpertImport) resetPaths();
     setIsExpertImport(!isExpertImport);
   };
+  const [mobileSlot, setMobileSlot] = useState('0');
   const [preview, setPreview] = useState<ReturnType<typeof reviewImport>['publicKeys']>();
   const check = (text: string) => {
     try {
       const result = reviewImport(text, importWallet, {
         payment: walletDerivation ?? undefined,
         ordinal: ordDerivation ?? undefined,
-        identity: identityDerivation ?? undefined,
+        identity: importWallet === 'mobile' ? mobileIdentityPath(mobileSlot) : (identityDerivation ?? undefined),
       });
       setRevealed(false);
       setSeedWords(result.mnemonic);
@@ -180,6 +181,7 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
     setPreview(undefined);
     setIsExpertImport(false);
     setSeedWords('');
+    setMobileSlot('0');
     setImportWallet(wallet);
     if (wallet === 'wif') {
       newWallet ? navigate('/import-wallet') : onNavigateBack('import-wif');
@@ -199,6 +201,7 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
   };
 
   const getRestoreTitle = () => {
+    if (importWallet === 'mobile') return 'Restore a mobile identity';
     return importWallet === 'yours'
       ? `Restore ${theme.settings.walletName} wallet`
       : importWallet === 'panda'
@@ -211,6 +214,8 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
   };
 
   const getRestoreDescription = () => {
+    if (importWallet === 'mobile')
+      return 'For a phrase created in the mobile app. Your signing identity follows the original deck. Payments and collectibles in local mobile storage still need to be moved from the phone.';
     return importWallet
       ? importWallet === 'yours'
         ? 'Enter your Yours or Panda recovery phrase or open a Yours JSON backup.'
@@ -238,6 +243,11 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
           <img src={yoursWhiteLogo} alt="Yours" style={{ width: '1rem', height: 'auto' }} />
         </div>
       ),
+    },
+    {
+      id: 'mobile',
+      label: 'Yours mobile',
+      logo: <img src="/brand/icon-512.png" alt="" className="size-9 rounded-xl" />,
     },
     {
       id: 'relayx',
@@ -300,11 +310,11 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
         aria-label="Back"
         onClick={onClick}
         className="flex h-8 w-8 items-center justify-center rounded-lg flex-shrink-0 border-0 outline-none cursor-pointer"
-        style={{ background: '#17191E' }}
+        style={{ background: row }}
       >
-        <ArrowLeft size={16} style={{ color: '#FFFFFF' }} />
+        <ArrowLeft size={16} style={{ color: contrast }} />
       </motion.button>
-      <span className="text-base font-bold" style={{ color: '#FFFFFF' }}>
+      <span className="text-base font-bold" style={{ color: contrast }}>
         {title}
       </span>
     </div>
@@ -319,11 +329,11 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
           aria-label="Back"
           onClick={onBack}
           className="flex h-8 w-8 items-center justify-center rounded-lg flex-shrink-0 border-0 outline-none cursor-pointer"
-          style={{ background: '#17191E' }}
+          style={{ background: row }}
         >
-          <ArrowLeft size={16} style={{ color: '#FFFFFF' }} />
+          <ArrowLeft size={16} style={{ color: contrast }} />
         </motion.button>
-        <span className="text-base font-bold" style={{ color: '#FFFFFF' }}>
+        <span className="text-base font-bold" style={{ color: contrast }}>
           {title}
         </span>
       </div>
@@ -356,6 +366,10 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
       />
       <p className="text-xs mb-4 text-center px-4" style={{ color: gray }}>
         Where did you create your wallet? The same words can open different addresses.
+      </p>
+      <p className="mx-3 mb-4 rounded-2xl bg-surface p-3 text-sm text-foreground">
+        Choose Yours for extension or Panda words and JSON files, even if you later used them on a phone. Choose Yours
+        mobile for words created on your phone. A private key usually starts with K, L or 5 on Mainnet.
       </p>
 
       <div className="w-full flex flex-col gap-2.5 mb-3">
@@ -441,6 +455,25 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
           </button>
         </div>
 
+        {importWallet === 'mobile' && (
+          <label className="block rounded-2xl bg-surface p-3 text-sm">
+            Original mobile deck index
+            <input
+              className="my-2 block w-full rounded-xl bg-surface-raised p-3"
+              inputMode="numeric"
+              maxLength={10}
+              value={mobileSlot}
+              onChange={(e) => {
+                setMobileSlot(e.target.value);
+                setPreview(undefined);
+              }}
+            />
+            <span className="text-xs text-muted-foreground">
+              Keep 0 for your first deck or an independent phrase. For a shared deck, check its index on the phone’s
+              backup screen.
+            </span>
+          </label>
+        )}
         <Show when={isExpertImport}>
           <Input
             theme={theme}

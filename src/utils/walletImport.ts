@@ -11,12 +11,20 @@ import {
 import type { SupportedWalletImports } from '../services/types/keys.types';
 
 type Paths = { payment: string; ordinal: string; identity: string };
+// A mobile root and each independent recovery phrase use slot zero.
+// Shared decks keep their original, zero-based slot even after reordering.
+export function mobileIdentityPath(index: string) {
+  if (!/^(0|[1-9]\d{0,9})$/.test(index) || Number(index) >= 2 ** 31) throw Error('Invalid mobile deck index');
+  return "m/0'/" + index + "'";
+}
+
 export function importPaths(kind?: SupportedWalletImports, overrides: Partial<Paths> = {}): Paths {
   const paths = {
     payment: kind === 'twetch' ? DEFAULT_TWETCH_WALLET_PATH : overrides.payment || DEFAULT_WALLET_PATH,
     ordinal: kind === 'relayx' ? DEFAULT_RELAYX_ORD_PATH : overrides.ordinal || DEFAULT_ORD_PATH,
-    identity: overrides.identity || DEFAULT_IDENTITY_PATH,
+    identity: overrides.identity || (kind === 'mobile' ? mobileIdentityPath('0') : DEFAULT_IDENTITY_PATH),
   };
+  if (kind === 'mobile' && !/^m\/0'\/\d+'$/.test(paths.identity)) throw Error('Invalid mobile identity');
   for (const path of Object.values(paths)) {
     if (
       typeof path !== 'string' ||

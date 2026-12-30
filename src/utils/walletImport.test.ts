@@ -1,6 +1,6 @@
 import { test, expect } from 'bun:test';
 import { getKeys } from './keys';
-import { previewAddresses, reviewImport } from './walletImport';
+import { previewAddresses, reviewImport, mobileIdentityPath } from './walletImport';
 
 // Published BIP39 test vector. Never use for funds.
 const words = 'abandon '.repeat(11) + 'about';
@@ -44,4 +44,13 @@ test('other wallet, RelayX and Twetch have the reviewed paths', () => {
   expect(reviewImport(words, 'twetch').paths.payment).toBe('m/0/0');
   expect(reviewImport(words, 'other', { ordinal: 'm' }).paths.ordinal).toBe('m');
   expect(() => reviewImport(words, 'other', { identity: 'm/3x' })).toThrow();
+});
+
+test('mobile identity uses the original slot without changing the extension default', () => {
+  const primary = reviewImport(words, 'mobile');
+  expect(primary.publicKeys.identity).toBe(getKeys(words, null, null, "m/0'/0'").identityPubKey);
+  expect(primary.publicKeys.identity).not.toBe(reviewImport(words, 'yours').publicKeys.identity);
+  const shared = reviewImport(words, 'mobile', { identity: mobileIdentityPath('3') });
+  expect(shared.publicKeys.identity).toBe(getKeys(words, null, null, "m/0'/3'").identityPubKey);
+  for (const slot of ['', '01', '-1', '1.5', '2147483648']) expect(() => mobileIdentityPath(slot)).toThrow();
 });
