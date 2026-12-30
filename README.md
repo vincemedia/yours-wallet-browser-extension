@@ -24,13 +24,15 @@ A fresh install opens in **Demo**. Try the controls with sample balances and col
 - **Catalog** shows public 1Sat Ordinals listings and completed sales on Mainnet. You can [cancel an existing listing](docs/ordlock-listing-disable.md) in Collection. New listings are disabled.
 - **Apps** replaces Demo’s **Community** tab in the live wallet. Review connected sites, revoke permissions or open tools such as the transaction decoder.
 
-Use the toolbar popup for a quick payment, or choose **Wallet view → Open in side panel** to keep Yours beside the site you’re using.
+Use the toolbar popup for a quick payment. Under **Wallet view**, choose **Open wallet in a tab** or, where available, **Open in side panel**.
 
 ## Install the extension
 
-For the version shown here, build [`ux-refresh`](https://github.com/vincemedia/yours-wallet-browser-extension/tree/ux-refresh) from this fork. The [Chrome Web Store listing](https://chromewebstore.google.com/detail/yours-wallet/mlbnicldlpdimbjdcncnklfempedeipj) is for the [upstream Yours Wallet](https://github.com/yours-org/yours-wallet).
+To try the version in the film, **sideload [`ux-refresh`](https://github.com/vincemedia/yours-wallet-browser-extension/tree/ux-refresh)** in a desktop browser. This means loading the extension from a folder on your computer. The [Chrome Web Store listing](https://chromewebstore.google.com/detail/yours-wallet/mlbnicldlpdimbjdcncnklfempedeipj) is for the [upstream Yours Wallet](https://github.com/yours-org/yours-wallet).
 
-Use [Node.js 24.22.1](.nvmrc) and [Bun 1.2.10](.bun-version) for this build.
+### 1. Build the extension
+
+Install [Git](https://git-scm.com/downloads), [Node.js 24.22.1](https://nodejs.org/dist/v24.22.1/) and [Bun 1.2.10](https://github.com/oven-sh/bun/releases/tag/bun-v1.2.10). Open a terminal in a folder you plan to keep and run the following commands.
 
 ```sh
 git clone --branch ux-refresh --single-branch https://github.com/vincemedia/yours-wallet-browser-extension.git
@@ -40,9 +42,30 @@ bun run build
 bun run verify:build
 ```
 
-1. In a separate Chrome profile, open `chrome://extensions` and enable **Developer mode**. Running two copies of Yours in one profile can cause duplicate prompts.
-2. Choose **Load unpacked** and select the generated `build/` folder.
-3. Open Yours from the Chrome toolbar. Choose **Set up wallet** to create a wallet or bring an existing one into Yours.
+Wait for **`build/ verified`**. The folder to load is **`yours-wallet-browser-extension/build/`**. It contains `manifest.json`, `background.js` and `index.html` together. GitHub’s **Download ZIP** contains source code and still requires a build.
+
+### 2. Open your browser’s extensions page
+
+Use a separate browser profile to avoid duplicate prompts from another copy of Yours. Copy the address for your browser into the address bar and press Enter.
+
+| Desktop browser                                                                                                     | Address                |
+| ------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| [Google Chrome](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world) or Chromium          | `chrome://extensions`  |
+| [Microsoft Edge](https://learn.microsoft.com/en-us/microsoft-edge/extensions/getting-started/extension-sideloading) | `edge://extensions`    |
+| [Brave](https://brave.com/learn/using-chrome-extensions-in-brave/)                                                  | `brave://extensions`   |
+| [Vivaldi](https://help.vivaldi.com/desktop/appearance-customization/extensions/)                                    | `vivaldi://extensions` |
+| [Opera](https://help.opera.com/en/extensions/testing/)                                                              | `opera:extensions`     |
+
+### 3. Load Yours and check that it works
+
+1. Turn on **Developer mode**. Choose **Load unpacked** (in Opera, **Load unpacked extension**).
+2. Select the **`build/` folder** itself. Avoid choosing the repository root or the `public/` folder. If the browser reports a missing manifest, check that you selected the folder containing all three files above.
+3. Find **Yours Wallet** on the extensions page and make sure it’s enabled. Open it from the browser’s extensions menu. Pin it to the toolbar if you like.
+4. A fresh install opens in **Demo** with sample data. Try **Cash** or **Collection**, then choose **Set up wallet** to [create a wallet](#create-a-wallet) or [import keys](#import-keys).
+
+We checked Demo and the setup screen in Chrome for Testing, Brave and Vivaldi. The instructions for Edge, Opera and standalone Chromium are untested. Browser features such as the side panel can vary.
+
+**Updating an unpacked copy** — Keep the folder in place. From the repository directory, run `git pull --ff-only`, then repeat the three Bun commands above. After verification, click **Reload** on the existing Yours Wallet entry and refresh any connected tabs.
 
 **Mainnet is the default.** The tour uses disposable Testnet accounts. For an existing wallet, match its original network.
 
