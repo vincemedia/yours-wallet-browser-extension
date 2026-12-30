@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { validateMnemonic } from 'bip39';
+import { reviewImport, previewAddresses } from '../../utils/walletImport';
+import { chainOf } from '../../utils/constants';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, CheckCircle, ChevronRight, Upload, Usb } from 'lucide-react';
+import { ArrowLeft, CheckCircle, ChevronRight, Eye, EyeOff, Upload, Usb } from 'lucide-react';
 import { isUsbSupported, openUsbWindow } from '../../services/UsbKey.service';
 import relayXLogo from '../../assets/relayx.svg';
 import twetchLogo from '../../assets/twetch.svg';
@@ -26,7 +27,6 @@ import { SettingsPage } from '../Settings';
 import { AccountConflict } from '../../services/Keys.service';
 import { NetworkChoice } from '../../components/NetworkChoice';
 import { NetWork } from '../../services/types/provider.types';
-import { YoursIcon } from '../../components/YoursIcon';
 import { saveAccountDataToChromeStorage } from '../../utils/chromeStorageHelpers';
 
 export type RestoreAccountProps = {
@@ -46,6 +46,7 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
   const [password, setPassword] = useState('');
   const [passwordConfirm, setPasswordConfirm] = useState('');
   const [step, setStep] = useState(1);
+  const [revealed, setRevealed] = useState(false);
   const [seedWords, setSeedWords] = useState<string>('');
   const { addSnackbar } = useSnackbar();
   const { hideMenu, showMenu } = useBottomMenu();
@@ -77,45 +78,45 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
     if (isExpertImport) resetPaths();
     setIsExpertImport(!isExpertImport);
   };
-  const acceptPhrase = (value: unknown) => {
-    const normalized = typeof value === 'string' ? value.trim().toLowerCase().split(/\s+/).join(' ') : '';
-    if (!validateMnemonic(normalized)) {
-      addSnackbar('Check your recovery words and their order.', 'error');
-      return false;
+  const [preview, setPreview] = useState<ReturnType<typeof reviewImport>['publicKeys']>();
+  const check = (text: string) => {
+    try {
+      const result = reviewImport(text, importWallet, {
+        payment: walletDerivation ?? undefined,
+        ordinal: ordDerivation ?? undefined,
+        identity: identityDerivation ?? undefined,
+      });
+      setRevealed(false);
+      setSeedWords(result.mnemonic);
+      setPreview(result.publicKeys);
+      setWalletDerivation(result.paths.payment);
+      setOrdDerivation(result.paths.ordinal);
+      setIdentityDerivation(result.paths.identity);
+      setStep(3);
+    } catch {
+      addSnackbar(
+        text.trim().startsWith('{')
+          ? 'Check that your JSON contains matching recovery words, paths and keys.'
+          : 'Check your recovery words, their order and the derivation paths.',
+        'error',
+      );
     }
-    setSeedWords(normalized);
-    return true;
   };
 
-  const handleYoursJsonUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleYoursJsonUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (!file || file.type !== 'application/json') {
-      addSnackbar('Please upload a JSON file.', 'error');
+    event.target.value = '';
+    if (!file || file.size > 32768) {
+      addSnackbar('Choose a Yours JSON backup up to 32 KB.', 'error');
       return;
     }
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const text = e.target?.result as string;
-      try {
-        const jsonData = JSON.parse(text);
-        if (!jsonData.mnemonic) {
-          addSnackbar('No seed phrase found in file.', 'error');
-          return;
-        }
-        if (!acceptPhrase(jsonData.mnemonic)) return;
-        resetPaths();
-        setImportWallet('yours');
-        setIsExpertImport(false);
-        if (jsonData.payDerivationPath) setWalletDerivation(jsonData.payDerivationPath);
-        if (jsonData.ordDerivationPath) setOrdDerivation(jsonData.ordDerivationPath);
-        if (jsonData.identityDerivationPath) setIdentityDerivation(jsonData.identityDerivationPath);
-        setStep(3);
-      } catch {
-        addSnackbar('Error parsing JSON file!', 'error');
-      }
-    };
-    reader.readAsText(file);
-    event.target.value = '';
+    try {
+      const text = await file.text();
+      if (!text.trim().startsWith('{')) throw Error();
+      check(text);
+    } catch {
+      addSnackbar('Could not read the Yours JSON backup.', 'error');
+    }
   };
 
   const handleRestore = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -155,6 +156,10 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
       await chromeStorageService.switchAccount(keys.identityAddress);
       await saveAccountDataToChromeStorage(chromeStorageService, accountName, iconURL);
 
+      setSeedWords('');
+      setPassword('');
+      setPasswordConfirm('');
+      setPreview(undefined);
       setStep(4);
     } catch (error) {
       if (error instanceof AccountConflict) {
@@ -169,6 +174,10 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
 
   const handleWalletSelection = (wallet?: SupportedWalletImports) => {
     resetPaths();
+    setRevealed(false);
+    setPassword('');
+    setPasswordConfirm('');
+    setPreview(undefined);
     setIsExpertImport(false);
     setSeedWords('');
     setImportWallet(wallet);
@@ -203,12 +212,13 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
 
   const getRestoreDescription = () => {
     return importWallet
-      ? 'Enter your seed phrase'
+      ? importWallet === 'yours'
+        ? 'Enter your Yours or Panda recovery phrase or open a Yours JSON backup.'
+        : 'Enter your recovery phrase.'
       : 'Enter a seed phrase and use custom derivation paths to import a wallet from anywhere!';
   };
 
   const accentLeft = theme.color.component.primaryButtonLeftGradient;
-  const accentRight = theme.color.component.primaryButtonRightGradient;
   const contrast = theme.color.global.contrast;
   const gray = theme.color.global.gray;
   const row = theme.color.global.row;
@@ -381,21 +391,30 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
-          if (acceptPhrase(seedWords)) setStep(3);
+          check(seedWords);
         }}
         className="flex flex-col items-center w-full"
       >
         <div className="w-[87%] mb-2">
           <textarea
-            placeholder="Enter secret recovery words"
+            placeholder="Enter your recovery phrase"
             value={seedWords}
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
-            onChange={(e) => setSeedWords(e.target.value)}
+            aria-label="Recovery phrase or backup"
+            onChange={(e) => {
+              // A new phrase must not silently reuse paths from an earlier JSON file.
+              if (!isExpertImport && preview) {
+                resetPaths();
+                setPreview(undefined);
+              }
+              setSeedWords(e.target.value);
+            }}
             rows={isExpertImport ? 3 : 4}
             className="w-full rounded-xl border text-sm outline-none resize-none px-4 py-3 transition-all duration-200"
             style={{
+              ...{ WebkitTextSecurity: revealed ? 'none' : 'disc' },
               backgroundColor: row,
               borderColor: gray + '40',
               color: contrast,
@@ -410,12 +429,22 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
               e.currentTarget.style.boxShadow = 'none';
             }}
           />
+          <button
+            type="button"
+            onClick={() => setRevealed((value) => !value)}
+            aria-pressed={revealed}
+            className="flex items-center gap-2 text-xs py-2"
+            style={{ color: contrast }}
+          >
+            {revealed ? <EyeOff size={16} /> : <Eye size={16} />}
+            {revealed ? 'Hide recovery words' : 'Show recovery words'}
+          </button>
         </div>
 
         <Show when={isExpertImport}>
           <Input
             theme={theme}
-            placeholder="Wallet Derivation ex. m/44'/236'/0'/0/0"
+            placeholder="Payment path · m/44'/236'/0'/1/0"
             type="text"
             value={walletDerivation ?? ''}
             onChange={(e) => setWalletDerivation(e.target.value)}
@@ -452,39 +481,67 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
           Make sure you are in a safe place and no one is watching.
         </p>
 
-        <Button theme={theme} type="primary" label="Next" isSubmit />
+        <Button theme={theme} type="primary" label="Check addresses" isSubmit />
       </form>
 
-      {/* Yours JSON upload — extracts seed and derivation paths from key backup */}
-      <motion.button
-        whileHover={{ scale: 1.02 }}
-        whileTap={{ scale: 0.97 }}
-        transition={{ type: 'spring', stiffness: 380, damping: 22 }}
-        onClick={() => hiddenYoursFileInput.current?.click()}
-        className="flex items-center justify-center gap-2 w-[87%] h-9 rounded-xl border text-sm font-semibold mt-2"
-        style={{
-          borderColor: gray + '40',
-          color: contrast,
-          background: row,
-        }}
-      >
-        <Upload size={14} style={{ color: accentLeft }} />
-        Upload Yours JSON
-      </motion.button>
+      {importWallet === 'yours' && (
+        <>
+          <motion.button
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.97 }}
+            transition={{ type: 'spring', stiffness: 380, damping: 22 }}
+            onClick={() => hiddenYoursFileInput.current?.click()}
+            className="flex items-center justify-center gap-2 w-[87%] h-9 rounded-xl border text-sm font-semibold mt-2"
+            style={{
+              borderColor: gray + '40',
+              color: contrast,
+              background: row,
+            }}
+          >
+            <Upload size={14} style={{ color: accentLeft }} />
+            Upload Yours JSON
+          </motion.button>
 
-      <input
-        type="file"
-        ref={hiddenYoursFileInput}
-        onChange={handleYoursJsonUpload}
-        style={{ display: 'none' }}
-        accept="application/json"
-      />
+          <input
+            type="file"
+            ref={hiddenYoursFileInput}
+            onChange={handleYoursJsonUpload}
+            style={{ display: 'none' }}
+            accept="application/json,.json"
+          />
+        </>
+      )}
     </div>
   );
 
   const passwordStep = (
     <div className={`flex flex-col items-center w-full ${newWallet ? 'pb-6' : 'pb-20'}`}>
-      <SubStepHeader title={newWallet ? 'Create Password' : 'Import Account'} onBack={() => setStep(2)} />
+      <SubStepHeader
+        title="Check your addresses"
+        onBack={() => {
+          setPassword('');
+          setPasswordConfirm('');
+          setStep(2);
+        }}
+      />
+      <NetworkChoice network={network} onChange={setNetwork} theme={theme} />
+      {preview && (
+        <div className="w-[87%] mb-4 rounded-xl p-3" style={{ background: row }}>
+          <p className="text-xs mb-2" style={{ color: gray }}>
+            Compare these with your original wallet. Collection checks 1Sat after you restore.
+          </p>
+          {previewAddresses(preview, chainOf(network)).map(({ label, address }) => (
+            <div key={label} className="mb-2">
+              <div className="text-xs" style={{ color: gray }}>
+                {label}
+              </div>
+              <div className="text-xs font-mono break-all select-text" style={{ color: contrast }}>
+                {address}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
       <p className="text-xs mb-4 text-center" style={{ color: gray }}>
         {newWallet ? 'This will be used to unlock your wallet.' : 'Enter your existing password.'}
       </p>
@@ -520,7 +577,6 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
             onChange={(e) => setPasswordConfirm(e.target.value)}
           />
         </Show>
-        <NetworkChoice network={network} onChange={setNetwork} theme={theme} />
         <div className="mt-3 w-full">
           <Button theme={theme} type="primary" label="Finish" disabled={loading} isSubmit />
         </div>
@@ -555,7 +611,7 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
         className="text-sm mb-6 text-center"
         style={{ color: gray }}
       >
-        Your wallet has been successfully restored.
+        Your wallet is ready. Collectibles may take a moment to appear while 1Sat syncs.
       </motion.p>
 
       <motion.div

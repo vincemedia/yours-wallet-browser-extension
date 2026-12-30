@@ -30,10 +30,11 @@ async function walkthrough(backup) {
     if (backup) {
       await click('Yours');
       await page.waitForSelector('textarea');
-      await click('Next');
+      await click('Check addresses');
       await page.waitForFunction(() => document.body.innerText.includes('Check your recovery words'));
+      assert.equal(await page.$eval('textarea', (el) => getComputedStyle(el).webkitTextSecurity), 'disc');
       await page.type('textarea', '  ' + backup.words.join('  \n') + ' ');
-      await click('Next');
+      await click('Check addresses');
       await page.waitForSelector('input[type=password]');
       await page.click('[aria-label=Back]');
       await page.waitForSelector('textarea');
@@ -41,7 +42,7 @@ async function walkthrough(backup) {
         await page.$eval('textarea', (el, phrase) => el.value === phrase, backup.words.join(' ')),
         'Recovery words lost on Back',
       );
-      await click('Next');
+      await click('Check addresses');
     }
     await page.waitForSelector('input[type=password]');
     await click('Testnet');

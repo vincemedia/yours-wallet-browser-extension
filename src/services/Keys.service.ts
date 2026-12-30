@@ -1,23 +1,19 @@
 import {
-  DEFAULT_RELAYX_ORD_PATH,
-  DEFAULT_TWETCH_WALLET_PATH,
   DEFAULT_ACCOUNT,
   addressPrefixOf,
   chainOf,
   defaultStorageConfig,
-  endpointsOf,
-  SWEEP_PATH,
   CHROME_STORAGE_OBJECT_VERSION,
   ACCOUNT_DATA_VERSION,
 } from '../utils/constants';
 import { decrypt, encrypt, generateRandomSalt } from '../utils/crypto';
 import { derivePassKey } from './passKey';
 import { NetWork } from './types/provider.types';
-import { generateKeysFromTag, getKeys, getKeysFromWifs, Keys } from '../utils/keys';
+import { getKeys, getKeysFromWifs, Keys } from '../utils/keys';
 import { ChromeStorageService } from './ChromeStorage.service';
 import { SupportedWalletImports, WifKeys } from './types/keys.types';
-import { P2PKH, PrivateKey, SatoshisPerKilobyte, Transaction, Utils } from '@bsv/sdk';
-import { OneSatServices } from '@1sat/wallet-browser';
+import { PrivateKey, Utils } from '@bsv/sdk';
+import { importPaths } from '../utils/walletImport';
 
 export class AccountConflict extends Error {}
 
@@ -132,73 +128,16 @@ export class KeysService {
   ) => {
     const { passKey, salt } = await this.getPassKeyAndSalt(password, isNewWallet);
     const chosen = network ?? this.chromeStorageService.getNetwork();
-    switch (importWallet) {
-      case 'relayx':
-        ordDerivation = DEFAULT_RELAYX_ORD_PATH;
-        break;
-      case 'twetch':
-        walletDerivation = DEFAULT_TWETCH_WALLET_PATH;
-        break;
-    }
-
-    const chain = chainOf(chosen);
-    const keys = getKeys(mnemonic, walletDerivation, ordDerivation, identityDerivation, chain);
+    const paths = importPaths(importWallet, {
+      payment: walletDerivation ?? undefined,
+      ordinal: ordDerivation ?? undefined,
+      identity: identityDerivation ?? undefined,
+    });
+    const keys = getKeys(mnemonic, paths.payment, paths.ordinal, paths.identity, chainOf(chosen));
     const encryptedKeys = await encrypt(JSON.stringify(keys), passKey);
     await this.storeEncryptedKeys(passKey, salt, keys, encryptedKeys, chosen, isNewWallet);
-    if (mnemonic) void this.sweepLegacy(keys, chain);
+    // Import must not spend legacy UTXOs. They may include one-sat inscriptions.
     return keys;
-  };
-
-  /**
-   * Sweep any BSV sitting at the old default derivation path (SWEEP_PATH)
-   * into the current wallet address. This unifies imported mnemonics into
-   * the shape Yours wallet expects before the user-facing SweepMigration runs.
-   *
-   * Fire-and-forget — failures are logged but don't block onboarding.
-   */
-  private sweepLegacy = async (keys: Keys, chain: 'main' | 'test') => {
-    try {
-      const sweepWallet = generateKeysFromTag(keys.mnemonic, SWEEP_PATH, chain);
-      const services = new OneSatServices(chain, endpointsOf(chain).services);
-
-      // Trigger the indexer to process this address before querying
-      for await (const event of services.owner.getTxos(sweepWallet.address, { refresh: true, limit: 1 })) {
-        if (event.type === 'done' || event.type === 'error') break;
-      }
-
-      const utxos =
-        (await services.txo.search(`own:${sweepWallet.address}`, {
-          unspent: true,
-          sats: true,
-          limit: 0,
-        })) ?? [];
-      if (utxos.length === 0) return;
-
-      const tx = new Transaction();
-      tx.addOutput({ lockingScript: new P2PKH().lock(keys.walletAddress), change: true });
-
-      for (const u of utxos) {
-        const [txid, voutStr] = u.outpoint.split(/[._]/);
-        const rawTx = await services.beef.getRawTx(txid);
-        if (!rawTx.length) continue;
-        const sourceTransaction = Transaction.fromBinary([...rawTx]);
-        tx.addInput({
-          sourceTransaction,
-          sourceOutputIndex: parseInt(voutStr),
-          sequence: 0xffffffff,
-          unlockingScriptTemplate: new P2PKH().unlock(sweepWallet.privKey),
-        });
-      }
-
-      if (tx.inputs.length === 0) return;
-
-      await tx.fee(new SatoshisPerKilobyte(this.chromeStorageService.getCustomFeeRate()));
-      await tx.sign();
-      await services.submitToStack(tx.toBinary());
-      console.log('Legacy sweep:', tx.id('hex'));
-    } catch (error) {
-      console.error('sweepLegacy failed:', error);
-    }
   };
 
   generateKeysFromWifAndStoreEncrypted = async (
