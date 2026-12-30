@@ -80,6 +80,12 @@ export const App = () => {
     return () => chrome.storage.onChanged.removeListener(changed);
   }, [chromeStorageService, isReady, isLocked, isSwitchingAccount, setIsLocked]);
 
+  useEffect(() => {
+    if (!stale) return;
+    const timer = window.setTimeout(() => window.location.reload(), 300);
+    return () => window.clearTimeout(timer);
+  }, [stale]);
+
   const handleUnlock = async () => {
     setIsLocked(false);
   };
@@ -87,7 +93,7 @@ export const App = () => {
   if (stale)
     return (
       <main className="flex min-h-96 flex-col items-center justify-center gap-4 p-6 text-center">
-        <h1 className="text-xl font-bold">The active deck changed in another window</h1>
+        <h1 className="text-xl font-bold">Opening the active deck…</h1>
         <button className="rounded-full bg-brand px-5 py-3 font-semibold" onClick={() => window.location.reload()}>
           Reload wallet
         </button>

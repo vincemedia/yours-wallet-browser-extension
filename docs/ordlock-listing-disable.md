@@ -12,11 +12,7 @@ listings stay enabled.
   when the replacement contract ships.
 - Opening or refreshing Collection leaves listings intact. Select a listed item
   and confirm **Cancel Listing** to recover it.
-- Before BSV sweep / send-all, the wallet
-  auto-cancels OrdLock-listed UTXOs it controls (`tags` include `ordlock`) via
-  `cancelOwnedOrdLockListings` → `cancelOrdinalListing` (cancel→recover into
-  wallet). Runs once per sweep session, failures log and do not block the
-  wallet.
+- Migration, sweep and MAX leave listings active.
 
 ## Provider
 
@@ -27,4 +23,4 @@ disabled in the extension UI and helper path instead.
 ## Related
 
 - Pattern: https://github.com/b-open-io/1sat-sdk/pull/54
-- Linear: OPL-4696 (cancel on load/sweep), OPL-4694 (create OFF)
+- Linear: OPL-4694 (create OFF)

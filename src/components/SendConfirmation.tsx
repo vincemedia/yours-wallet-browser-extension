@@ -15,6 +15,8 @@ export type SendConfirmationProps = {
   icon?: string; // token/asset icon URL
   lineItems: SendLineItem[];
   notice?: string;
+  prepare?: boolean;
+  cost?: import('../utils/reviewedPayment').PaymentCost;
   total?: string; // pre-formatted total (e.g. "0.01 BSV")
   isProcessing?: boolean;
   onConfirm: () => void;
@@ -97,6 +99,13 @@ export const SendConfirmation = (props: SendConfirmationProps) => {
             ))}
           </ol>
         </div>
+        {props.cost && (
+          <dl className="grid grid-cols-[1fr_auto] gap-2 rounded-2xl bg-surface-raised p-3 text-sm tabular-nums">
+            <dt>Network fee</dt><dd>{props.cost.fee.toLocaleString()} sats</dd>
+            {!!props.cost.service && <><dt>Service fee</dt><dd>{props.cost.service.toLocaleString()} sats</dd></>}
+            <dt className="font-bold">Total debit</dt><dd className="font-bold">{props.cost.total.toLocaleString()} sats</dd>
+          </dl>
+        )}
         {props.notice && (
           <p role="note" className="rounded-xl bg-amber-400/10 p-3 text-sm text-amber-200">
             {props.notice}
@@ -119,7 +128,7 @@ export const SendConfirmation = (props: SendConfirmationProps) => {
             onClick={() => settle(onConfirm)}
           >
             {isProcessing && <Loader2 className="animate-spin" size={16} />}
-            {isProcessing ? 'Sending…' : 'Send'}
+            {isProcessing ? 'Sending…' : props.prepare ? 'Check fee' : 'Send'}
           </button>
         </div>
       </DialogContent>

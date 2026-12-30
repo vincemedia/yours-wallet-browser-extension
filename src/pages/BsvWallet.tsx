@@ -1,5 +1,6 @@
 import { WalletBackHeader } from '../components/WalletSection';
 import { AnimatedNumber } from '@/components/animated-number';
+import { reviewedWallet, type PaymentCost } from '../utils/reviewedPayment';
 import { paymentAmounts, validDestination } from '../utils/recipients';
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -70,7 +71,6 @@ import { MNEE_PROTOCOLS, mneeKeyDerivations } from '../utils/mneeDerivations';
 import { MneeClient } from '@1sat/client';
 import { PrivateKey } from '@bsv/sdk';
 import { getLegacyMneeBalance, sweepLegacyMnee } from '../utils/sweepLegacyMnee';
-import { cancelOwnedOrdLockListings } from '../utils/cancelOrdLockListings';
 import { decrypt } from '../utils/crypto';
 import type { Keys } from '../utils/keys';
 
@@ -123,11 +123,20 @@ export const BsvWallet = () => {
 
   const [unlockAttempted, setUnlockAttempted] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
+  const review = React.useRef<AbortController | null>(null);
+  useEffect(() => {
+    const cancel = () => review.current?.abort();
+    window.addEventListener('pagehide', cancel);
+    return () => { window.removeEventListener('pagehide', cancel); cancel(); };
+  }, []);
   const [sendConfirmation, setSendConfirmation] = useState<{
     icon?: string;
     lineItems: SendLineItem[];
     total: string;
     notice?: string;
+    prepare?: boolean;
+    cost?: PaymentCost;
+    cancel?: () => void;
     onConfirm: () => void;
   } | null>(null);
   // Get identityAddress from chrome storage (selected account)
@@ -815,8 +824,9 @@ export const BsvWallet = () => {
 
     setSendConfirmation({
       icon: bsvCoin,
+      prepare: true,
       notice: isSendAllBsv
-        ? 'MAX cancels your OrdLock listings and sends the full available balance after fees.'
+        ? 'MAX sends your available BSV after fees. Listings stay active.'
         : undefined,
       lineItems,
       total: `${formatNumberWithCommasAndDecimals(totalSats / BSV_DECIMAL_CONVERSION, 8)} BSV`,
@@ -824,6 +834,37 @@ export const BsvWallet = () => {
         setSendConfirmation(null);
         setIsProcessing(true);
 
+        const controller = new AbortController();
+        review.current = controller;
+        const identity = chromeStorageService.getCurrentAccountObject().selectedAccount;
+        const check = async () => {
+          const [{ selectedAccount, isLocked }, { passKey }, { network }] = await Promise.all([
+            chrome.storage.local.get(['selectedAccount','isLocked']), chrome.storage.session.get('passKey'),
+            apiContext.wallet.getNetwork({}),
+          ]);
+          if (controller.signal.aborted || selectedAccount !== identity || isLocked !== false || !passKey || network !== (apiContext.chain === 'main' ? 'mainnet' : 'testnet'))
+            throw Error('Unlock the correct wallet and try again');
+        };
+        let debit = totalSats;
+        const wallet = reviewedWallet(apiContext.wallet, totalSats, isSendAllBsv, check, cost =>
+          new Promise<boolean>(resolve => {
+            debit = cost.total;
+            const finish = (approved: boolean) => {
+              clearTimeout(timer);
+              controller.signal.removeEventListener('abort', cancel);
+              setSendConfirmation(null);
+              resolve(approved);
+            };
+            const cancel = () => finish(false);
+            const timer = window.setTimeout(() => controller.abort(), 90000);
+            controller.signal.addEventListener('abort', cancel, { once: true });
+            setSendConfirmation({
+              icon: bsvCoin, lineItems, cost,
+              total: cost.amount.toLocaleString('en-US') + ' sats',
+              cancel: () => controller.abort(), onConfirm: () => finish(true),
+            });
+          }));
+        const context = { ...apiContext, wallet };
         try {
           let sendRes;
           if (isSendAllBsv) {
@@ -834,29 +875,21 @@ export const BsvWallet = () => {
             }
             const r = sendRecipients[0];
             const destination = r.address ?? r.paymail ?? '';
-            // OPL-4696: cancel OrdLock listings before send-all / BSV sweep (fail soft).
-            try {
-              await cancelOwnedOrdLockListings(apiContext, {
-                force: true,
-                sessionKey: 'bsv-send-all',
-              });
-            } catch (err) {
-              console.warn('[BsvWallet] OrdLock auto-cancel before sendAll failed', err);
-            }
-            sendRes = await sendAllBsv.execute(apiContext, {
+            sendRes = await sendAllBsv.execute(context, {
               destination,
             });
           } else {
-            sendRes = await sendBsv.execute(apiContext, { requests: sendRecipients });
+            sendRes = await sendBsv.execute(context, { requests: sendRecipients });
           }
 
+          if (controller.signal.aborted) return;
           if (!sendRes.txid || sendRes.error) {
             addSnackbar(getErrorMessage(sendRes.error), 'error');
             setIsProcessing(false);
             return;
           }
 
-          setBsvBalance((prev) => Math.max(0, prev - totalSats / BSV_DECIMAL_CONVERSION));
+          setBsvBalance((prev) => Math.max(0, prev - debit / BSV_DECIMAL_CONVERSION));
           refreshUtxos().catch((err) => console.error('[handleSendBsv] reconcile refresh failed:', err));
           resetSendState();
           setBsvHistoryRefreshKey((k) => k + 1);
@@ -865,6 +898,7 @@ export const BsvWallet = () => {
         } catch {
           addSnackbar('Could not confirm payment. Check history before retrying.', 'error');
         } finally {
+          review.current = null;
           setIsProcessing(false);
         }
       },
@@ -2013,15 +2047,18 @@ export const BsvWallet = () => {
       <Show when={!isProcessing && pageState === 'sendMNEE'}>{sendMNEE}</Show>
       <Show when={!isProcessing && pageState === 'getMNEE'}>{getMnee}</Show>
       <SendConfirmation
+        key={sendConfirmation?.cost ? 'fee' : 'details'}
         show={!!sendConfirmation}
+        prepare={sendConfirmation?.prepare}
+        cost={sendConfirmation?.cost}
         theme={theme}
         icon={sendConfirmation?.icon}
         lineItems={sendConfirmation?.lineItems ?? []}
         total={sendConfirmation?.total}
         notice={sendConfirmation?.notice}
-        isProcessing={isProcessing}
+        isProcessing={isProcessing && !sendConfirmation?.cost}
         onConfirm={() => sendConfirmation?.onConfirm()}
-        onCancel={() => setSendConfirmation(null)}
+        onCancel={sendConfirmation?.cancel ?? (() => setSendConfirmation(null))}
       />
 
       {/* Legacy MNEE sweep prompt */}

@@ -2761,10 +2761,17 @@ if (isInServiceWorker) {
       );
 
       const isAdmin = message.originator === ADMIN_ORIGINATOR;
-      const usesSendAllSentinel = message.params.outputs?.some((o) => o.satoshis === 2099999999999999) === true;
-      const signer = isAdmin && usesSendAllSentinel && accountContext?.baseWallet ? accountContext.baseWallet : w;
-
-      const result = await signer.createAction(message.params, message.originator);
+      // Current toolbox supports MAX on the same permission manager that
+      // owns signAction and abortAction. Keep its origin binding intact.
+      const result = await w.createAction(message.params, message.originator);
+      // The pinned toolbox keeps this amount (including storage charges) in
+      // a WeakMap. Pass just the number across the extension boundary.
+      if (isAdmin && result.signableTransaction) {
+        const key = Symbol.for('@bsv/wallet-toolbox/exact-action-spends');
+        const spends = (globalThis as Record<symbol, WeakMap<object, number>>)[key];
+        const exactSpend = spends?.get(result);
+        if (exactSpend !== undefined) Object.assign(result, { exactSpend });
+      }
       console.log('[createAction] Success');
       sendResponse({
         type: CWIEventName.CREATE_ACTION,

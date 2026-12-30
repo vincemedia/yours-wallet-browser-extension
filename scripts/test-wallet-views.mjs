@@ -305,7 +305,7 @@ try {
   await wallet.type('[placeholder="Enter Address or Paymail"]', valid);
   await wallet.click('[title="Tap to fill max balance"]');
   await tap('Send 1 BSV');
-  await wallet.waitForFunction(() => document.body.innerText.includes('MAX cancels'));
+  await wallet.waitForFunction(() => document.body.innerText.includes('MAX sends'));
   await wallet.waitForFunction(() => document.activeElement?.textContent === 'Cancel');
   assert.equal(await wallet.$eval('[role=dialog] bdi', (el) => el.textContent), valid);
   await wallet.keyboard.press('Escape');
@@ -317,13 +317,16 @@ try {
   await wallet.waitForFunction(() => document.body.innerText.includes('Review payment'));
   assert.ok(
     await wallet.evaluate(
-      () => !document.body.innerText.includes('MAX cancels') && document.body.innerText.includes('0.25 BSV'),
+      () => !document.body.innerText.includes('MAX sends') && document.body.innerText.includes('0.25 BSV'),
     ),
   );
   assert.equal(await wallet.evaluate(() => window.spends), 0);
   console.log('Shared recipient switching, wrong-network validation and edited MAX review passed');
-  await worker.evaluate(() => chrome.storage.local.set({ selectedAccount: 'Second' }));
-  await wallet.waitForFunction(() => document.body.innerText.includes('Reload wallet'));
+  await Promise.all([
+    wallet.waitForNavigation({ waitUntil: 'domcontentloaded' }),
+    worker.evaluate(() => chrome.storage.local.set({ selectedAccount: 'Second' })),
+  ]);
+  await wallet.waitForSelector('nav [aria-label=Second]');
   assert.equal(await wallet.$('form'), null);
   assert.deepEqual(uiErrors, []);
   await wallet.close();
@@ -357,8 +360,11 @@ try {
   await offline.waitForSelector('input[type=password]');
   assert.equal(await offline.$(img), null);
   await offline.waitForFunction(async () => !(await chrome.storage.session.get('passKey')).passKey);
-  await worker.evaluate(() => chrome.storage.local.set({ selectedAccount: 'First' }));
-  await offline.waitForFunction(() => document.body.innerText.includes('Reload wallet'));
+  await Promise.all([
+    offline.waitForNavigation({ waitUntil: 'domcontentloaded' }),
+    worker.evaluate(() => chrome.storage.local.set({ selectedAccount: 'First' })),
+  ]);
+  await offline.waitForSelector('input[type=password]');
   console.log('Read-only Collection, account separation, offline thumbnail preview, lock and stale views passed');
 } finally {
   await browser.close();
