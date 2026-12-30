@@ -26,7 +26,7 @@ async function walkthrough(backup) {
       await el.asElement().click();
     };
     await click('Set up wallet');
-    await click(backup ? 'Restore Wallet' : 'Create New Wallet');
+    await click(backup ? 'Restore a wallet' : 'Create a wallet');
     if (backup) {
       await click('Yours');
       await page.waitForSelector('textarea');
@@ -50,7 +50,7 @@ async function walkthrough(backup) {
     const inputs = await page.$$('input[type=password]');
     assert.equal(inputs.length, 2);
     for (const input of inputs) await input.type(password);
-    await click(backup ? 'Finish' : 'Generate Seed');
+    await click(backup ? 'Finish' : 'Create and back up');
     let words;
     if (!backup) {
       await page.waitForSelector('.grid > div > span:nth-child(2)');
@@ -69,7 +69,7 @@ async function walkthrough(backup) {
     await page.waitForFunction(
       (t) => document.body.innerText.includes(t),
       { timeout: 90000 },
-      backup ? 'Wallet Restored!' : 'Wallet Ready!',
+      backup ? 'Wallet restored' : 'Wallet Ready!',
     );
     const identity = await page.evaluate(async () => {
       const { accounts, selectedAccount } = await chrome.storage.local.get(['accounts', 'selectedAccount']);

@@ -145,7 +145,7 @@ export const CreateAccount = ({ onNavigateBack, newWallet = false }: CreateAccou
     <div className="flex flex-col items-center w-full pb-20">
       {stepIndicator}
       <h2 className="text-xl font-bold mb-1 text-center" style={{ color: contrast }}>
-        {newWallet ? 'Create password' : 'New Account'}
+        {newWallet ? 'Create password' : 'New deck'}
       </h2>
       <p className="text-xs mb-5 text-center" style={{ color: gray }}>
         {newWallet ? 'This will be used to unlock your wallet.' : 'Enter your existing password.'}
@@ -154,7 +154,7 @@ export const CreateAccount = ({ onNavigateBack, newWallet = false }: CreateAccou
       <form onSubmit={handleKeyGeneration} className="flex flex-col items-center w-full gap-0">
         <Input
           theme={theme}
-          placeholder="Account Name"
+          placeholder="Deck name"
           type="text"
           value={accountName}
           onChange={(e) => setAccountName(e.target.value)}
@@ -187,7 +187,7 @@ export const CreateAccount = ({ onNavigateBack, newWallet = false }: CreateAccou
         <Button
           theme={theme}
           type="primary"
-          label={newWallet ? 'Generate Seed' : 'Create New Account'}
+          label={newWallet ? 'Create and back up' : 'New deck'}
           disabled={loading}
           isSubmit
         />
@@ -202,7 +202,7 @@ export const CreateAccount = ({ onNavigateBack, newWallet = false }: CreateAccou
         Your recovery phrase
       </h2>
       <p className="text-xs mb-4 text-center px-4" style={{ color: gray }}>
-        Safely write down and store your seed phrase in a safe place.
+        Write your recovery words in order and keep them somewhere private, offline.
       </p>
 
       {/* Word grid */}
@@ -319,7 +319,7 @@ export const CreateAccount = ({ onNavigateBack, newWallet = false }: CreateAccou
         className="text-[11px] mb-6 text-center leading-relaxed px-2"
         style={{ color: '#667085' }}
       >
-        Your transactions are backed up to 1Sat Storage. Manage anytime in Settings &gt; Wallet Backup.
+        Keep your recovery phrase offline. Check history storage in Settings → Back up this wallet.
       </motion.p>
 
       <motion.div
@@ -360,7 +360,7 @@ export const CreateAccount = ({ onNavigateBack, newWallet = false }: CreateAccou
               <ArrowLeft size={16} style={{ color: '#FFFFFF' }} />
             </motion.button>
             <span className="text-base font-bold" style={{ color: '#FFFFFF' }}>
-              {newWallet ? 'Create Account' : 'New Account'}
+              {newWallet ? 'Create a wallet' : 'New deck'}
             </span>
           </div>
         )}

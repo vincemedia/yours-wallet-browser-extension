@@ -351,11 +351,11 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
   const selectImportWallet = (
     <div className={`flex flex-col items-center w-full ${newWallet ? 'pb-6' : 'pb-20'}`}>
       <PageHeader
-        title="Restore a Wallet"
+        title="Restore a wallet"
         onClick={() => (newWallet ? navigate('/') : onNavigateBack('manage-accounts'))}
       />
       <p className="text-xs mb-4 text-center px-4" style={{ color: gray }}>
-        Select the wallet you'd like to restore from
+        Where did you create your wallet? The same words can open different addresses.
       </p>
 
       <div className="w-full flex flex-col gap-2.5 mb-3">
@@ -549,7 +549,7 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
       <form onSubmit={handleRestore} className="flex flex-col items-center w-full">
         <Input
           theme={theme}
-          placeholder="Account Name"
+          placeholder="Deck name"
           type="text"
           value={accountName}
           onChange={(e) => setAccountName(e.target.value)}
@@ -602,7 +602,7 @@ export const RestoreAccount = ({ onNavigateBack, newWallet = false }: RestoreAcc
         className="text-2xl font-bold mb-2 text-center"
         style={{ color: contrast }}
       >
-        Wallet Restored!
+        Wallet restored
       </motion.h2>
       <motion.p
         initial={{ opacity: 0, y: 8 }}

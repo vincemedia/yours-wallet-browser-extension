@@ -27,7 +27,7 @@ export const Button = (props: ButtonProps) => {
   const outlineRight = theme.color.component.secondaryOutlineButtonGradientRight;
 
   const baseClass =
-    'relative inline-flex items-center justify-center w-full font-bold text-sm rounded-2xl h-11 px-4 outline-none select-none cursor-pointer border-none disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none';
+    'relative inline-flex items-center justify-center w-full font-bold text-sm rounded-2xl min-h-11 px-4 py-2 select-none cursor-pointer border-none disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none';
 
   const getStyle = (): React.CSSProperties => {
     const base: React.CSSProperties = { fontFamily: 'var(--font-outfit)' };
@@ -35,7 +35,7 @@ export const Button = (props: ButtonProps) => {
       case 'primary':
         return {
           ...base,
-          background: `linear-gradient(135deg, ${gradientLeft}, ${gradientRight})`,
+          background: `linear-gradient(135deg, ${gradientLeft}, #5fe493, ${gradientRight})`,
           color: theme.color.component.primaryButtonText,
           ...style,
         };

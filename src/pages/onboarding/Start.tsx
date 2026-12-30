@@ -50,7 +50,7 @@ export const Start = () => {
     );
 
   return (
-    <div className="flex h-full w-full flex-col items-center gap-3 bg-[radial-gradient(ellipse_at_50%_18%,#103227,transparent_58%)] px-6 pb-5 text-white">
+    <div className="flex h-full w-full flex-col items-center gap-3 overflow-y-auto bg-[radial-gradient(ellipse_at_50%_18%,#103227,transparent_58%)] px-6 pb-5 text-white">
       <div className="flex min-h-10 w-full justify-end pt-2">
         <WalletView />
       </div>
@@ -62,16 +62,16 @@ export const Start = () => {
         </p>
       </div>
       <button
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-linear-to-r from-[#a1ff8b] to-[#34d399] font-bold text-black"
+        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-linear-to-r from-[#a1ff8b] to-[#34d399] font-bold text-black"
         onClick={() => navigate('/create-wallet')}
       >
-        Create New Wallet <ArrowRight size={18} />
+        Create a wallet <ArrowRight size={18} />
       </button>
       <button
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#1a1d1b] font-semibold"
+        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#1a1d1b] font-semibold"
         onClick={() => navigate('/restore-wallet')}
       >
-        <RotateCcw size={17} /> Restore Wallet
+        <RotateCcw size={17} /> Restore a wallet
       </button>
       <button className="flex items-center gap-2 p-2 text-sm text-[#a1ff8b]" onClick={() => setDemo(true)}>
         <FlaskConical size={16} />

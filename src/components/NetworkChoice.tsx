@@ -12,7 +12,7 @@ export const NetworkChoice = ({
 }) => {
   const contrast = theme.color.global.contrast;
   const gray = theme.color.global.gray;
-  const accent = theme.color.component.primaryButtonLeftGradient;
+  const accent = '#5fe493';
 
   const option = (value: NetWork, label: string) => {
     const selected = network === value;
@@ -21,10 +21,10 @@ export const NetworkChoice = ({
         type="button"
         aria-pressed={selected}
         onClick={() => onChange(value)}
-        className="flex-1 rounded-lg py-2 text-xs font-semibold"
+        className="min-h-11 flex-1 rounded-full py-2 text-sm font-semibold"
         style={{
-          color: selected ? accent : contrast,
-          background: selected ? accent + '18' : 'transparent',
+          color: selected ? '#010101' : contrast,
+          background: selected ? 'linear-gradient(135deg,#a1ff8b,#5fe493,#34d399)' : theme.color.global.row,
           border: `1px solid ${selected ? accent : gray + '40'}`,
         }}
       >
@@ -36,12 +36,17 @@ export const NetworkChoice = ({
   return (
     <div className="w-[87%] mb-4">
       <p className="text-[10px] mb-1.5 text-center" style={{ color: gray }}>
-        Network. This cannot be changed later.
+        Choose the network for this deck. It cannot be changed later.
       </p>
       <div className="flex gap-2">
         {option(NetWork.Mainnet, 'Mainnet')}
         {option(NetWork.Testnet, 'Testnet')}
       </div>
+      <p aria-live="polite" className="mt-2 text-center text-xs" style={{ color: gray }}>
+        {network === NetWork.Mainnet
+          ? 'Mainnet uses real BSV. Back up your recovery phrase offline before receiving funds.'
+          : 'Testnet uses practice coins with no cash value. Use a separate recovery phrase.'}
+      </p>
     </div>
   );
 };

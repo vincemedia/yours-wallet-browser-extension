@@ -107,7 +107,7 @@ async function dumpSwState(worker: WebWorker): Promise<void> {
 async function hasWalletUi(page: Page): Promise<boolean> {
   const text = await page.evaluate(() => document.body.innerText);
   if (text.includes('Set up wallet')) return false;
-  if (text.includes('Create New Wallet')) return false;
+  if (text.includes('Create a wallet')) return false;
   if (text.includes('Create password')) return false;
   return true;
 }
@@ -118,12 +118,12 @@ async function createWallet(page: Page, secrets: Secrets): Promise<Secrets> {
     const setup = [...document.querySelectorAll('button')].find((b) => b.textContent?.includes('Set up wallet'));
     setup?.click();
   });
-  await page.waitForFunction(() => document.body.innerText.includes('Create New Wallet'), {
+  await page.waitForFunction(() => document.body.innerText.includes('Create a wallet'), {
     timeout: 20_000,
   });
   await page.evaluate(() => {
-    const btn = [...document.querySelectorAll('button')].find((b) => b.textContent?.includes('Create New Wallet'));
-    if (!btn) throw new Error('Create New Wallet button not found');
+    const btn = [...document.querySelectorAll('button')].find((b) => b.textContent?.includes('Create a wallet'));
+    if (!btn) throw new Error('Create a wallet button not found');
     (btn as HTMLButtonElement).click();
   });
 
@@ -153,8 +153,8 @@ async function createWallet(page: Page, secrets: Secrets): Promise<Secrets> {
   await inputs[3].type(secrets.password, { delay: 15 });
 
   await page.evaluate(() => {
-    const btn = [...document.querySelectorAll('button')].find((b) => b.textContent?.includes('Generate Seed'));
-    if (!btn) throw new Error('Generate Seed button not found');
+    const btn = [...document.querySelectorAll('button')].find((b) => b.textContent?.includes('Create and back up'));
+    if (!btn) throw new Error('Create and back up button not found');
     (btn as HTMLButtonElement).click();
   });
 

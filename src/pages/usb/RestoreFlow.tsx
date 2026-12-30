@@ -42,7 +42,7 @@ export const RestoreFlow = () => {
     return (
       <BlockedStep
         title="This browser already has a wallet"
-        message="Restore from USB works on a fresh install. Sign out first, or use Settings → Wallet Backup."
+        message="Restore from USB works on a fresh install. Sign out first, or use Settings → Back up this wallet."
       />
     );
   }

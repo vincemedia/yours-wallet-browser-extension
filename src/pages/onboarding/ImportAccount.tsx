@@ -154,7 +154,6 @@ export const ImportAccount = ({ onNavigateBack, newWallet = false }: ImportAccou
   };
 
   const accentLeft = theme.color.component.primaryButtonLeftGradient;
-  const accentRight = theme.color.component.primaryButtonRightGradient;
   const contrast = theme.color.global.contrast;
   const gray = theme.color.global.gray;
   const row = theme.color.global.row;
@@ -180,22 +179,34 @@ export const ImportAccount = ({ onNavigateBack, newWallet = false }: ImportAccou
       >
         <Input
           theme={theme}
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          aria-label="Pay WIF private key"
           placeholder="Pay WIF private key"
-          type="text"
+          type="password"
           value={payPk}
           onChange={(e) => setPayPk(e.target.value)}
         />
         <Input
           theme={theme}
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          aria-label="Ord WIF private key"
           placeholder="Ord WIF private key"
-          type="text"
+          type="password"
           value={ordPk}
           onChange={(e) => setOrdPk(e.target.value)}
         />
         <Input
           theme={theme}
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          aria-label="Identity WIF private key"
           placeholder="Identity WIF private key"
-          type="text"
+          type="password"
           value={identityPk}
           onChange={(e) => setIdentityPk(e.target.value)}
         />
@@ -244,7 +255,7 @@ export const ImportAccount = ({ onNavigateBack, newWallet = false }: ImportAccou
       <form onSubmit={handleImport} className="flex flex-col items-center w-full">
         <Input
           theme={theme}
-          placeholder="Account Name"
+          placeholder="Deck name"
           type="text"
           value={accountName}
           onChange={(e) => setAccountName(e.target.value)}

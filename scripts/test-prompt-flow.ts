@@ -69,21 +69,36 @@ async function openExtensionUi(browser: Browser, extensionId: string): Promise<P
 
 async function hasWalletUi(page: Page): Promise<boolean> {
   const text = await page.evaluate(() => document.body.innerText);
-  if (text.includes('Create New Wallet')) return false;
+  if (text.includes('Set up wallet')) return false;
+  if (text.includes('Create a wallet')) return false;
   if (text.includes('Create password')) return false;
   return true;
 }
 
 async function createWallet(page: Page, secrets: Secrets): Promise<Secrets> {
   console.log('[ui] creating wallet…');
-  await page.waitForFunction(() => document.body.innerText.includes('Create New Wallet'), { timeout: 20_000 });
   await page.evaluate(() => {
-    const btn = [...document.querySelectorAll('button')].find((b) => b.textContent?.includes('Create New Wallet'));
-    if (!btn) throw new Error('Create New Wallet button not found');
+    const setup = [...document.querySelectorAll('button')].find((b) => b.textContent?.includes('Set up wallet'));
+    setup?.click();
+  });
+  await page.waitForFunction(() => document.body.innerText.includes('Create a wallet'), { timeout: 20_000 });
+  await page.evaluate(() => {
+    const btn = [...document.querySelectorAll('button')].find((b) => b.textContent?.includes('Create a wallet'));
+    if (!btn) throw new Error('Create a wallet button not found');
     (btn as HTMLButtonElement).click();
   });
 
   await page.waitForFunction(() => document.body.innerText.includes('Create password'), { timeout: 15_000 });
+  // Only create disposable testnet accounts in the debug profile.
+  await page.evaluate(() => {
+    const testnet = [...document.querySelectorAll('button')].find((b) => b.textContent === 'Testnet');
+    if (!testnet) throw new Error('Testnet option unavailable');
+    testnet.click();
+  });
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('button[aria-pressed=true]')].some((b) => b.textContent === 'Testnet'),
+  );
+
   const inputs = await page.$$('input');
   if (inputs.length < 4) throw new Error(`Expected ≥4 inputs on create form, found ${inputs.length}`);
   await inputs[0].click({ clickCount: 3 });
@@ -94,8 +109,8 @@ async function createWallet(page: Page, secrets: Secrets): Promise<Secrets> {
   await inputs[3].type(secrets.password, { delay: 15 });
 
   await page.evaluate(() => {
-    const btn = [...document.querySelectorAll('button')].find((b) => b.textContent?.includes('Generate Seed'));
-    if (!btn) throw new Error('Generate Seed button not found');
+    const btn = [...document.querySelectorAll('button')].find((b) => b.textContent?.includes('Create and back up'));
+    if (!btn) throw new Error('Create and back up button not found');
     (btn as HTMLButtonElement).click();
   });
 

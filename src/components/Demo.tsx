@@ -14,10 +14,10 @@ export function Demo({
 }) {
   return (
     <div className="flex h-full w-full flex-col bg-black text-white">
-      <div className="flex shrink-0 items-center gap-2 bg-[#14251c] px-3 py-1 text-[13px] text-[#a1ff8b]">
+      <div className="flex shrink-0 items-center gap-2 bg-[#14281f] px-3 py-1 text-[13px] text-[#a1ff8b]">
         <FlaskConical size={16} />
         <strong>Demo</strong>
-        <span className="mr-auto text-xs max-[360px]:hidden text-[#b9c9c1]">Sample data</span>
+        <span className="mr-auto text-xs max-[315px]:hidden text-[#b9c9c1]">Sample funds</span>
         <button
           type="button"
           onClick={onExit}

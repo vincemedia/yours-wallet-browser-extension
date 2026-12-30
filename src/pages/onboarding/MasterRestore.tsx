@@ -276,7 +276,7 @@ export const MasterRestore = () => {
                 </AnimatePresence>
 
                 <div className="mt-3 w-full">
-                  <Button theme={theme} type="primary" label="Restore Wallet" disabled={!password} isSubmit />
+                  <Button theme={theme} type="primary" label="Restore wallet" disabled={!password} isSubmit />
                 </div>
               </form>
             </motion.div>

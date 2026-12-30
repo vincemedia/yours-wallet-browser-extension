@@ -232,7 +232,7 @@ export const BackupPromo = ({ theme, keysService, keysAlreadyBackedUp, onKeysBac
               >
                 <p className="text-[11px] leading-relaxed" style={{ color: '#D0D5DD' }}>
                   Manage backups anytime in{' '}
-                  <span style={{ color: '#FFFFFF', fontWeight: 600 }}>Settings &gt; Wallet Backup</span>. The first 1 GB
+                  <span style={{ color: '#FFFFFF', fontWeight: 600 }}>Settings &gt; Back up this wallet</span>. The first 1 GB
                   is free.
                 </p>
               </div>

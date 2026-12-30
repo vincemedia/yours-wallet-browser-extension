@@ -27,14 +27,14 @@ export function TopNav() {
   const decks = chromeStorageService.getAllAccounts();
   return (
     <header className="absolute inset-x-0 top-0 z-30 flex h-14 items-center gap-2 bg-background/95 px-4 backdrop-blur-xl">
-      <YoursMark id="wallet-brand" className="h-7 max-[360px]:hidden" />
+      <YoursMark id="wallet-brand" className="h-7 shrink-0 max-[380px]:hidden" />
       <DropdownMenu>
         <DropdownMenuTrigger
           className="flex min-w-0 items-center gap-2 rounded-full bg-surface py-1.5 pr-3 pl-1.5 text-sm font-semibold"
           aria-label="Switch decks"
         >
           <DeckAvatar account={account} size={24} />
-          <span className="max-w-28 truncate">{account.name}</span>
+          <span className="min-w-0 max-w-28 truncate">{account.name}</span>
           <ChevronDown size={14} />
         </DropdownMenuTrigger>
         <DropdownMenuContent className="w-72 max-w-[calc(100vw-20px)] shadow-2xl" aria-label="Decks">
@@ -78,10 +78,10 @@ export function TopNav() {
             <Layers /> Manage decks
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => handleSelect('settings', 'create-account')}>
-            <Plus /> Create New Account
+            <Plus /> New deck
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => handleSelect('settings', 'restore-account')}>
-            <RotateCcw /> Restore / Import
+            <RotateCcw /> Restore wallet
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
             <a href={theme.settings.repo} target="_blank" rel="noreferrer">
@@ -90,18 +90,20 @@ export function TopNav() {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <span className="mr-auto text-[11px] font-medium capitalize text-brand-ink">{account.network}</span>
+      <span className="mr-auto shrink-0 rounded-full bg-[#14281f] px-2 py-1 text-[11px] font-semibold capitalize text-mint">
+        {account.network}
+      </span>
       <div className="flex shrink-0">
         <WalletView />
         <button
-          className="grid size-9 place-items-center rounded-full hover:bg-surface"
+          className="grid size-10 place-items-center rounded-full hover:bg-surface-raised"
           aria-label="Settings"
           onClick={() => handleSelect('settings')}
         >
-          <Settings size={17} />
+          <Settings size={18} />
         </button>
         <button
-          className="grid size-9 place-items-center rounded-full hover:bg-surface"
+          className="grid size-10 place-items-center rounded-full hover:bg-surface-raised"
           aria-label="Lock wallet"
           onClick={() => void lockWallet()}
         >

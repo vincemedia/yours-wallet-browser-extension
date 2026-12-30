@@ -41,7 +41,7 @@ const OverviewStep = ({ onContinue }: { onContinue: () => void }) => {
       {backedUp === false && (
         <Note tone="warn">
           <p className="m-0 mb-1 font-semibold">Back up first</p>
-          Settings → Wallet Backup → Master Backup, then press &ldquo;Check again&rdquo;.
+          Settings → Back up this wallet → Master Backup, then press &ldquo;Check again&rdquo;.
         </Note>
       )}
       <Button theme={theme} type="primary" label="Continue" disabled={backedUp !== true} onClick={onContinue} />
