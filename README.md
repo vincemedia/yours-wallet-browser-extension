@@ -6,7 +6,7 @@
 
 **Send and receive BSV, manage tokens and collectibles, and connect to apps in Chrome.**
 
-[Install](#install-the-extension) · [Create a wallet](#create-a-wallet) · [Import keys](#import-keys) · [Developers](#build-with-yours)
+**[Download preview ZIP](https://github.com/vincemedia/yours-wallet-browser-extension/releases/download/v5.1.1-ux.1/pw-v5.1.1-ux.1.zip)** · [Install](#install-the-extension) · [Create a wallet](#create-a-wallet) · [Import keys](#import-keys) · [Developers](#build-with-yours)
 
 [![Meet Yours. A one-minute launch film about managing Bitcoin SV and collectibles in Chrome.](docs/trailer/Yours-Wallet.png)](https://raw.githubusercontent.com/vincemedia/yours-wallet-browser-extension/ux-refresh/docs/trailer/Yours-Wallet.mp4)
 
@@ -28,21 +28,36 @@ Use the toolbar popup for a quick payment. Under **Wallet view**, choose **Open 
 
 ## Install the extension
 
-To try the version in the film, **sideload [`ux-refresh`](https://github.com/vincemedia/yours-wallet-browser-extension/tree/ux-refresh)** in a desktop browser. This means loading the extension from a folder on your computer. The [Chrome Web Store listing](https://chromewebstore.google.com/detail/yours-wallet/mlbnicldlpdimbjdcncnklfempedeipj) is for the [upstream Yours Wallet](https://github.com/yours-org/yours-wallet).
+Try the version in the film on a desktop browser. You can load this fork’s **[UX refresh preview](https://github.com/vincemedia/yours-wallet-browser-extension/releases/tag/v5.1.1-ux.1)** from a folder without a terminal. The [Chrome Web Store listing](https://chromewebstore.google.com/detail/yours-wallet/mlbnicldlpdimbjdcncnklfempedeipj) is for [upstream Yours Wallet](https://github.com/yours-org/yours-wallet).
 
-### 1. Build the extension
+**Start in Demo.** For setup tests, use a disposable wallet and select **Testnet**. Mainnet is the default. Keep real funds and recovery keys out of this preview.
 
-Install [Git](https://git-scm.com/downloads), [Node.js 24.22.1](https://nodejs.org/dist/v24.22.1/) and [Bun 1.2.10](https://github.com/oven-sh/bun/releases/tag/bun-v1.2.10). Open a terminal in a folder you plan to keep and run the following commands.
+### 1. Download and extract the ZIP
 
-```sh
-git clone --branch ux-refresh --single-branch https://github.com/vincemedia/yours-wallet-browser-extension.git
-cd yours-wallet-browser-extension
-bun install --frozen-lockfile
-bun run build
-bun run verify:build
+**[Download pw-v5.1.1-ux.1.zip (55 MB)](https://github.com/vincemedia/yours-wallet-browser-extension/releases/download/v5.1.1-ux.1/pw-v5.1.1-ux.1.zip)**. Skip GitHub’s **Code → Download ZIP** and **Source code** links. Those archives require a build.
+
+<details>
+<summary>Optional · Verify the ZIP before extracting it</summary>
+
+This preview was built locally from [the tagged source](https://github.com/vincemedia/yours-wallet-browser-extension/tree/v5.1.1-ux.1). Two clean builds produced identical ZIPs. GitHub Actions did not attest this preview.
+
+In the folder containing the ZIP, run the command for your system. Compare the result with the [published SHA-256 checksum](https://github.com/vincemedia/yours-wallet-browser-extension/releases/download/v5.1.1-ux.1/pw-v5.1.1-ux.1.zip.sha256). Uppercase and lowercase letters are equivalent. If the values differ, discard the ZIP.
+
+```text
+dff3bbf963bfc1c348a24cd2e1ce87d1bd643a0f9a4c86d91a1b43e461e42b0e
 ```
 
-Wait for **`build/ verified`**. The folder to load is **`yours-wallet-browser-extension/build/`**. It contains `manifest.json`, `background.js` and `index.html` together. GitHub’s **Download ZIP** contains source code and still requires a build.
+| System             | Command                                                      |
+| ------------------ | ------------------------------------------------------------ |
+| Windows PowerShell | `(Get-FileHash .\pw-v5.1.1-ux.1.zip -Algorithm SHA256).Hash` |
+| macOS              | `shasum -a 256 pw-v5.1.1-ux.1.zip`                           |
+| Linux              | `sha256sum pw-v5.1.1-ux.1.zip`                               |
+
+</details>
+
+**Extract the ZIP.** On Windows, right-click and choose **Extract All**. On macOS, double-click the ZIP. On Linux, use your archive manager’s **Extract** option.
+
+Move the extracted **`build`** folder somewhere you’ll keep it. Open it and check that `manifest.json`, `background.js` and `index.html` are together. Your browser will load Yours from this folder each time it starts.
 
 ### 2. Open your browser’s extensions page
 
@@ -59,20 +74,39 @@ Use a separate browser profile to avoid duplicate prompts from another copy of Y
 ### 3. Load Yours and check that it works
 
 1. Turn on **Developer mode**. Choose **Load unpacked** (in Opera, **Load unpacked extension**).
-2. Select the **`build/` folder** itself. Avoid choosing the repository root or the `public/` folder. If the browser reports a missing manifest, check that you selected the folder containing all three files above.
+2. Select the **`build` folder** itself. If you see “Manifest file is missing or unreadable,” open the extracted folder one level deeper and select the folder containing `manifest.json`.
 3. Find **Yours Wallet** on the extensions page and make sure it’s enabled. Open it from the browser’s extensions menu. Pin it to the toolbar if you like.
 4. A fresh install opens in **Demo** with sample data. Try **Cash** or **Collection**, then choose **Set up wallet** to [create a wallet](#create-a-wallet) or [import keys](#import-keys).
 
 We checked Demo and the setup screen in Chrome for Testing, Brave and Vivaldi. The instructions for Edge, Opera and standalone Chromium are untested. Browser features such as the side panel can vary.
 
-**Updating an unpacked copy** — Keep the folder in place. From the repository directory, run `git pull --ff-only`, then repeat the three Bun commands above. After verification, click **Reload** on the existing Yours Wallet entry and refresh any connected tabs.
+### Update an unpacked copy
 
-**Mainnet is the default.** The tour uses disposable Testnet accounts. For an existing wallet, match its original network.
+Back up any wallet you want to keep first. Download and extract the new preview, then replace the old `build` folder’s contents at the same path. On the extensions page, choose **Reload** on the existing Yours Wallet entry and refresh connected tabs. Removing the extension can erase its local data.
+
+<details>
+<summary>Developers · Build from source instead</summary>
+
+Install [Git](https://git-scm.com/downloads), [Node.js 24.22.1](https://nodejs.org/dist/v24.22.1/) and [Bun 1.2.10](https://github.com/oven-sh/bun/releases/tag/bun-v1.2.10). Open a terminal in a folder you plan to keep and run the following commands.
+
+```sh
+git clone --branch ux-refresh --single-branch https://github.com/vincemedia/yours-wallet-browser-extension.git
+cd yours-wallet-browser-extension
+bun install --frozen-lockfile
+bun run build
+bun run verify:build
+```
+
+Wait for **`build/ verified`**, then follow steps 2 and 3 above with **`yours-wallet-browser-extension/build/`**. For the exact preview source, replace `ux-refresh` in the clone command with `v5.1.1-ux.1`.
+
+To update a checkout of `ux-refresh`, run `git pull --ff-only` from the repository directory, repeat the three Bun commands and reload the extension.
+
+</details>
 
 ## Create a wallet
 
 1. From Demo, choose **Set up wallet → Create New Wallet**. Set and confirm a password of at least eight characters.
-2. Check the network and choose **Generate Seed**.
+2. Select **Testnet** for the preview and choose **Generate Seed**.
 3. Write down all 12 recovery words in order and store them privately. Once you’ve saved them, choose **Next → Enter**.
 
 ## Import keys
