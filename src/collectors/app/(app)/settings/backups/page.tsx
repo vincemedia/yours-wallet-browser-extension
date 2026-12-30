@@ -199,8 +199,8 @@ export default function BackupsPage() {
         <div className="flex items-start gap-3 rounded-2xl bg-surface p-3.5">
           <ShieldCheck className="mt-0.5 size-5 shrink-0 text-brand-ink" />
           <p className="text-[0.8rem] leading-snug text-pretty text-muted-foreground">
-            These words only illustrate how a backup looks. To restore a real deck, leave Demo and choose Restore Wallet
-            during setup.
+            These words only illustrate how a backup looks. To restore a real deck, leave Demo and choose Restore a
+            wallet during setup.
           </p>
         </div>
       </div>

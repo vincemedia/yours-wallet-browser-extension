@@ -102,7 +102,7 @@ export default function AccountsPage() {
           <Button variant="secondary" size="xl" className="max-[370px]:px-2 flex-1" asChild>
             <Link href="/restore">
               <RotateCcw className="size-4" />
-              Restore one
+              Restore wallet
             </Link>
           </Button>
         </div>
@@ -157,8 +157,8 @@ export default function AccountsPage() {
             this tab. Switching is one tap, and nothing moves between decks unless you send it.
           </p>
           <p className="text-[0.88rem] leading-relaxed text-pretty text-muted-foreground">
-            Make as many as you like. Each one gets its own twelve words, and twelve words bring a deck back on any
-            phone.
+            Demo decks reset when you leave. For a real wallet, keep each independent recovery phrase and its original
+            backup settings safe.
           </p>
 
           <div className="mt-1 overflow-hidden rounded-[1.3rem] bg-surface">

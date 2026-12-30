@@ -118,7 +118,7 @@ function Demo() {
 }
 
 createRoot(document.getElementById('demo')!).render(
-  <MemoryRouter initialEntries={[location.hash.startsWith('#/') ? location.hash.slice(1) : '/market']}>
+  <MemoryRouter initialEntries={[location.hash.startsWith('#/') ? location.hash.slice(1) : '/collection']}>
     <ThemeProvider>
       <Motion>
         <TooltipProvider>

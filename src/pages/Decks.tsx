@@ -1,6 +1,7 @@
+import { DeckAction } from '../components/DeckAction';
 import { DeckAvatar } from '../components/DeckAvatar';
 import { useEffect, useState } from 'react';
-import { Check, ChevronRight, FlaskConical, Plus, RotateCcw, Settings, Wallet } from 'lucide-react';
+import { ChevronRight, FlaskConical, Plus, RotateCcw, Settings, Wallet } from 'lucide-react';
 import { DeckViewer, type Finish } from '@/components/accounts/deck-viewer';
 import { useServiceContext } from '../hooks/useServiceContext';
 import { useSwitchDeck } from '../hooks/useSwitchDeck';
@@ -50,7 +51,7 @@ export function Decks() {
           <h1 className="text-display text-[28px] leading-tight">Decks</h1>
         </div>
         <button
-          aria-label="Manage accounts"
+          aria-label="Manage decks"
           className="grid size-11 place-items-center rounded-full bg-surface"
           onClick={() => handleSelect('settings', 'manage-accounts')}
         >
@@ -79,7 +80,7 @@ export function Decks() {
         />
       )}
       <p className="my-2 text-center text-xs text-muted-foreground" aria-live="polite">
-        {viewingOther ? 'Read-only preview · ' : ''}
+        {viewingOther ? 'Previewing ' + viewed?.name + ' · ' : ''}
         {snapshot
           ? snapshot.count + ' collectibles · ' + new Date(snapshot.updated).toLocaleString()
           : 'Open Collection in this deck to load its artwork.'}
@@ -107,20 +108,7 @@ export function Decks() {
                   <span className="block truncate text-xs capitalize text-muted-foreground">{a.network}</span>
                 </span>
               </button>
-              {active ? (
-                <span className="flex items-center gap-1 text-xs font-bold text-brand-ink">
-                  <Check size={15} />
-                  Active
-                </span>
-              ) : (
-                <button
-                  aria-label={'Switch to ' + a.name}
-                  className="rounded-full bg-brand px-4 py-2 text-sm font-bold"
-                  onClick={() => void switchDeck(id)}
-                >
-                  Switch
-                </button>
-              )}
+              <DeckAction active={active} name={a.name} onSwitch={() => void switchDeck(id)} />
             </div>
           );
         })}
@@ -138,13 +126,13 @@ export function Decks() {
           onClick={() => handleSelect('settings', 'restore-account')}
         >
           <RotateCcw size={16} />
-          Restore one
+          Restore wallet
         </button>
       </div>
       <div className="rounded-3xl bg-surface">
         <button onClick={() => handleSelect('settings')} className="flex w-full items-center gap-3 p-4">
           <Settings size={19} />
-          Settings and backups
+          Settings and backup
           <ChevronRight className="ml-auto" size={16} />
         </button>
         <button

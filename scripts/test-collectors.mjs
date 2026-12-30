@@ -50,6 +50,8 @@ try {
   };
   await demo.waitForSelector('nav');
   assert.equal(await demo.evaluate(() => !!window.chrome?.storage), false);
+  assert.equal(await demo.$eval('nav [aria-current]', (el) => el.ariaLabel), 'Collection');
+  await click(demo, 'Catalog');
   await click(demo, 'Category');
   await demo.waitForSelector('[role=menu]');
   await page.keyboard.press('ArrowDown');

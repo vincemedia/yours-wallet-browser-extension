@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BookOpen, Check, CheckCheck, FolderPlus, LayoutGrid, RefreshCw, Rows3, Search, Trash2 } from 'lucide-react';
 import type { WalletOutput } from '@bsv/sdk';
 import { AlbumViewer, Leaf } from '@/components/collection/album-viewer';
-import { YoursLogo, YoursMark } from '@/components/brand/logo';
+import emptyDeck from '../assets/empty-deck.webp';
+import { YoursLogo } from '@/components/brand/logo';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -26,9 +27,9 @@ const series = (name: string) => ({
   palette: { stops: ['#175542'] },
 });
 const views = [
-  ['Album', BookOpen],
   ['Grid', LayoutGrid],
   ['List', Rows3],
+  ['Album', BookOpen],
 ] as const;
 type Folder = { name: string; items: string[] };
 function readFolders(key: string): Folder[] {
@@ -77,7 +78,7 @@ export function LiveCollection({
   const [selecting, select] = useState(false);
   const [inspecting, inspect] = useState('');
   const [page, remember] = useState<Record<string, number>>({});
-  const urlFor = (id: string) => apiContext.services!.ordfs.getContentUrl(id);
+  const urlFor = useCallback((id: string) => apiContext.services!.ordfs.getContentUrl(id), [apiContext.services]);
   const entries = useMemo(
     () =>
       outputs
@@ -88,10 +89,10 @@ export function LiveCollection({
           origin: resolveOriginOutpoint(o) ?? o.outpoint,
           name: String(getOutputName(o, 'Ordinal ' + o.outpoint.slice(0, 8))),
         })),
-    [outputs, apiContext.services],
+    [outputs, urlFor],
   );
   useEffect(() => {
-    if (error || loading || !selectedAccount || !account) return;
+    if (error || loading || !selectedAccount || !account?.network) return;
     const controller = new AbortController();
     const cards = entries.flatMap(({ card, output }) =>
       card
@@ -197,7 +198,6 @@ export function LiveCollection({
     <div className={'min-h-0 flex-1 overflow-y-auto px-4 ' + (selected.length ? 'pb-28' : 'pb-6')}>
       <div className="flex items-center justify-between gap-1">
         <div className="mr-auto min-w-0">
-          <p className="truncate text-xs text-muted-foreground">{account?.name}</p>
           <h1 className="text-display text-[27px] leading-tight">Collection</h1>
         </div>
         <button
@@ -237,7 +237,7 @@ export function LiveCollection({
         <Search size={16} />
         <input
           aria-label="Search collection"
-          placeholder="Search art, sets and outpoints"
+          placeholder="Search art, sets or outpoints"
           type="search"
           className="min-w-0 flex-1 text-white"
           value={search}
@@ -273,7 +273,7 @@ export function LiveCollection({
               ? selected.length + ' selected'
               : visible.length + ' collectible' + (visible.length === 1 ? '' : 's') + (hasMore ? ' loaded' : '')}
         </span>
-        <div className="flex rounded-full bg-surface p-1">
+        <div role="group" aria-label="Collection view" className="flex rounded-full bg-surface p-1">
           {views.map(([label, Icon]) => (
             <button
               key={label}
@@ -285,7 +285,8 @@ export function LiveCollection({
                 clear();
               }}
               className={
-                'grid size-8 place-items-center rounded-full ' + (label === view ? 'bg-brand' : 'text-muted-foreground')
+                'grid size-10 place-items-center rounded-full ' +
+                (label === view ? 'bg-brand' : 'text-muted-foreground')
               }
             >
               <Icon size={16} />
@@ -324,17 +325,32 @@ export function LiveCollection({
       ) : null}
       {!error && !visible.length && (
         <div className="flex flex-col items-center gap-3 rounded-[1.7rem] bg-[radial-gradient(ellipse_at_top,#193b32,#141618_80%)] px-6 py-7 text-center">
-          <YoursMark className="h-14" id="empty-deck" />
+          {entries.length ? (
+            <Search size={36} className="text-brand-ink" />
+          ) : (
+            <img alt="" className="size-32 object-contain" src={emptyDeck} />
+          )}
           <h2 className="text-xl">{entries.length ? 'No matches' : 'Your first collectible'}</h2>
           <p className="max-w-60 text-sm text-muted-foreground">
             {entries.length ? 'Try a different search or filter.' : 'Receive a 1Sat Ordinal to start your album.'}
           </p>
-          {!entries.length && (
+          {entries.length ? (
+            <button
+              className="min-h-11 rounded-full bg-surface-raised px-5 text-sm font-bold"
+              onClick={() => {
+                resetResults();
+                choose('');
+                find('');
+              }}
+            >
+              Clear search and filters
+            </button>
+          ) : (
             <button
               className="rounded-full bg-brand px-5 py-2.5 text-sm font-bold"
               onClick={() => handleSelect('bsv', 'receive')}
             >
-              Receive
+              Receive into this deck
             </button>
           )}
         </div>

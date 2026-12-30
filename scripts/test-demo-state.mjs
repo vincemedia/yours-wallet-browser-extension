@@ -54,7 +54,10 @@ try {
   await click('Folders');
   await visible('Mint keeper');
   await click('Flexfolio');
-  await click('Trading');
+  await click('Preview Trading');
+  await visible('Flexfolio stays active');
+  assert.equal(await demo.$eval('nav [aria-current]', (el) => el.ariaLabel), 'Flexfolio');
+  await click('Switch to Trading');
   await click('Collection');
   await click('Folders');
   await wait(550);

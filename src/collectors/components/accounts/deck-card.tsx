@@ -128,21 +128,12 @@ export function DeckCard({
     return (
       <button
         type="button"
+        aria-label={'Preview ' + account.name}
         aria-pressed={active}
         onClick={onSelect}
-        className={cn(
-          'flex w-full items-center gap-3 rounded-[1.25rem] px-3.5 py-3 text-left transition-colors',
-          active ? 'bg-secondary' : 'bg-surface hover:bg-secondary',
-        )}
+        className="flex min-w-0 flex-1 items-center gap-3 rounded-xl text-left"
       >
-        <span className="relative shrink-0">
-          <AccountAvatar account={account} size={42} />
-          {active && (
-            <span className="absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-full bg-brand text-primary-foreground ring-2 ring-secondary">
-              <Check className="size-3" strokeWidth={3} />
-            </span>
-          )}
-        </span>
+        <AccountAvatar account={account} size={40} />
         <span className="min-w-0 flex-1">
           <span className="block truncate font-bold">{account.name}</span>
           <span className="flex items-center gap-1.5 truncate text-xs text-muted-foreground">
@@ -150,12 +141,9 @@ export function DeckCard({
             {formatCompact(owns.length)} {owns.length === 1 ? 'collectible' : 'collectibles'} · {sets.length}{' '}
             {sets.length === 1 ? 'set' : 'sets'}
           </span>
-        </span>
-        {!active && <span className="sr-only">Switch</span>}
-        <span className="text-right tabular-nums">
-          <span className="block text-sm font-bold">{formatUsd(total)}</span>
-          <span className={cn('block text-xs font-semibold', change >= 0 ? 'text-positive' : 'text-destructive')}>
-            {formatPercent(change)}
+          <span className="flex gap-2 text-xs tabular-nums">
+            {formatUsd(total)}
+            <span className={change >= 0 ? 'text-positive' : 'text-destructive'}>{formatPercent(change)}</span>
           </span>
         </span>
       </button>
