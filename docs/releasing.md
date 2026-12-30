@@ -1,6 +1,6 @@
 # Releasing
 
-> The fork’s [UX refresh preview v5.1.1-ux.1](https://github.com/vincemedia/yours-wallet-browser-extension/releases/tag/v5.1.1-ux.1) was built locally twice with identical results. It includes checksums but has no GitHub Actions attestation. See the [preview installation and verification instructions](../README.md#install-the-extension).
+> The fork’s [UX refresh preview v5.1.1-ux.3](https://github.com/vincemedia/yours-wallet-browser-extension/releases/tag/v5.1.1-ux.3) was built locally twice with identical results. It includes checksums but has no GitHub Actions attestation. See the [preview installation and verification instructions](../README.md#install-the-extension).
 
 The upstream release process uses GitHub Actions to build, package and attest releases. Nothing is built or zipped on a developer machine, no signing keys or secrets are involved, and Chrome Web Store submission stays manual.
 

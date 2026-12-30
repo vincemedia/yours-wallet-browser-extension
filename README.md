@@ -6,7 +6,7 @@
 
 **Send and receive BSV, manage tokens and collectibles, and connect to apps in Chrome.**
 
-**[Download preview ZIP](https://github.com/vincemedia/yours-wallet-browser-extension/releases/download/v5.1.1-ux.2/pw-v5.1.1-ux.2.zip)** · [Install](#install-the-extension) · [Create a wallet](#create-a-wallet) · [Import keys](#import-keys) · [Developers](#build-with-yours)
+**[Download preview ZIP](https://github.com/vincemedia/yours-wallet-browser-extension/releases/download/v5.1.1-ux.3/pw-v5.1.1-ux.3.zip)** · [Install](#install-the-extension) · [Create a wallet](#create-a-wallet) · [Import keys](#import-keys) · [Developers](#build-with-yours)
 
 [![Meet Yours. A one-minute launch film about managing Bitcoin SV and collectibles in Chrome.](docs/trailer/Yours-Wallet.png)](https://raw.githubusercontent.com/vincemedia/yours-wallet-browser-extension/ux-refresh/docs/trailer/Yours-Wallet.mp4)
 
@@ -26,32 +26,34 @@ A fresh install opens in **Demo**. Try the controls with sample balances and col
 
 Use the toolbar popup for a quick payment. Under **Wallet view**, choose **Open wallet in a tab** or, where available, **Open in side panel**.
 
+To share feedback, open **Settings → Help → Rate this app**. Yours may also ask once after a successful payment or wallet import. Your answer stays private. You decide whether to post a review on the Chrome Web Store.
+
 ## Install the extension
 
-Try the latest preview on a desktop browser. You can load this fork’s **[UX refresh preview](https://github.com/vincemedia/yours-wallet-browser-extension/releases/tag/v5.1.1-ux.2)** from a folder without a terminal. The [Chrome Web Store listing](https://chromewebstore.google.com/detail/yours-wallet/mlbnicldlpdimbjdcncnklfempedeipj) is for [upstream Yours Wallet](https://github.com/yours-org/yours-wallet).
+Try the latest preview on a desktop browser. You can load this fork’s **[UX refresh preview](https://github.com/vincemedia/yours-wallet-browser-extension/releases/tag/v5.1.1-ux.3)** from a folder without a terminal. The [Chrome Web Store listing](https://chromewebstore.google.com/detail/yours-wallet/mlbnicldlpdimbjdcncnklfempedeipj) is for [upstream Yours Wallet](https://github.com/yours-org/yours-wallet).
 
 **Start in Demo.** For setup tests, use a disposable wallet and select **Testnet**. Mainnet is the default. Keep real funds and recovery keys out of this preview.
 
 ### 1. Download and extract the ZIP
 
-**[Download pw-v5.1.1-ux.2.zip (55 MB)](https://github.com/vincemedia/yours-wallet-browser-extension/releases/download/v5.1.1-ux.2/pw-v5.1.1-ux.2.zip)**. Skip GitHub’s **Code → Download ZIP** and **Source code** links. Those archives require a build.
+**[Download pw-v5.1.1-ux.3.zip (55 MiB)](https://github.com/vincemedia/yours-wallet-browser-extension/releases/download/v5.1.1-ux.3/pw-v5.1.1-ux.3.zip)**. Skip GitHub’s **Code → Download ZIP** and **Source code** links. Those archives require a build.
 
 <details>
 <summary>Optional · Verify the ZIP before extracting it</summary>
 
-This preview was built locally from [the tagged source](https://github.com/vincemedia/yours-wallet-browser-extension/tree/v5.1.1-ux.2). GitHub Actions did not attest this preview.
+This preview was built locally from [the tagged source](https://github.com/vincemedia/yours-wallet-browser-extension/tree/v5.1.1-ux.3). Two clean builds produced identical ZIPs. GitHub Actions did not attest this preview.
 
-In the folder containing the ZIP, run the command for your system. Compare the result with the [published SHA-256 checksum](https://github.com/vincemedia/yours-wallet-browser-extension/releases/download/v5.1.1-ux.2/pw-v5.1.1-ux.2.zip.sha256). Uppercase and lowercase letters are equivalent. If the values differ, discard the ZIP.
+In the folder containing the ZIP, run the command for your system. Compare the result with the [published SHA-256 checksum](https://github.com/vincemedia/yours-wallet-browser-extension/releases/download/v5.1.1-ux.3/pw-v5.1.1-ux.3.zip.sha256). Uppercase and lowercase letters are equivalent. If the values differ, discard the ZIP.
 
 ```text
-e542be41299ef050e798bfcfc0dea2098fc2a8238ff5b7165b8644fa5564e283
+afb23ea5d5218c0995547df07bc36cfb494741b2dd4574e593babd25b23f441f
 ```
 
 | System             | Command                                                      |
 | ------------------ | ------------------------------------------------------------ |
-| Windows PowerShell | `(Get-FileHash .\pw-v5.1.1-ux.2.zip -Algorithm SHA256).Hash` |
-| macOS              | `shasum -a 256 pw-v5.1.1-ux.2.zip`                           |
-| Linux              | `sha256sum pw-v5.1.1-ux.2.zip`                               |
+| Windows PowerShell | `(Get-FileHash .\pw-v5.1.1-ux.3.zip -Algorithm SHA256).Hash` |
+| macOS              | `shasum -a 256 pw-v5.1.1-ux.3.zip`                           |
+| Linux              | `sha256sum pw-v5.1.1-ux.3.zip`                               |
 
 </details>
 
@@ -97,7 +99,7 @@ bun run build
 bun run verify:build
 ```
 
-Wait for **`build/ verified`**, then follow steps 2 and 3 above with **`yours-wallet-browser-extension/build/`**. For the exact preview source, replace `ux-refresh` in the clone command with `v5.1.1-ux.2`.
+Wait for **`build/ verified`**, then follow steps 2 and 3 above with **`yours-wallet-browser-extension/build/`**. For the exact preview source, replace `ux-refresh` in the clone command with `v5.1.1-ux.3`.
 
 To update a checkout of `ux-refresh`, run `git pull --ff-only` from the repository directory, repeat the three Bun commands and reload the extension.
 
