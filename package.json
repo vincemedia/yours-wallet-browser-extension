@@ -46,7 +46,7 @@
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-icons": "5.6.0",
-    "react-router-dom": "^6.16.0",
+    "react-router-dom": "7.18.8",
     "satoshi-token": "^0.0.7",
     "sigma-protocol": "^0.1.9",
     "sonner": "^2.0.7",
@@ -111,6 +111,9 @@
     "@1sat/templates": "0.0.44",
     "@1sat/utils": "0.0.43",
     "@1sat/wallet": "0.0.121",
-    "@bsv/wallet-toolbox-client": "npm:@bopen-io/wallet-toolbox-client@2.14.8"
+    "@bsv/wallet-toolbox-client": "npm:@bopen-io/wallet-toolbox-client@2.14.8",
+    "better-auth": "1.7.32",
+    "qs": "6.17.2",
+    "ws": "8.23.4"
   }
 }
