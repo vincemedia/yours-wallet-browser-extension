@@ -6,7 +6,7 @@
 
 **Send and receive BSV, manage tokens and collectibles, and connect to apps in Chrome.**
 
-**[Download preview ZIP](https://github.com/vincemedia/yours-wallet-browser-extension/releases/download/v5.1.1-ux.1/pw-v5.1.1-ux.1.zip)** · [Install](#install-the-extension) · [Create a wallet](#create-a-wallet) · [Import keys](#import-keys) · [Developers](#build-with-yours)
+**[Download preview ZIP](https://github.com/vincemedia/yours-wallet-browser-extension/releases/download/v5.1.1-ux.2/pw-v5.1.1-ux.2.zip)** · [Install](#install-the-extension) · [Create a wallet](#create-a-wallet) · [Import keys](#import-keys) · [Developers](#build-with-yours)
 
 [![Meet Yours. A one-minute launch film about managing Bitcoin SV and collectibles in Chrome.](docs/trailer/Yours-Wallet.png)](https://raw.githubusercontent.com/vincemedia/yours-wallet-browser-extension/ux-refresh/docs/trailer/Yours-Wallet.mp4)
 
@@ -28,30 +28,30 @@ Use the toolbar popup for a quick payment. Under **Wallet view**, choose **Open 
 
 ## Install the extension
 
-Try the version in the film on a desktop browser. You can load this fork’s **[UX refresh preview](https://github.com/vincemedia/yours-wallet-browser-extension/releases/tag/v5.1.1-ux.1)** from a folder without a terminal. The [Chrome Web Store listing](https://chromewebstore.google.com/detail/yours-wallet/mlbnicldlpdimbjdcncnklfempedeipj) is for [upstream Yours Wallet](https://github.com/yours-org/yours-wallet).
+Try the latest preview on a desktop browser. You can load this fork’s **[UX refresh preview](https://github.com/vincemedia/yours-wallet-browser-extension/releases/tag/v5.1.1-ux.2)** from a folder without a terminal. The [Chrome Web Store listing](https://chromewebstore.google.com/detail/yours-wallet/mlbnicldlpdimbjdcncnklfempedeipj) is for [upstream Yours Wallet](https://github.com/yours-org/yours-wallet).
 
 **Start in Demo.** For setup tests, use a disposable wallet and select **Testnet**. Mainnet is the default. Keep real funds and recovery keys out of this preview.
 
 ### 1. Download and extract the ZIP
 
-**[Download pw-v5.1.1-ux.1.zip (55 MB)](https://github.com/vincemedia/yours-wallet-browser-extension/releases/download/v5.1.1-ux.1/pw-v5.1.1-ux.1.zip)**. Skip GitHub’s **Code → Download ZIP** and **Source code** links. Those archives require a build.
+**[Download pw-v5.1.1-ux.2.zip (55 MB)](https://github.com/vincemedia/yours-wallet-browser-extension/releases/download/v5.1.1-ux.2/pw-v5.1.1-ux.2.zip)**. Skip GitHub’s **Code → Download ZIP** and **Source code** links. Those archives require a build.
 
 <details>
 <summary>Optional · Verify the ZIP before extracting it</summary>
 
-This preview was built locally from [the tagged source](https://github.com/vincemedia/yours-wallet-browser-extension/tree/v5.1.1-ux.1). Two clean builds produced identical ZIPs. GitHub Actions did not attest this preview.
+This preview was built locally from [the tagged source](https://github.com/vincemedia/yours-wallet-browser-extension/tree/v5.1.1-ux.2). GitHub Actions did not attest this preview.
 
-In the folder containing the ZIP, run the command for your system. Compare the result with the [published SHA-256 checksum](https://github.com/vincemedia/yours-wallet-browser-extension/releases/download/v5.1.1-ux.1/pw-v5.1.1-ux.1.zip.sha256). Uppercase and lowercase letters are equivalent. If the values differ, discard the ZIP.
+In the folder containing the ZIP, run the command for your system. Compare the result with the [published SHA-256 checksum](https://github.com/vincemedia/yours-wallet-browser-extension/releases/download/v5.1.1-ux.2/pw-v5.1.1-ux.2.zip.sha256). Uppercase and lowercase letters are equivalent. If the values differ, discard the ZIP.
 
 ```text
-dff3bbf963bfc1c348a24cd2e1ce87d1bd643a0f9a4c86d91a1b43e461e42b0e
+e542be41299ef050e798bfcfc0dea2098fc2a8238ff5b7165b8644fa5564e283
 ```
 
 | System             | Command                                                      |
 | ------------------ | ------------------------------------------------------------ |
-| Windows PowerShell | `(Get-FileHash .\pw-v5.1.1-ux.1.zip -Algorithm SHA256).Hash` |
-| macOS              | `shasum -a 256 pw-v5.1.1-ux.1.zip`                           |
-| Linux              | `sha256sum pw-v5.1.1-ux.1.zip`                               |
+| Windows PowerShell | `(Get-FileHash .\pw-v5.1.1-ux.2.zip -Algorithm SHA256).Hash` |
+| macOS              | `shasum -a 256 pw-v5.1.1-ux.2.zip`                           |
+| Linux              | `sha256sum pw-v5.1.1-ux.2.zip`                               |
 
 </details>
 
@@ -97,15 +97,13 @@ bun run build
 bun run verify:build
 ```
 
-Wait for **`build/ verified`**, then follow steps 2 and 3 above with **`yours-wallet-browser-extension/build/`**. For the exact preview source, replace `ux-refresh` in the clone command with `v5.1.1-ux.1`.
+Wait for **`build/ verified`**, then follow steps 2 and 3 above with **`yours-wallet-browser-extension/build/`**. For the exact preview source, replace `ux-refresh` in the clone command with `v5.1.1-ux.2`.
 
 To update a checkout of `ux-refresh`, run `git pull --ff-only` from the repository directory, repeat the three Bun commands and reload the extension.
 
 </details>
 
 ## Create a wallet
-
-These steps use the latest source build. In the linked UX preview, **Create a wallet** is labelled **Create New Wallet** and **Create and back up** is labelled **Generate Seed**.
 
 1. From Demo, choose **Set up wallet → Create a wallet**. Set and confirm a password of at least eight characters.
 2. Select **Testnet** for the preview and choose **Create and back up**.
@@ -123,7 +121,7 @@ On the latest `ux-refresh` build, choose **Set up wallet → Restore a wallet** 
 
 Choose **Check addresses**, select the original network and compare the payment, ordinal and signing addresses with your original wallet. If they differ, go back and check the wallet type and paths. Once they match, set your password and choose **Finish → Enter**. Open **Collection** and let 1Sat finish syncing. Phrase import leaves the old legacy payment address untouched.
 
-On [Yours mobile](https://github.com/vincemedia/yours-wallet-expo/blob/main/docs/yours-wallet.md#extension-compatibility), choose **Import from Yours extension** for those same words. Mobile recovery uses a different signing address. See [other backup options](docs/ux-refresh.md#other-backups) for 1Sat JSON, master backups and USB keys.
+On [Yours mobile](https://github.com/vincemedia/yours-wallet-expo/blob/main/docs/yours-wallet.md#extension-compatibility), choose **Import from Yours extension** for those same words. For words created on mobile, choose **Yours mobile** in the extension. Enter **0** for the original deck or an independent phrase. For a deck sharing its phrase, use its original index, regardless of display order. Check the signing address before continuing. This restores the identity. Mobile balances, private records and transaction history stay in their original storage. See [other backup options](docs/ux-refresh.md#other-backups) for 1Sat JSON, master backups and USB keys.
 
 Keep recovery words and private keys out of screenshots, messages and issue reports. After setup, review **Settings → Back up this wallet** for key exports and transaction history storage.
 
