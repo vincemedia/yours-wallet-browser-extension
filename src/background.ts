@@ -1148,9 +1148,11 @@ if (isInServiceWorker) {
             // Access the internal storage provider to update fee model at runtime.
             // This reaches into WalletStorageManager internals — if the SDK changes
             // its structure, the guard below will catch it and log a warning.
-            const active = (accountContext.storage as unknown as {
-              _active?: {storage?:{feeModel?:{model:string;value:number}}}
-            })._active;
+            const active = (
+              accountContext.storage as unknown as {
+                _active?: { storage?: { feeModel?: { model: string; value: number } } };
+              }
+            )._active;
             if (active?.storage?.feeModel) {
               active.storage.feeModel = { model: 'sat/kb', value: rate };
             } else {
@@ -1703,7 +1705,9 @@ if (isInServiceWorker) {
   // PERMISSIONS MANAGEMENT HANDLERS ********************************
 
   type PermissionToken = Parameters<LocalWalletPermissionsManager['revokePermission']>[0] & {
-    type: string; originator?: string; rawOriginator?: string;
+    type: string;
+    originator?: string;
+    rawOriginator?: string;
   };
 
   const processPermissionsListAll = async (sendResponse: CallbackResponse) => {
@@ -1749,7 +1753,10 @@ if (isInServiceWorker) {
     }
   };
 
-  const processPermissionsQuerySpent = async (message: { token: Parameters<LocalWalletPermissionsManager['querySpentSince']>[0] }, sendResponse: CallbackResponse) => {
+  const processPermissionsQuerySpent = async (
+    message: { token: Parameters<LocalWalletPermissionsManager['querySpentSince']>[0] },
+    sendResponse: CallbackResponse,
+  ) => {
     try {
       const wpm = (await ensureWallet(true)) as LocalWalletPermissionsManager;
       const satoshisSpent = await wpm.querySpentSince(message.token);

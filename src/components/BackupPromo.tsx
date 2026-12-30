@@ -104,8 +104,8 @@ export const BackupPromo = ({ theme, keysService, keysAlreadyBackedUp, onKeysBac
 
             <div className="space-y-4 mb-6">
               <p className="text-sm text-center leading-relaxed" style={{ color: 'var(--muted-foreground)' }}>
-                Yours Wallet now uses <span style={{ color: 'var(--foreground)', fontWeight: 600 }}>BRC-100</span> — a faster,
-                more private transaction system.
+                Yours Wallet now uses <span style={{ color: 'var(--foreground)', fontWeight: 600 }}>BRC-100</span> — a
+                faster, more private transaction system.
               </p>
 
               <div
@@ -115,8 +115,8 @@ export const BackupPromo = ({ theme, keysService, keysAlreadyBackedUp, onKeysBac
                 <p className="text-xs leading-relaxed" style={{ color: '#D0D5DD' }}>
                   Your wallet now needs two things to find your assets: your{' '}
                   <span style={{ color: 'var(--foreground)', fontWeight: 600 }}>keys</span> and your{' '}
-                  <span style={{ color: 'var(--foreground)', fontWeight: 600 }}>transaction history</span>. A seed phrase alone is
-                  no longer enough.
+                  <span style={{ color: 'var(--foreground)', fontWeight: 600 }}>transaction history</span>. A seed
+                  phrase alone is no longer enough.
                 </p>
               </div>
             </div>
@@ -232,8 +232,8 @@ export const BackupPromo = ({ theme, keysService, keysAlreadyBackedUp, onKeysBac
               >
                 <p className="text-[11px] leading-relaxed" style={{ color: '#D0D5DD' }}>
                   Manage backups anytime in{' '}
-                  <span style={{ color: 'var(--foreground)', fontWeight: 600 }}>Settings &gt; Back up this wallet</span>. The first 1 GB
-                  is free.
+                  <span style={{ color: 'var(--foreground)', fontWeight: 600 }}>Settings &gt; Back up this wallet</span>
+                  . The first 1 GB is free.
                 </p>
               </div>
             </div>
