@@ -92,7 +92,10 @@ export const SendConfirmation = (props: SendConfirmationProps) => {
                   <span className="text-muted-foreground">{lineItems.length > 1 ? 'Recipient ' + (i + 1) : 'To'}</span>
                   {lineItems.length > 1 && <strong>{item.amount}</strong>}
                 </p>
-                <bdi dir="ltr" className="mt-1 block select-text break-all text-balance font-mono text-[11px] leading-5 min-[360px]:text-xs">
+                <bdi
+                  dir="ltr"
+                  className="mt-1 block select-text break-all text-balance font-mono text-[11px] leading-5 min-[360px]:text-xs"
+                >
                   {item.address}
                 </bdi>
               </li>
@@ -101,9 +104,16 @@ export const SendConfirmation = (props: SendConfirmationProps) => {
         </div>
         {props.cost && (
           <dl className="grid grid-cols-[1fr_auto] gap-2 rounded-2xl bg-surface-raised p-3 text-sm tabular-nums">
-            <dt>Network fee</dt><dd>{props.cost.fee.toLocaleString()} sats</dd>
-            {!!props.cost.service && <><dt>Service fee</dt><dd>{props.cost.service.toLocaleString()} sats</dd></>}
-            <dt className="font-bold">Total debit</dt><dd className="font-bold">{props.cost.total.toLocaleString()} sats</dd>
+            <dt>Network fee</dt>
+            <dd>{props.cost.fee.toLocaleString()} sats</dd>
+            {!!props.cost.service && (
+              <>
+                <dt>Service fee</dt>
+                <dd>{props.cost.service.toLocaleString()} sats</dd>
+              </>
+            )}
+            <dt className="font-bold">Total debit</dt>
+            <dd className="font-bold">{props.cost.total.toLocaleString()} sats</dd>
           </dl>
         )}
         {props.notice && (

@@ -127,7 +127,10 @@ export const BsvWallet = () => {
   useEffect(() => {
     const cancel = () => review.current?.abort();
     window.addEventListener('pagehide', cancel);
-    return () => { window.removeEventListener('pagehide', cancel); cancel(); };
+    return () => {
+      window.removeEventListener('pagehide', cancel);
+      cancel();
+    };
   }, []);
   const [sendConfirmation, setSendConfirmation] = useState<{
     icon?: string;
@@ -825,9 +828,7 @@ export const BsvWallet = () => {
     setSendConfirmation({
       icon: bsvCoin,
       prepare: true,
-      notice: isSendAllBsv
-        ? 'MAX sends your available BSV after fees. Listings stay active.'
-        : undefined,
+      notice: isSendAllBsv ? 'MAX sends your available BSV after fees. Listings stay active.' : undefined,
       lineItems,
       total: `${formatNumberWithCommasAndDecimals(totalSats / BSV_DECIMAL_CONVERSION, 8)} BSV`,
       onConfirm: async () => {
@@ -839,31 +840,51 @@ export const BsvWallet = () => {
         const identity = chromeStorageService.getCurrentAccountObject().selectedAccount;
         const check = async () => {
           const [{ selectedAccount, isLocked }, { passKey }, { network }] = await Promise.all([
-            chrome.storage.local.get(['selectedAccount','isLocked']), chrome.storage.session.get('passKey'),
+            chrome.storage.local.get(['selectedAccount', 'isLocked']),
+            chrome.storage.session.get('passKey'),
             apiContext.wallet.getNetwork({}),
           ]);
-          if (controller.signal.aborted || selectedAccount !== identity || isLocked !== false || !passKey || network !== (apiContext.chain === 'main' ? 'mainnet' : 'testnet'))
+          if (
+            controller.signal.aborted ||
+            selectedAccount !== identity ||
+            isLocked !== false ||
+            !passKey ||
+            network !== (apiContext.chain === 'main' ? 'mainnet' : 'testnet')
+          )
             throw Error('Unlock the correct wallet and try again');
         };
         let debit = totalSats;
-        const wallet = reviewedWallet(apiContext.wallet, totalSats, isSendAllBsv, check, cost =>
-          new Promise<boolean>(resolve => {
-            debit = cost.total;
-            const finish = (approved: boolean) => {
-              clearTimeout(timer);
-              controller.signal.removeEventListener('abort', cancel);
-              setSendConfirmation(null);
-              resolve(approved);
-            };
-            const cancel = () => finish(false);
-            const timer = window.setTimeout(() => controller.abort(), 90000);
-            controller.signal.addEventListener('abort', cancel, { once: true });
-            setSendConfirmation({
-              icon: bsvCoin, lineItems, cost,
-              total: cost.amount.toLocaleString('en-US') + ' sats',
-              cancel: () => controller.abort(), onConfirm: () => finish(true),
-            });
-          }));
+        let approved = false;
+        const wallet = reviewedWallet(
+          apiContext.wallet,
+          totalSats,
+          isSendAllBsv,
+          check,
+          (cost) =>
+            new Promise<boolean>((resolve) => {
+              debit = cost.total;
+              const finish = (approved: boolean) => {
+                clearTimeout(timer);
+                controller.signal.removeEventListener('abort', cancel);
+                setSendConfirmation(null);
+                resolve(approved);
+              };
+              const cancel = () => finish(false);
+              const timer = window.setTimeout(() => controller.abort(), 90000);
+              controller.signal.addEventListener('abort', cancel, { once: true });
+              setSendConfirmation({
+                icon: bsvCoin,
+                lineItems,
+                cost,
+                total: cost.amount.toLocaleString('en-US') + ' sats',
+                cancel: () => controller.abort(),
+                onConfirm: () => {
+                  approved = true;
+                  finish(true);
+                },
+              });
+            }),
+        );
         const context = { ...apiContext, wallet };
         try {
           let sendRes;
@@ -884,7 +905,12 @@ export const BsvWallet = () => {
 
           if (controller.signal.aborted) return;
           if (!sendRes.txid || sendRes.error) {
-            addSnackbar(getErrorMessage(sendRes.error), 'error');
+            addSnackbar(
+              approved
+                ? 'Payment status uncertain. Check Activity before trying again.'
+                : 'Unable to verify this payment. Check the balance, recipient and network.',
+              'error',
+            );
             setIsProcessing(false);
             return;
           }
@@ -1002,7 +1028,7 @@ export const BsvWallet = () => {
         }
       });
     }
-  }, [pageState]);
+  }, [pageState, chromeStorageService]);
 
   const receive = (
     <motion.div
@@ -1118,7 +1144,7 @@ export const BsvWallet = () => {
               className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[0.65rem] font-semibold border-0 outline-none cursor-pointer"
               style={{
                 background: 'rgba(161,255,139,0.12)',
-                color: '#A1FF8B',
+                color: 'var(--brand-ink)',
                 opacity: generatingAddress ? 0.5 : 1,
               }}
             >
@@ -1210,10 +1236,10 @@ export const BsvWallet = () => {
                 border: '1px solid rgba(253,176,34,0.2)',
               }}
             >
-              <span className="text-xs leading-snug" style={{ color: '#FDB022' }}>
+              <span className="text-xs leading-snug" style={{ color: 'var(--wallet-warning)' }}>
                 <span style={{ fontWeight: 600 }}>Don't see your assets?</span> Open the migration tool.
               </span>
-              <ArrowRight size={14} style={{ color: '#FDB022' }} className="shrink-0" />
+              <ArrowRight size={14} style={{ color: 'var(--wallet-warning)' }} className="shrink-0" />
             </motion.button>
           )}
         </AnimatePresence>

@@ -1148,7 +1148,9 @@ if (isInServiceWorker) {
             // Access the internal storage provider to update fee model at runtime.
             // This reaches into WalletStorageManager internals — if the SDK changes
             // its structure, the guard below will catch it and log a warning.
-            const active = (accountContext.storage as any)._active;
+            const active = (accountContext.storage as unknown as {
+              _active?: {storage?:{feeModel?:{model:string;value:number}}}
+            })._active;
             if (active?.storage?.feeModel) {
               active.storage.feeModel = { model: 'sat/kb', value: rate };
             } else {
@@ -1190,7 +1192,8 @@ if (isInServiceWorker) {
           return true;
         }
         case 'GENERATE_NEW_ADDRESS': {
-          if ((globalThis as any).__generatingAddress) {
+          const addressState = globalThis as typeof globalThis & { __generatingAddress?: boolean };
+          if (addressState.__generatingAddress) {
             sendResponse({
               type: 'GENERATE_NEW_ADDRESS',
               success: false,
@@ -1198,7 +1201,7 @@ if (isInServiceWorker) {
             });
             return true;
           }
-          (globalThis as any).__generatingAddress = true;
+          addressState.__generatingAddress = true;
           startupInitPromise.then(async () => {
             try {
               if (!accountContext) {
@@ -1238,7 +1241,7 @@ if (isInServiceWorker) {
                 error: error instanceof Error ? error.message : String(error),
               });
             } finally {
-              (globalThis as any).__generatingAddress = false;
+              addressState.__generatingAddress = false;
             }
           });
           return true;
@@ -1699,8 +1702,9 @@ if (isInServiceWorker) {
 
   // PERMISSIONS MANAGEMENT HANDLERS ********************************
 
-  // biome-ignore lint/suspicious/noExplicitAny: WPM token shapes vary by type
-  type PermissionToken = any & { type: string; originator: string };
+  type PermissionToken = Parameters<LocalWalletPermissionsManager['revokePermission']>[0] & {
+    type: string; originator?: string; rawOriginator?: string;
+  };
 
   const processPermissionsListAll = async (sendResponse: CallbackResponse) => {
     try {
@@ -1715,10 +1719,10 @@ if (isInServiceWorker) {
 
       // Tag each token with its type, pass everything else through as-is
       const allTokens: PermissionToken[] = [
-        ...protocols.map((t: PermissionToken) => ({ ...t, type: 'protocol' })),
-        ...baskets.map((t: PermissionToken) => ({ ...t, type: 'basket' })),
-        ...spending.map((t: PermissionToken) => ({ ...t, type: 'spending' })),
-        ...certificates.map((t: PermissionToken) => ({ ...t, type: 'certificate' })),
+        ...protocols.map((t) => ({ ...t, type: 'protocol' })),
+        ...baskets.map((t) => ({ ...t, type: 'basket' })),
+        ...spending.map((t) => ({ ...t, type: 'spending' })),
+        ...certificates.map((t) => ({ ...t, type: 'certificate' })),
       ];
 
       // Group by originator
@@ -1745,7 +1749,7 @@ if (isInServiceWorker) {
     }
   };
 
-  const processPermissionsQuerySpent = async (message: { token: PermissionToken }, sendResponse: CallbackResponse) => {
+  const processPermissionsQuerySpent = async (message: { token: Parameters<LocalWalletPermissionsManager['querySpentSince']>[0] }, sendResponse: CallbackResponse) => {
     try {
       const wpm = (await ensureWallet(true)) as LocalWalletPermissionsManager;
       const satoshisSpent = await wpm.querySpentSince(message.token);
