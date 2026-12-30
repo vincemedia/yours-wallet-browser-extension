@@ -92,7 +92,7 @@ export const CounterpartyPermissionRequestPage = (props: CounterpartyPermissionR
           className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
           style={{ background: 'rgba(161,255,139,0.12)' }}
         >
-          <Users size={18} style={{ color: '#A1FF8B' }} />
+          <Users size={18} style={{ color: 'var(--brand-ink)' }} />
         </div>
         <div>
           <h1 className="text-base font-bold leading-tight" style={{ color: theme.color.global.contrast }}>
@@ -112,7 +112,7 @@ export const CounterpartyPermissionRequestPage = (props: CounterpartyPermissionR
         className="w-full rounded-2xl px-4 py-3 mb-4"
         style={{
           background: theme.color.global.row,
-          border: '1px solid rgba(255,255,255,0.06)',
+          border: '1px solid var(--border)',
           maxHeight: '16rem',
           overflowY: 'auto',
         }}
@@ -121,7 +121,7 @@ export const CounterpartyPermissionRequestPage = (props: CounterpartyPermissionR
         transition={{ delay: 0.08 }}
       >
         {/* Counterparty row */}
-        <div className="flex flex-row py-2.5" style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+        <div className="flex flex-row py-2.5" style={{ borderBottom: '1px solid var(--border)' }}>
           <span className="text-xs font-semibold w-24 flex-shrink-0" style={{ color: theme.color.global.gray }}>
             Counterparty
           </span>
@@ -132,7 +132,7 @@ export const CounterpartyPermissionRequestPage = (props: CounterpartyPermissionR
 
         {/* Purpose */}
         <Show when={!!permissions.description}>
-          <div className="flex flex-row py-2.5" style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+          <div className="flex flex-row py-2.5" style={{ borderBottom: '1px solid var(--border)' }}>
             <span className="text-xs font-semibold w-24 flex-shrink-0" style={{ color: theme.color.global.gray }}>
               Purpose
             </span>

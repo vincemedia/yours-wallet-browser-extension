@@ -1,3 +1,4 @@
+import { Moon, Sun } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -176,13 +177,17 @@ const IdentifierRow = ({ label, value, copied, onCopy }: IdentifierRowProps) => 
     title={`Copy ${label}`}
   >
     <div className="flex items-center justify-center gap-1.5">
-      <span className="text-[9px] uppercase tracking-wider" style={{ color: '#98A2B3' }}>
+      <span className="text-[9px] uppercase tracking-wider" style={{ color: 'var(--muted-foreground)' }}>
         {label}
       </span>
-      <span className="text-[10px] font-mono" style={{ color: '#98A2B3' }}>
+      <span className="text-[10px] font-mono" style={{ color: 'var(--muted-foreground)' }}>
         {value.length > 40 ? `${value.slice(0, 12)}...${value.slice(-8)}` : value}
       </span>
-      {copied ? <Check size={13} style={{ color: '#34D399' }} /> : <Copy size={13} style={{ color: '#98A2B3' }} />}
+      {copied ? (
+        <Check size={13} style={{ color: '#34D399' }} />
+      ) : (
+        <Copy size={13} style={{ color: 'var(--muted-foreground)' }} />
+      )}
     </div>
   </motion.button>
 );
@@ -210,7 +215,7 @@ const manifestVersion =
 const buildInfo = `v${manifestVersion} · ${__BUILD_COMMIT__}`;
 
 export const Settings = () => {
-  const { theme } = useTheme();
+  const { theme, light, toggleLight } = useTheme();
   const { addSnackbar } = useSnackbar();
   const { record: repairRecord, outcome: repairOutcome, runRepair } = useStorageRepair();
   const { query, handleSelect, selectionVersion, selected } = useBottomMenu();
@@ -905,6 +910,12 @@ export const Settings = () => {
       {/* Preferences section */}
       <Section title="Preferences">
         <SettingRow
+          icon={light ? <Moon size={16} /> : <Sun size={16} />}
+          label={light ? 'Dark mode' : 'Light mode'}
+          description="Appearance across wallet windows"
+          onClick={toggleLight}
+        />
+        <SettingRow
           icon={<Fingerprint size={16} />}
           label="Identity"
           description="On-chain BAP identity and profile"
@@ -1120,13 +1131,13 @@ export const Settings = () => {
           <div
             className="p-4 rounded-2xl"
             style={{
-              backgroundColor: '#17191E',
+              backgroundColor: 'var(--surface-raised)',
               border: '1px solid rgba(152,162,179,0.15)',
             }}
           >
             <QrCode address={exportKeysQrData} />
           </div>
-          <p className="text-xs text-center" style={{ color: '#98A2B3' }}>
+          <p className="text-xs text-center" style={{ color: 'var(--muted-foreground)' }}>
             This QR code will disappear in 10 seconds.
           </p>
         </motion.div>
@@ -1138,7 +1149,7 @@ export const Settings = () => {
           >
             <QrCodeIcon size={22} color="#ef4444" />
           </div>
-          <p className="text-sm" style={{ color: '#98A2B3' }}>
+          <p className="text-sm" style={{ color: 'var(--muted-foreground)' }}>
             Timed out. Please try again.
           </p>
         </div>
@@ -1176,14 +1187,14 @@ export const Settings = () => {
                 <Database size={18} color="#A1FF8B" />
               </div>
               <div className="flex-1">
-                <p className="text-sm font-semibold" style={{ color: '#FFFFFF' }}>
+                <p className="text-sm font-semibold" style={{ color: 'var(--foreground)' }}>
                   Remote Backup
                 </p>
-                <p className="text-[10px] mt-0.5" style={{ color: '#98A2B3' }}>
+                <p className="text-[10px] mt-0.5" style={{ color: 'var(--muted-foreground)' }}>
                   Your wallet is automatically backed up. Manage storage, upgrade, or change providers.
                 </p>
               </div>
-              <ChevronRight size={16} style={{ color: '#98A2B3' }} />
+              <ChevronRight size={16} style={{ color: 'var(--muted-foreground)' }} />
             </div>
           </motion.button>
         </motion.div>
@@ -1257,7 +1268,7 @@ export const Settings = () => {
 
       {identity.loading && !identity.bapId ? (
         <div className="flex items-center justify-center py-8">
-          <Loader2 size={24} className="animate-spin" style={{ color: '#98A2B3' }} />
+          <Loader2 size={24} className="animate-spin" style={{ color: 'var(--muted-foreground)' }} />
         </div>
       ) : (
         <motion.div variants={stagger} initial="initial" animate="animate" className="w-full space-y-3">
@@ -1266,7 +1277,7 @@ export const Settings = () => {
             <motion.p
               variants={rowVariant}
               className="text-xs text-center"
-              style={{ color: '#98A2B3', lineHeight: 1.5 }}
+              style={{ color: 'var(--muted-foreground)', lineHeight: 1.5 }}
             >
               Set up your on-chain identity so apps and other users can recognize you. Your profile is stored
               permanently on the blockchain.
@@ -1426,7 +1437,10 @@ export const Settings = () => {
 
       <motion.div variants={stagger} initial="initial" animate="animate" className="w-full space-y-4">
         <motion.div variants={rowVariant}>
-          <label className="block text-xs font-semibold uppercase tracking-wider mb-1.5" style={{ color: '#98A2B3' }}>
+          <label
+            className="block text-xs font-semibold uppercase tracking-wider mb-1.5"
+            style={{ color: 'var(--muted-foreground)' }}
+          >
             Account Label
           </label>
           <Input
@@ -1438,7 +1452,10 @@ export const Settings = () => {
           />
         </motion.div>
         <motion.div variants={rowVariant}>
-          <label className="block text-xs font-semibold uppercase tracking-wider mb-1.5" style={{ color: '#98A2B3' }}>
+          <label
+            className="block text-xs font-semibold uppercase tracking-wider mb-1.5"
+            style={{ color: 'var(--muted-foreground)' }}
+          >
             Icon URL
           </label>
           <Input
@@ -1492,15 +1509,15 @@ export const Settings = () => {
                   <Usb size={18} color="#A1FF8B" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold" style={{ color: '#FFFFFF' }}>
+                  <p className="text-sm font-semibold" style={{ color: 'var(--foreground)' }}>
                     USB security key
                   </p>
-                  <p className="text-[10px] mt-0.5" style={{ color: '#98A2B3' }}>
+                  <p className="text-[10px] mt-0.5" style={{ color: 'var(--muted-foreground)' }}>
                     Two-factor unlock: your password plus a USB drive
                   </p>
                 </div>
               </div>
-              <p className="text-xs leading-relaxed" style={{ color: '#98A2B3' }}>
+              <p className="text-xs leading-relaxed" style={{ color: 'var(--muted-foreground)' }}>
                 Any USB drive works. Unlocking needs it plugged in, so your password alone is never enough. You get a
                 recovery code in case the drive is lost.
               </p>
@@ -1583,7 +1600,7 @@ export const Settings = () => {
                                 void checkStick();
                               }}
                               className="text-[10px] font-semibold rounded-full px-2 py-0.5 border-none cursor-pointer"
-                              style={{ backgroundColor: 'rgba(161,255,139,0.12)', color: '#A1FF8B' }}
+                              style={{ backgroundColor: 'rgba(161,255,139,0.12)', color: 'var(--brand-ink)' }}
                             >
                               Check
                             </motion.button>
@@ -1659,7 +1676,11 @@ export const Settings = () => {
               />
             </Section>
 
-            <motion.p variants={rowVariant} className="text-[10px] text-center px-2" style={{ color: '#98A2B3' }}>
+            <motion.p
+              variants={rowVariant}
+              className="text-[10px] text-center px-2"
+              style={{ color: 'var(--muted-foreground)' }}
+            >
               Not a hardware wallet. Keys are in memory while unlocked.
             </motion.p>
           </>
@@ -1796,14 +1817,14 @@ export const Settings = () => {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
             className="fixed inset-0 z-[9999] flex flex-col items-center justify-center px-6"
-            style={{ backgroundColor: '#010101' }}
+            style={{ backgroundColor: 'var(--background)' }}
           >
             <YoursIcon width="3rem" />
 
-            <h2 className="text-lg font-bold mt-4 mb-1 text-center" style={{ color: '#FFFFFF' }}>
+            <h2 className="text-lg font-bold mt-4 mb-1 text-center" style={{ color: 'var(--foreground)' }}>
               {backupDone ? 'Backup Complete' : backupError ? 'Backup Failed' : 'Backing Up All Accounts'}
             </h2>
-            <p className="text-xs mb-5 text-center" style={{ color: '#98A2B3' }}>
+            <p className="text-xs mb-5 text-center" style={{ color: 'var(--muted-foreground)' }}>
               {backupDone
                 ? 'Your backup file has been downloaded.'
                 : backupError
@@ -1818,14 +1839,14 @@ export const Settings = () => {
                 <div
                   key={i}
                   className="flex items-center gap-3 px-3 py-2 rounded-lg"
-                  style={{ backgroundColor: '#17191E' }}
+                  style={{ backgroundColor: 'var(--surface-raised)' }}
                 >
                   <img
                     src={acct.icon || activeCircle}
                     className="w-7 h-7 rounded-full object-cover flex-shrink-0"
                     alt={acct.name}
                   />
-                  <span className="text-sm flex-1 truncate" style={{ color: '#FFFFFF' }}>
+                  <span className="text-sm flex-1 truncate" style={{ color: 'var(--foreground)' }}>
                     {acct.name}
                   </span>
                   {acct.status === 'done' && <CheckCircle2 size={16} color="#A1FF8B" />}
@@ -1858,7 +1879,7 @@ export const Settings = () => {
 
             {/* Status message */}
             {!backupDone && !backupError && (
-              <p className="text-xs text-center" style={{ color: '#98A2B3' }}>
+              <p className="text-xs text-center" style={{ color: 'var(--muted-foreground)' }}>
                 {masterBackupEventText}
               </p>
             )}

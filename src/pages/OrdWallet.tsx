@@ -40,7 +40,7 @@ const FlowHeader = ({ title, onBack }: { title: string; onBack: () => void }) =>
       onClick={onBack}
       whileTap={{ scale: 0.9 }}
       className="flex items-center justify-center w-8 h-8 rounded-full"
-      style={{ background: '#17191E', border: '1px solid rgba(255,255,255,0.08)' }}
+      style={{ background: 'var(--surface-raised)', border: '1px solid rgba(255,255,255,0.08)' }}
     >
       <ArrowLeft size={16} color="#98A2B3" />
     </motion.button>
@@ -113,6 +113,7 @@ export const OrdWallet = () => {
   };
 
   // Collection also loads automatically on unlock. Only cancel a listing after confirmation.
+  const lastPage = useRef('');
   const loadOrdinals = useCallback(
     async (start = 0) => {
       const generation = ++loadGeneration.current;
@@ -123,7 +124,9 @@ export const OrdWallet = () => {
         if (generation !== loadGeneration.current) return;
         const filtered = outputs.filter((o) => !['panda/tag', 'yours/tag'].includes(getTagValue(o.tags, 'type') ?? ''));
         setOffset(start + outputs.length);
-        setHasMore(outputs.length === 50);
+        const signature = outputs.map((o) => o.outpoint).join(',');
+        setHasMore(outputs.length === 50 && (!start || signature !== lastPage.current));
+        lastPage.current = signature;
         setOrdinals((prev) =>
           Array.from(new Map([...(start ? prev : []), ...filtered].map((o) => [o.outpoint, o])).values()),
         );
@@ -385,8 +388,8 @@ export const OrdWallet = () => {
                     }}
                     className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm"
                     style={{
-                      background: '#17191E',
-                      color: '#98A2B3',
+                      background: 'var(--surface-raised)',
+                      color: 'var(--muted-foreground)',
                       border: '1px solid rgba(255,255,255,0.08)',
                       opacity: 0.7,
                     }}
@@ -440,7 +443,7 @@ export const OrdWallet = () => {
             {/* Ordinal preview */}
             <div
               className="flex items-center gap-4 p-4 rounded-2xl"
-              style={{ background: '#17191E', border: '1px solid rgba(255,255,255,0.06)' }}
+              style={{ background: 'var(--surface-raised)', border: '1px solid var(--border)' }}
             >
               <div className="w-16 h-16 rounded-xl overflow-hidden flex-shrink-0">
                 <Ordinal
@@ -452,7 +455,7 @@ export const OrdWallet = () => {
                 />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-xs" style={{ color: '#98A2B3' }}>
+                <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
                   Transferring
                 </p>
                 <p className="text-sm font-semibold text-white truncate">{singleTransferName}</p>
@@ -461,7 +464,7 @@ export const OrdWallet = () => {
 
             {/* Address input */}
             <div>
-              <label className="text-xs font-medium mb-1.5 block" style={{ color: '#98A2B3' }}>
+              <label className="text-xs font-medium mb-1.5 block" style={{ color: 'var(--muted-foreground)' }}>
                 Send to
               </label>
               <input
@@ -473,9 +476,9 @@ export const OrdWallet = () => {
                 value={(singleTransferOutpoint && addresses[singleTransferOutpoint]) || ''}
                 className="w-full px-4 py-3 rounded-xl text-sm outline-none transition-colors"
                 style={{
-                  background: '#17191E',
+                  background: 'var(--surface-raised)',
                   border: `1px solid ${singleTransferError ? '#ef4444' : 'rgba(255,255,255,0.08)'}`,
-                  color: '#FFFFFF',
+                  color: 'var(--foreground)',
                 }}
               />
               <Show when={!!singleTransferError}>
@@ -493,9 +496,9 @@ export const OrdWallet = () => {
             {/* "Use same address" toggle */}
             <div
               className="mx-4 mb-3 flex items-center justify-between px-3 py-2.5 rounded-xl"
-              style={{ background: '#17191E', border: '1px solid rgba(255,255,255,0.06)' }}
+              style={{ background: 'var(--surface-raised)', border: '1px solid var(--border)' }}
             >
-              <span className="text-sm" style={{ color: '#98A2B3' }}>
+              <span className="text-sm" style={{ color: 'var(--muted-foreground)' }}>
                 Use same address for all
               </span>
               <motion.button
@@ -528,9 +531,9 @@ export const OrdWallet = () => {
                   value={commonAddress}
                   className="w-full px-3 py-2.5 rounded-xl text-sm outline-none transition-colors"
                   style={{
-                    background: '#17191E',
+                    background: 'var(--surface-raised)',
                     border: `1px solid ${addressErrors[selectedOrdinals[0]?.outpoint] ? '#ef4444' : 'rgba(255,255,255,0.08)'}`,
-                    color: '#FFFFFF',
+                    color: 'var(--foreground)',
                   }}
                 />
                 {addressErrors[selectedOrdinals[0]?.outpoint] && (
@@ -552,7 +555,7 @@ export const OrdWallet = () => {
                   <div
                     key={originOutpoint ?? outpoint}
                     className="flex items-start gap-3 p-3 rounded-xl"
-                    style={{ background: '#17191E', border: '1px solid rgba(255,255,255,0.06)' }}
+                    style={{ background: 'var(--surface-raised)', border: '1px solid var(--border)' }}
                   >
                     {/* Thumbnail */}
                     <div className="flex-shrink-0 w-12 h-12 rounded-lg overflow-hidden">
@@ -581,7 +584,7 @@ export const OrdWallet = () => {
                             style={{
                               background: '#0f1012',
                               border: `1px solid ${addressErrors[outpoint] ? '#ef4444' : 'rgba(255,255,255,0.08)'}`,
-                              color: '#FFFFFF',
+                              color: 'var(--foreground)',
                             }}
                           />
                           {addressErrors[outpoint] && (
@@ -658,7 +661,7 @@ export const OrdWallet = () => {
           {/* Ordinal preview */}
           <div
             className="flex items-center gap-4 p-4 rounded-2xl"
-            style={{ background: '#17191E', border: '1px solid rgba(255,255,255,0.06)' }}
+            style={{ background: 'var(--surface-raised)', border: '1px solid var(--border)' }}
           >
             <div className="w-16 h-16 rounded-xl overflow-hidden flex-shrink-0">
               <Ordinal
@@ -671,11 +674,11 @@ export const OrdWallet = () => {
               />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-xs" style={{ color: '#98A2B3' }}>
+              <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
                 Listing
               </p>
               <p className="text-sm font-semibold text-white truncate">{listName}</p>
-              <p className="text-xs mt-0.5" style={{ color: '#98A2B3' }}>
+              <p className="text-xs mt-0.5" style={{ color: 'var(--muted-foreground)' }}>
                 Global orderbook
               </p>
             </div>
@@ -683,7 +686,7 @@ export const OrdWallet = () => {
 
           {/* Price input */}
           <div>
-            <label className="text-xs font-medium mb-1.5 block" style={{ color: '#98A2B3' }}>
+            <label className="text-xs font-medium mb-1.5 block" style={{ color: 'var(--muted-foreground)' }}>
               Price
             </label>
             <div className="relative">
@@ -702,14 +705,14 @@ export const OrdWallet = () => {
                 value={bsvListAmount !== null && bsvListAmount !== undefined ? bsvListAmount : ''}
                 className="w-full px-4 py-3 rounded-xl text-base font-mono outline-none pr-14"
                 style={{
-                  background: '#17191E',
+                  background: 'var(--surface-raised)',
                   border: '1px solid rgba(255,255,255,0.08)',
-                  color: '#FFFFFF',
+                  color: 'var(--foreground)',
                 }}
               />
               <span
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold"
-                style={{ color: '#98A2B3' }}
+                style={{ color: 'var(--muted-foreground)' }}
               >
                 BSV
               </span>
@@ -769,7 +772,7 @@ export const OrdWallet = () => {
           {/* Ordinal preview */}
           <div
             className="flex items-center gap-4 p-4 rounded-2xl"
-            style={{ background: '#17191E', border: '1px solid rgba(255,255,255,0.06)' }}
+            style={{ background: 'var(--surface-raised)', border: '1px solid var(--border)' }}
           >
             <div className="w-16 h-16 rounded-xl overflow-hidden flex-shrink-0">
               <Ordinal
@@ -782,7 +785,7 @@ export const OrdWallet = () => {
               />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-xs mb-0.5" style={{ color: '#98A2B3' }}>
+              <p className="text-xs mb-0.5" style={{ color: 'var(--muted-foreground)' }}>
                 Listed ordinal
               </p>
               <p className="text-sm font-semibold text-white truncate">
@@ -825,9 +828,9 @@ export const OrdWallet = () => {
             }}
             className="w-full py-3 rounded-xl font-medium text-sm"
             style={{
-              background: '#17191E',
-              color: '#98A2B3',
-              border: '1px solid rgba(255,255,255,0.06)',
+              background: 'var(--surface-raised)',
+              color: 'var(--muted-foreground)',
+              border: '1px solid var(--border)',
             }}
           >
             Keep Listing
@@ -844,7 +847,7 @@ export const OrdWallet = () => {
   return (
     <div
       className="flex flex-col relative"
-      style={{ width: '100%', height: '100%', background: '#010101', overflow: 'hidden' }}
+      style={{ width: '100%', height: '100%', background: 'var(--background)', overflow: 'hidden' }}
     >
       <TopNav />
 
@@ -877,7 +880,7 @@ export const OrdWallet = () => {
                 className="flex flex-col items-center justify-center gap-3 pt-24"
               >
                 <ImageOff size={28} color="#98A2B3" />
-                <p className="text-sm" style={{ color: '#98A2B3' }}>
+                <p className="text-sm" style={{ color: 'var(--muted-foreground)' }}>
                   Ordinals not supported in this wallet configuration
                 </p>
               </motion.div>

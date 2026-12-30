@@ -61,3 +61,16 @@ html.toolbar-wallet {
   height: 37.5rem;
   overflow: hidden;
 }
+
+:root { --wallet-warning: #fdb022; }
+html.light { color-scheme: light; --wallet-warning: #854300; }
+.light body { color: var(--foreground); background: var(--background); }
+.light :is(.text-white, .text-gray-100, .text-zinc-100):not(.bg-black *, .bg-black, .bg-brand *, .bg-brand) { color: var(--foreground); }
+.light :is(.text-gray-400, .text-zinc-400, .text-white\/60, .text-white\/50) { color: var(--muted-foreground); }
+.light :is(.bg-white\/5, .bg-white\/10) { background-color: var(--surface); }
+.light :is(.text-amber-200, .text-amber-300) { color: #854300; }
+.light :is(.text-rose-300, .text-red-400) { color: #ad143b; }
+:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

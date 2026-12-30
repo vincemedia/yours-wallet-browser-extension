@@ -118,7 +118,7 @@ export const PermissionRequestPage = (props: PermissionRequestProps) => {
           className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
           style={{ background: 'rgba(161,255,139,0.12)' }}
         >
-          <Shield size={18} style={{ color: '#A1FF8B' }} />
+          <Shield size={18} style={{ color: 'var(--brand-ink)' }} />
         </div>
         <div>
           <h1 className="text-base font-bold leading-tight" style={{ color: theme.color.global.contrast }}>
@@ -135,7 +135,7 @@ export const PermissionRequestPage = (props: PermissionRequestProps) => {
         className="w-full rounded-2xl px-4 py-3 mb-4"
         style={{
           background: theme.color.global.row,
-          border: '1px solid rgba(255,255,255,0.06)',
+          border: '1px solid var(--border)',
           maxHeight: '12rem',
           overflowY: 'auto',
         }}
@@ -144,7 +144,7 @@ export const PermissionRequestPage = (props: PermissionRequestProps) => {
         transition={{ delay: 0.08 }}
       >
         {/* Origin row — always shown */}
-        <div className="flex flex-row py-2" style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+        <div className="flex flex-row py-2" style={{ borderBottom: '1px solid var(--border)' }}>
           <span className="text-xs font-semibold w-20 flex-shrink-0" style={{ color: theme.color.global.gray }}>
             Origin
           </span>
@@ -155,7 +155,7 @@ export const PermissionRequestPage = (props: PermissionRequestProps) => {
 
         {/* Protocol fields */}
         <Show when={request.type === 'protocol' && !!request.protocolID}>
-          <div className="flex flex-row py-2" style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+          <div className="flex flex-row py-2" style={{ borderBottom: '1px solid var(--border)' }}>
             <span className="text-xs font-semibold w-20 flex-shrink-0" style={{ color: theme.color.global.gray }}>
               Protocol
             </span>
@@ -200,7 +200,7 @@ export const PermissionRequestPage = (props: PermissionRequestProps) => {
 
         {/* Certificate fields */}
         <Show when={request.type === 'certificate' && !!request.certificate}>
-          <div className="flex flex-row py-2" style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+          <div className="flex flex-row py-2" style={{ borderBottom: '1px solid var(--border)' }}>
             <span className="text-xs font-semibold w-20 flex-shrink-0" style={{ color: theme.color.global.gray }}>
               Cert Type
             </span>
@@ -227,7 +227,7 @@ export const PermissionRequestPage = (props: PermissionRequestProps) => {
             <span className="text-xs font-semibold w-20 flex-shrink-0" style={{ color: theme.color.global.gray }}>
               Amount
             </span>
-            <span className="text-xs font-semibold" style={{ color: '#A1FF8B' }}>
+            <span className="text-xs font-semibold" style={{ color: 'var(--brand-ink)' }}>
               {formatSatoshis(request.spending?.satoshis || 0)}
             </span>
           </div>
@@ -274,8 +274,8 @@ export const PermissionRequestPage = (props: PermissionRequestProps) => {
           animate={{ opacity: 1 }}
           transition={{ delay: 0.12 }}
         >
-          <AlertTriangle size={14} className="mt-0.5 flex-shrink-0" style={{ color: '#f5a623' }} />
-          <p className="text-xs leading-relaxed" style={{ color: '#f5a623' }}>
+          <AlertTriangle size={14} className="mt-0.5 flex-shrink-0" style={{ color: 'var(--wallet-warning)' }} />
+          <p className="text-xs leading-relaxed" style={{ color: 'var(--wallet-warning)' }}>
             This is a privileged operation
           </p>
         </motion.div>

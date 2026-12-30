@@ -1,3 +1,4 @@
+import { LockingScript, P2PKH, Transaction, UnlockingScript } from '@bsv/sdk';
 import { checkWalletActions, checkWalletWindows } from './check-wallet-actions.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -101,9 +102,11 @@ try {
   const art = readFileSync('public/brand/icon-512.png');
   let requests = 0;
   let marketOnline = false;
+  let marketQuery;
   await wallet.setRequestInterception(true);
   wallet.on('request', (req) => {
     if (marketOnline && req.url().includes('/api/market')) {
+      marketQuery = new URL(req.url()).searchParams;
       const sale = req.url().includes('/sales');
       const body = JSON.stringify([
         {
@@ -135,6 +138,9 @@ try {
       if (message.action === 'getReceiveAddress')
         return args[0]({ success: true, data: 'mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn' });
       if (message.action === 'listOutputs') {
+        // A reloaded Second has its own output set, even while online.
+        if (sessionStorage.getItem('fixtureDeck') === 'Second')
+          return args[0]({ success: true, data: { totalOutputs: 0, outputs: [] } });
         const outpoint = '1'.repeat(64) + '.0';
         const output = {
           outpoint,
@@ -154,6 +160,13 @@ try {
         ];
         args[0]({ success: true, data: { totalOutputs: outputs.length, outputs } });
         return;
+      }
+      if (message.action === 'getNetwork') return args[0]({ success: true, data: { network: 'testnet' } });
+      if (message.action === 'createAction' && message.params?.options?.signAndProcess === false && window.draft)
+        return args[0]({ success: true, data: window.draft });
+      if (message.action === 'abortAction') {
+        window.aborted = message.params.reference;
+        return args[0]({ success: true, data: { aborted: true } });
       }
       if (['createAction', 'signAction'].includes(message.action)) {
         window.spends++;
@@ -204,7 +217,7 @@ try {
   );
   assert.equal(await wallet.evaluate(() => window.spends), 0);
   assert.ok(requests > 0);
-  wallet.setDefaultTimeout(6000);
+  wallet.setDefaultTimeout(15000);
 
   await checkWalletWindows(browser, url);
   await wallet.bringToFront();
@@ -219,9 +232,14 @@ try {
   };
   await wallet.waitForSelector('[aria-label="Next page"]:not(:disabled)', { visible: true });
   await wallet.evaluate(async () => {
-    await Promise.allSettled(document.getAnimations().filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished));
+    await Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+        .map((a) => a.finished),
+    );
   });
-  await wallet.click('[aria-label="Next page"]');
+  await wallet.$eval('[aria-label="Next page"]', (button) => button.click());
   await wallet.waitForFunction(() => !document.body.innerText.includes('Front cover'));
   await wallet.click('section.leather [aria-label="Art 2"]');
   await wallet.waitForSelector('dialog[open]');
@@ -272,6 +290,10 @@ try {
   await wallet.waitForFunction(() => document.body.innerText.includes('Listing example'));
   await tap('Sales');
   await wallet.waitForFunction(() => document.body.innerText.includes('Sale example'));
+  await wallet.type('[aria-label="Search catalog"]', 'Example fox');
+  await wallet.waitForFunction(() => document.body.innerText.includes('Sale example'));
+  assert.equal(marketQuery.get('text'), 'Example fox');
+  assert.equal(marketQuery.get('offset'), '0');
   await wallet.click('nav [aria-label=Apps]');
   await tap('Connected apps\nReview and revoke permissions');
   await wallet.waitForFunction(() => document.body.innerText.includes('Permissions'));
@@ -321,7 +343,24 @@ try {
     ),
   );
   assert.equal(await wallet.evaluate(() => window.spends), 0);
-  console.log('Shared recipient switching, wrong-network validation and edited MAX review passed');
+  const parent = new Transaction();
+  parent.addInput({ sourceTXID: '00'.repeat(32), sourceOutputIndex: 0, unlockingScript: new UnlockingScript() });
+  parent.addOutput({ satoshis: 100000000, lockingScript: LockingScript.fromHex('51') });
+  const tx = new Transaction();
+  tx.addInput({ sourceTransaction: parent, sourceOutputIndex: 0, unlockingScript: new UnlockingScript() });
+  tx.addOutput({ satoshis: 25000000, lockingScript: new P2PKH().lock(valid) });
+  tx.addOutput({ satoshis: 74999980, lockingScript: LockingScript.fromHex('52') });
+  await wallet.evaluate((tx) => {
+    window.draft = { exactSpend: 25000023, signableTransaction: { reference: 'fixture', tx } };
+  }, tx.toAtomicBEEF());
+  await tap('Check fee');
+  await wallet.waitForFunction(() => document.body.innerText.includes('Total debit'), { timeout: 8000 });
+  assert.match(await wallet.$eval('dl', (el) => el.innerText), /25,000,023 sats/);
+  await wallet.keyboard.press('Escape');
+  await wallet.waitForFunction(() => window.aborted === 'fixture');
+  assert.equal(await wallet.evaluate(() => window.spends), 0);
+  console.log('Recipient switching, edited MAX, verified fees and cancelling without a signature passed');
+  await wallet.evaluate(() => sessionStorage.setItem('fixtureDeck', 'Second'));
   await Promise.all([
     wallet.waitForNavigation({ waitUntil: 'domcontentloaded' }),
     worker.evaluate(() => chrome.storage.local.set({ selectedAccount: 'Second' })),

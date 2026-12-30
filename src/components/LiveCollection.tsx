@@ -74,6 +74,7 @@ export function LiveCollection({
   const [making, make] = useState(false);
   const [name, rename] = useState('');
   const [search, find] = useState('');
+  const [paused, pause] = useState(false);
   const [view, setView] = useState('Album');
   const [selecting, select] = useState(false);
   const [inspecting, inspect] = useState('');
@@ -113,6 +114,12 @@ export function LiveCollection({
 
   const current = folders.find((f) => f.name === folder);
   const query = search.trim().toLowerCase();
+  const searching = !!query && hasMore && !paused && !error;
+  useEffect(() => {
+    if (!searching || loading) return;
+    const timer = setTimeout(more, 400);
+    return () => clearTimeout(timer);
+  }, [query, searching, loading, more]);
   const matches = entries.filter((entry) =>
     [entry.name, entry.origin, entry.output.outpoint, entry.card?.collection].join(' ').toLowerCase().includes(query),
   );
@@ -243,6 +250,7 @@ export function LiveCollection({
           value={search}
           onChange={(e) => {
             resetResults();
+            pause(false);
             find(e.target.value);
           }}
         />
@@ -418,13 +426,18 @@ export function LiveCollection({
           );
         })}
       </div>
-      {hasMore && (
+      {searching && (
+        <button className="min-h-11 w-full rounded-full bg-surface" onClick={() => pause(true)}>
+          Pause search · {outputs.length} checked
+        </button>
+      )}
+      {hasMore && !searching && (
         <button
           disabled={loading}
           onClick={more}
           className="my-4 w-full rounded-2xl bg-surface p-3 text-sm font-semibold"
         >
-          Load more
+          {query && paused ? 'Search next 50' : 'Load more'}
         </button>
       )}
       {inspecting && (

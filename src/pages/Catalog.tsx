@@ -9,6 +9,16 @@ export function Catalog() {
   const [sales, setSales] = useState(false);
   const [retry, refresh] = useState(0);
   const [search, setSearch] = useState('');
+  const [query, commit] = useState('');
+  const [offset, page] = useState(0);
+  const [hasNext, next] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      page(0);
+      commit(search.trim());
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [search]);
   const [items, setItems] = useState<MarketCard[]>();
   const [error, setError] = useState(false);
   const [inspecting, inspect] = useState('');
@@ -19,10 +29,19 @@ export function Catalog() {
     setItems(undefined);
     setError(false);
     inspect('');
-    fetch(marketUrl + (sales ? '/sales' : '') + '?limit=60', { signal: controller.signal, credentials: 'omit' })
+    fetch(
+      marketUrl +
+        (sales ? '/sales' : '') +
+        '?limit=60&offset=' +
+        offset +
+        (query ? '&text=' + encodeURIComponent(query) : ''),
+      { signal: controller.signal, credentials: 'omit' },
+    )
       .then(async (r) => {
         if (!r.ok) throw Error();
-        return parseMarket(await r.json(), sales);
+        const rows = await r.json();
+        if (active) next(Array.isArray(rows) && rows.length === 60);
+        return parseMarket(rows, sales);
       })
       .then((result) => {
         if (active) setItems(result);
@@ -36,8 +55,8 @@ export function Catalog() {
       controller.abort();
       clearTimeout(timer);
     };
-  }, [sales, retry]);
-  const filtered = items?.filter((i) => (i.name + ' ' + i.origin).toLowerCase().includes(search.trim().toLowerCase()));
+  }, [sales, retry, offset, query]);
+  const filtered = search.trim() === query ? items : undefined;
   const price = (item: MarketCard) => (item.sats / 1e8).toLocaleString('en-US', { maximumFractionDigits: 8 }) + ' BSV';
   return (
     <div className="size-full overflow-y-auto px-4 pt-16 pb-24">
@@ -60,7 +79,10 @@ export function Catalog() {
           <button
             key={name}
             aria-pressed={sales === !!i}
-            onClick={() => setSales(!!i)}
+            onClick={() => {
+              page(0);
+              setSales(!!i);
+            }}
             className={'rounded-full px-4 py-2 text-sm font-semibold ' + (sales === !!i ? 'bg-brand' : 'bg-surface')}
           >
             {name}
@@ -71,13 +93,33 @@ export function Catalog() {
         <Search size={16} />
         <input
           aria-label="Search catalog"
-          placeholder="Search by name or origin"
-          className="min-w-0 flex-1 text-white"
+          placeholder="Search 1Sat listings and sales"
+          maxLength={100}
+          className="min-w-0 flex-1 text-foreground"
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
       </label>
+      {(offset > 0 || hasNext) && (
+        <div className="mb-3 flex items-center justify-between text-sm">
+          <button
+            className="min-h-11 rounded-full bg-surface px-4 disabled:opacity-50"
+            disabled={!offset}
+            onClick={() => page(offset - 60)}
+          >
+            Previous
+          </button>
+          <span aria-live="polite">Page {1 + offset / 60}</span>
+          <button
+            className="min-h-11 rounded-full bg-surface px-4 disabled:opacity-50"
+            disabled={!filtered || !hasNext}
+            onClick={() => page(offset + 60)}
+          >
+            Next
+          </button>
+        </div>
+      )}
       {error ? (
         <p role="alert" className="p-6 text-center text-sm text-muted-foreground">
           1Sat market data is unavailable.{' '}

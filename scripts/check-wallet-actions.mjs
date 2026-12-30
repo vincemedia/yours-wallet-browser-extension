@@ -49,6 +49,10 @@ export async function checkWalletActions(wallet) {
   console.log('Copied another deck’s saved receive address without switching');
   await action('Settings');
   await visible('Troubleshooting');
+  await action('Light mode');
+  await wallet.waitForSelector('html.light');
+  await action('Dark mode');
+  await wallet.waitForSelector('html.dark');
   for (const name of ['Custom fee rate in satoshis per kilobyte', 'Auto-lock in minutes'])
     assert.ok(await wallet.$('input[aria-label="' + name + '"]'));
   await action('Identity');

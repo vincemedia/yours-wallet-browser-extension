@@ -107,7 +107,7 @@ export const GroupedPermissionRequestPage = (props: GroupedPermissionRequestProp
           className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
           style={{ background: 'rgba(161,255,139,0.12)' }}
         >
-          <Shield size={18} style={{ color: '#A1FF8B' }} />
+          <Shield size={18} style={{ color: 'var(--brand-ink)' }} />
         </div>
         <div>
           <h1 className="text-base font-bold leading-tight" style={{ color: theme.color.global.contrast }}>
@@ -141,7 +141,7 @@ export const GroupedPermissionRequestPage = (props: GroupedPermissionRequestProp
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.06 }}
         >
-          <p className="text-xs font-bold uppercase tracking-wider pb-1" style={{ color: '#F79009' }}>
+          <p className="text-xs font-bold uppercase tracking-wider pb-1" style={{ color: 'var(--wallet-warning)' }}>
             Spending Authorization
           </p>
           <label className="flex items-start gap-3 py-1 cursor-pointer">
@@ -152,7 +152,7 @@ export const GroupedPermissionRequestPage = (props: GroupedPermissionRequestProp
               className="mt-0.5 accent-orange-400"
             />
             <div className="flex flex-col min-w-0">
-              <span className="text-xs font-semibold" style={{ color: '#F79009' }}>
+              <span className="text-xs font-semibold" style={{ color: 'var(--wallet-warning)' }}>
                 This app wants to spend up to {((permissions.spendingAuthorization?.amount ?? 0) / 1e8).toFixed(8)} BSV{' '}
                 ({(permissions.spendingAuthorization?.amount ?? 0).toLocaleString()} satoshis)
               </span>
@@ -171,7 +171,7 @@ export const GroupedPermissionRequestPage = (props: GroupedPermissionRequestProp
         className="w-full rounded-2xl px-4 py-2 mb-5"
         style={{
           background: theme.color.global.row,
-          border: '1px solid rgba(255,255,255,0.06)',
+          border: '1px solid var(--border)',
           maxHeight: '16rem',
           overflowY: 'auto',
         }}

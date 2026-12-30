@@ -68,7 +68,7 @@ async function thumbnail(url: string, signal: AbortSignal) {
   const chunks: BlobPart[] = [];
   let size = 0;
   const reader = response.body.getReader();
-  while (true) {
+  for (;;) {
     const { value, done } = await reader.read();
     if (done) break;
     size += value.byteLength;
@@ -100,7 +100,7 @@ export async function savePreview(key: string, snapshot: Snapshot, signal: Abort
   if (!secret || signal.aborted) return;
   const old = await read(key, secret).catch(() => undefined);
   const known = new Map(old?.cards.map((c) => [c.id, c.thumb]));
-  const sources = snapshot.cards.slice(0, 200);
+  const sources = snapshot.cards;
   const cards = sources.map(({ id, name, collection }) => ({
     id,
     name,
@@ -121,13 +121,23 @@ export async function savePreview(key: string, snapshot: Snapshot, signal: Abort
     });
   };
   await persist();
+  // Bound offline space by encoded thumbnail bytes, not album size. Small
+  // images can fill a large album while names remain searchable offline.
+  const budget = 12 * 1024 * 1024;
+  let used = cards.reduce((n, card) => n + (card.thumb?.length ?? 0), 0);
   const missing = cards.flatMap((card, i) => (card.thumb ? [] : [i]));
   for (let i = 0; i < missing.length && !signal.aborted; i += 4) {
     await Promise.all(
       missing.slice(i, i + 4).map(async (index) => {
-        cards[index].thumb = await thumbnail(sources[index].image, signal).catch(() => undefined);
+        const thumb = await thumbnail(sources[index].image, signal).catch(() => undefined);
+        if (thumb && used + thumb.length <= budget) {
+          used += thumb.length;
+          cards[index].thumb = thumb;
+        }
       }),
     );
-    if (i === 0 || i % 32 === 28 || i + 4 >= missing.length) await persist();
+    const full = budget - used < 65536;
+    if (full || i === 0 || i % 64 === 60 || i + 4 >= missing.length) await persist();
+    if (full) break;
   }
 }

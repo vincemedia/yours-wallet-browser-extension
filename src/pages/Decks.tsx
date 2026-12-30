@@ -82,7 +82,11 @@ export function Decks() {
       <p className="my-2 text-center text-xs text-muted-foreground" aria-live="polite">
         {viewingOther ? 'Previewing ' + viewed?.name + ' · ' : ''}
         {snapshot
-          ? snapshot.count + ' collectibles · ' + new Date(snapshot.updated).toLocaleString()
+          ? snapshot.cards.length +
+            ' previews · ' +
+            snapshot.count +
+            ' collectibles loaded · ' +
+            new Date(snapshot.updated).toLocaleString()
           : 'Open Collection in this deck to load its artwork.'}
       </p>
       <div className="flex flex-col gap-2">

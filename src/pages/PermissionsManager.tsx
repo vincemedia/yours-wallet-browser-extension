@@ -339,7 +339,7 @@ export const PermissionsManager = ({ onBack: _onBack }: PermissionsManagerProps)
             <div
               key={entry.domain}
               className="rounded-xl overflow-hidden"
-              style={{ border: `1px solid ${gray}15`, backgroundColor: '#17191E' }}
+              style={{ border: `1px solid ${gray}15`, backgroundColor: 'var(--surface-raised)' }}
             >
               {/* Header row */}
               <motion.button

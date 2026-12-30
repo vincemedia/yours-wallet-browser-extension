@@ -42,9 +42,30 @@ async function changeView() {
 
 export function WalletView() {
   const [failed, setFailed] = useState(false);
+  const [pending, confirm] = useState<'switch' | 'expand'>();
   if (tab) return null;
+  const choose = (view: 'switch' | 'expand') => {
+    const editing = Array.from(
+      document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+        'input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea',
+      ),
+    ).some((field) => field.value && !field.readOnly && field.getClientRects().length);
+    if (editing && pending !== view) {
+      confirm(view);
+      return;
+    }
+    confirm(undefined);
+    setFailed(false);
+    if (view === 'expand')
+      void chrome.tabs.create({ url: chrome.runtime.getURL('index.html?expanded') }).catch(() => setFailed(true));
+    else void changeView().catch(() => setFailed(true));
+  };
   return (
-    <DropdownMenu>
+    <DropdownMenu
+      onOpenChange={(open) => {
+        if (!open) confirm(undefined);
+      }}
+    >
       <DropdownMenuTrigger
         title="Wallet view"
         aria-label="Wallet view"
@@ -58,8 +79,7 @@ export function WalletView() {
             className="min-h-11"
             onSelect={(event) => {
               event.preventDefault();
-              setFailed(false);
-              void changeView().catch(() => setFailed(true));
+              choose('switch');
             }}
           >
             {panel ? (
@@ -77,10 +97,20 @@ export function WalletView() {
         )}
         <DropdownMenuItem
           className="min-h-11"
-          onSelect={() => void chrome.tabs.create({ url: chrome.runtime.getURL('index.html?expanded') })}
+          onSelect={(event) => {
+            event.preventDefault();
+            choose('expand');
+          }}
         >
           <Expand /> Open wallet in a tab
         </DropdownMenuItem>
+        {pending && (
+          <p role="alert" className="p-3 text-xs">
+            Unsaved entries stay in this view and may be lost when it closes. Choose{' '}
+            {pending === 'expand' ? 'Open wallet in a tab' : panel ? 'Switch to popup' : 'Open in side panel'} again to
+            continue.
+          </p>
+        )}
         {failed && (
           <p role="alert" className="p-2 text-xs text-rose-300">
             Couldn’t switch views. Try the toolbar icon.
