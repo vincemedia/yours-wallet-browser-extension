@@ -6,6 +6,7 @@ type SyncContextType = {
   updateBalance: boolean;
   theme: Theme;
   isSyncing: boolean;
+  syncRevision: number;
 };
 
 export const SyncContext = createContext<SyncContextType | null>(null);

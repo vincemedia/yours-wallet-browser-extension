@@ -22,6 +22,7 @@ export const useSyncTracker = () => {
   // Default to false — the spinner should only appear if we actively observe
   // a sync happening. Otherwise the UI can get stuck when the popup mounts
   // after the service worker already finished (or dropped) its `complete` event.
+  const [syncRevision, setSyncRevision] = useState(0);
   const [isSyncing, setIsSyncing] = useState(false);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const completeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -44,6 +45,7 @@ export const useSyncTracker = () => {
     };
 
     const finishSync = () => {
+      setSyncRevision((n) => n + 1);
       setUpdateBalance(true);
       setIsSyncing(false);
       setPendingCount(0);
@@ -57,6 +59,7 @@ export const useSyncTracker = () => {
 
       switch (data.status) {
         case 'start':
+          if (completeTimeoutRef.current) clearTimeout(completeTimeoutRef.current);
           setIsSyncing(true);
           if (!intervalRef.current) {
             intervalRef.current = setInterval(() => {
@@ -100,5 +103,6 @@ export const useSyncTracker = () => {
     updateBalance,
     theme,
     isSyncing,
+    syncRevision,
   };
 };

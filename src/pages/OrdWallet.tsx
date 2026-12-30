@@ -1,5 +1,6 @@
+import { SyncContext } from '../contexts/SyncContext';
 import { validDestination } from '../utils/recipients';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type { WalletOutput } from '@bsv/sdk';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ImageOff, Send, Tag, X } from 'lucide-react';
@@ -67,6 +68,8 @@ export const OrdWallet = () => {
   const [loadError, setLoadError] = useState(false);
   const [loading, setLoading] = useState(true);
   const loadGeneration = useRef(0);
+  const { isSyncing: syncing = false, syncRevision = 0 } = useContext(SyncContext) ?? {};
+  const seenRevision = useRef(syncRevision);
   const [useSameAddress, setUseSameAddress] = useState(false);
   const [addresses, setAddresses] = useState<Addresses>({});
 
@@ -142,11 +145,22 @@ export const OrdWallet = () => {
   }, [successTxId, message]);
 
   useEffect(() => {
+    const generation = loadGeneration;
     void loadOrdinals();
     return () => {
-      loadGeneration.current++;
+      generation.current++;
     };
   }, [loadOrdinals]);
+
+  // The initial read can finish before the background address sync. Refresh
+  // once it settles, without interrupting an active transaction or selection.
+  useEffect(() => {
+    if (syncing || seenRevision.current === syncRevision) return;
+    if (!selectedOrdinals.length && pageState === 'main' && !isProcessing) {
+      seenRevision.current = syncRevision;
+      void loadOrdinals();
+    }
+  }, [syncing, syncRevision, selectedOrdinals.length, pageState, isProcessing, loadOrdinals]);
 
   // ── state helpers (unchanged) ───────────────────────────────────────────────
 
@@ -278,8 +292,8 @@ export const OrdWallet = () => {
       className="flex flex-col"
       style={{ height: '100%', paddingBottom: '4.5rem' }}
     >
-      {loading && !ordinals.length ? (
-        <PageLoader theme={theme} message="Opening collection..." />
+      {(loading || syncing) && !ordinals.length && !loadError ? (
+        <PageLoader theme={theme} message={syncing ? 'Finding your collectibles…' : 'Opening collection…'} />
       ) : (
         <LiveCollection
           outputs={ordinals}
