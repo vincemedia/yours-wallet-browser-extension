@@ -6,9 +6,9 @@ Follow along to create a wallet or import existing keys. The first section uses 
 
 ## 0:00 · Explore the main views
 
-Open **Catalog** to browse the market, then **Collection** to turn the pages of your album. In **Cash**, check balances and locate **Send** and **Receive**. The tab with your account name opens **Decks**. Choose a box to preview its contents.
+Demo opens on **Collection**. Turn the pages of your album or open **Catalog** to browse the market. In **Cash**, check balances and locate **Send** and **Receive**. The tab with your account name opens **Decks**. Choose a row to preview its deck. Only **Switch** changes the active wallet here.
 
-On a fresh install, **Set up wallet** closes Demo and brings you to the two choices below. Choose the one that matches what you have. If you already have an unlocked wallet, choose **Switch decks → Restore / Import** to add an existing account.
+On a fresh install, **Set up wallet** closes Demo and brings you to the two choices below. Choose the one that matches what you have. If you already have an unlocked wallet, choose **Switch decks → Restore wallet** to add an existing account.
 
 <table>
 <tr>
@@ -16,21 +16,21 @@ On a fresh install, **Set up wallet** closes Demo and brings you to the two choi
 <th width="50%">Create a wallet</th>
 </tr>
 <tr>
-<td align="center"><a href="images/setup.png"><img src="images/setup.png" width="280" alt="Setup screen with Create New Wallet, Restore Wallet and Try the demo."></a></td>
-<td align="center"><a href="images/create-wallet.png"><img src="images/create-wallet.png" width="280" alt="Create password screen showing the network selector and Generate Seed button. Testnet is selected for this example."></a></td>
+<td align="center"><a href="images/setup.png"><img src="images/setup.png" width="280" alt="Setup screen with options to create, restore or try the demo."></a></td>
+<td align="center"><a href="images/create-wallet.png"><img src="images/create-wallet.png" width="280" alt="Create password screen with the network selector and wallet creation button. Testnet is selected for this example."></a></td>
 </tr>
 </table>
 
 ## 0:17 · Create a new wallet
 
-1. Choose **Create New Wallet**. You can give the account a name to recognize it later in Decks.
+1. Choose **Create a wallet**. You can give the account a name to recognize it later in Decks.
 2. Enter the same password twice, using at least eight characters. Mainnet is selected by default. Switch to **Testnet** to follow the example.
-3. Choose **Generate Seed**. Write down all 12 recovery words in the order shown. Keep the copy private. The video masks the words.
+3. Choose **Create and back up**. Write down all 12 recovery words in the order shown. Keep the copy private. The video masks the words.
 4. Choose **Next**. When **Wallet Ready!** appears, choose **Enter**.
 
 ## 0:32 · Import existing private keys
 
-Start here if you already have WIF keys. You can go directly from the setup screen to **Restore Wallet**.
+Start here if you already have WIF keys. You can go directly from the setup screen to **Restore a wallet**.
 
 <table>
 <tr>
@@ -38,26 +38,26 @@ Start here if you already have WIF keys. You can go directly from the setup scre
 <th width="50%">Enter your keys</th>
 </tr>
 <tr>
-<td align="center"><a href="images/restore-wallet.png"><img src="images/restore-wallet.png" width="280" alt="Restore a Wallet lists wallet providers and Restore with private key."></a></td>
+<td align="center"><a href="images/restore-wallet.png"><img src="images/restore-wallet.png" width="280" alt="Restore a wallet lists wallet providers and Restore with private key."></a></td>
 <td align="center"><a href="images/import-keys.png"><img src="images/import-keys.png" width="280" alt="Empty Pay, Ord and Identity WIF fields with Next and Upload 1Sat JSON buttons."></a></td>
 </tr>
 </table>
 
-1. Choose **Restore Wallet → Restore with private key**. The fields display what you type, so stop screen sharing or recording before entering anything.
+1. Choose **Restore a wallet → Restore with private key**. Stop screen sharing and recording before entering any keys. The latest source build masks these fields.
 2. Enter your payment key in **Pay WIF private key** and your ordinals key in **Ord WIF private key**. Both are required. If your backup includes an **Identity** key, enter it too.
 3. Choose **Next**. Set and confirm a password of at least eight characters. Select the network the wallet originally used.
 4. Choose **Finish**. When **Wallet Imported!** appears, choose **Enter**.
 
 ### Other backups
 
-- **Recovery words** — Choose the original wallet under **Restore Wallet**. For Yours, choose **Yours**, enter the words in order and choose **Next**. Set your password, check the network and choose **Finish → Enter**.
+- **Recovery words** — Choose the original wallet under **Restore a wallet**. For Yours, choose **Yours**, enter the words in order and choose **Check addresses**. Set your password, check the network and choose **Finish → Enter**.
 - **1Sat JSON** — Choose **Restore with private key → Upload 1Sat JSON**. The file must contain Pay and Ord keys. If it contains a seed phrase, use the recovery words flow instead.
 - **Master backup** — Choose **Restore from master backup** and follow the file prompts.
 - **USB key** — Choose **Restore from USB key** on a supported device. See the [USB key guide](usb-key-security.md).
 
 ## 0:52 · Manage apps and backups
 
-Open **Apps → Connected apps** to review permissions. Choose the gear to open **Settings → Wallet Backup**. You’ll find remote storage, master backup and key export options there.
+Open **Apps → Connected apps** to review permissions. Choose the gear to open **Settings → Back up this wallet**. You’ll find remote storage, master backup and key export options there.
 
 To revisit Demo from an unlocked wallet, open the tab with your account name and choose **Try the demo**. Choose **Back to wallet** when you’re done.
 

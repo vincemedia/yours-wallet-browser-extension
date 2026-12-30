@@ -105,25 +105,27 @@ To update a checkout of `ux-refresh`, run `git pull --ff-only` from the reposito
 
 ## Create a wallet
 
-1. From Demo, choose **Set up wallet → Create New Wallet**. Set and confirm a password of at least eight characters.
-2. Select **Testnet** for the preview and choose **Generate Seed**.
+These steps use the latest source build. In the linked UX preview, **Create a wallet** is labelled **Create New Wallet** and **Create and back up** is labelled **Generate Seed**.
+
+1. From Demo, choose **Set up wallet → Create a wallet**. Set and confirm a password of at least eight characters.
+2. Select **Testnet** for the preview and choose **Create and back up**.
 3. Write down all 12 recovery words in order and store them privately. Once you’ve saved them, choose **Next → Enter**.
 
 ## Import keys
 
-1. From Demo, choose **Set up wallet → Restore Wallet → Restore with private key**.
+1. From Demo, choose **Set up wallet → Restore a wallet → Restore with private key**.
 2. Enter both the **Pay** and **Ord** private keys in Wallet Import Format (WIF). Include the **Identity** WIF if you have one. Choose **Next**.
 3. Set and confirm your password, match the original wallet’s network and choose **Finish → Enter**.
 
 ### Restore a recovery phrase
 
-On the latest `ux-refresh` build, choose **Set up wallet → Restore Wallet** and select the wallet that created your phrase. For Yours or Panda, choose **Yours**. Enter the words in order, or paste or open a Yours JSON backup that includes the phrase. Keep the original file if you used custom paths.
+On the latest `ux-refresh` build, choose **Set up wallet → Restore a wallet** and select the wallet that created your phrase. For Yours or Panda, choose **Yours**. Enter the words in order, or paste or open a Yours JSON backup that includes the phrase. Keep the original file if you used custom paths.
 
 Choose **Check addresses**, select the original network and compare the payment, ordinal and signing addresses with your original wallet. If they differ, go back and check the wallet type and paths. Once they match, set your password and choose **Finish → Enter**. Open **Collection** and let 1Sat finish syncing. Phrase import leaves the old legacy payment address untouched.
 
 On [Yours mobile](https://github.com/vincemedia/yours-wallet-expo/blob/main/docs/yours-wallet.md#extension-compatibility), choose **Import from Yours extension** for those same words. Mobile recovery uses a different signing address. See [other backup options](docs/ux-refresh.md#other-backups) for 1Sat JSON, master backups and USB keys.
 
-Keep recovery words and private keys out of screenshots, messages and issue reports. After setup, review **Settings → Wallet Backup** for key exports and transaction history storage.
+Keep recovery words and private keys out of screenshots, messages and issue reports. After setup, review **Settings → Back up this wallet** for key exports and transaction history storage.
 
 ## Build with Yours
 
