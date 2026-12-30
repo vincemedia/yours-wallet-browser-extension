@@ -64,8 +64,8 @@ export const RestoreFlow = () => {
     }
     setProgress(`Restoring ${Object.keys(payload.chunksData).length} data chunks…`);
     let res: RestoreResponse | undefined;
+    const { usb, partialAccounts, ...data } = payload;
     try {
-      const { usb, partialAccounts: _p, ...data } = payload;
       res = await sendMessageAsync<RestoreResponse>({
         action: 'MASTER_RESTORE',
         legacy: false,
@@ -79,7 +79,7 @@ export const RestoreFlow = () => {
     if (!res?.success) return res?.error ?? 'Restore failed';
     // This drive is now a registered key on this computer too.
     await saveHandle(payload.usb.stickId, drive);
-    setPartial(payload.partialAccounts);
+    setPartial(partialAccounts);
     setStep(2);
     return null;
   };
