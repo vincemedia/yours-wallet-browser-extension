@@ -51,31 +51,37 @@ export async function checkWalletActions(wallet) {
   await visible('Troubleshooting');
   for (const name of ['Custom fee rate in satoshis per kilobyte', 'Auto-lock in minutes'])
     assert.ok(await wallet.$('input[aria-label="' + name + '"]'));
+  await action('Identity');
+  await action('Review identity');
+  await visible('Your wallet will pay a network fee.');
+  await action('Cancel');
+  assert.equal(await wallet.evaluate(() => window.spends), 0);
+  await action('Back');
   await action('Troubleshooting', true);
   await visible('Repair Sync');
   await action('Back');
-  await action('Wallet Backup');
+  await action('Back up this wallet');
   await visible('Master Backup');
   await visible('Download Keys');
   await visible('Export as QR Code');
   await action('Remote Backup');
   await visible('ACTIVE STORAGE');
   await action('Settings');
-  await action('Manage Accounts', true);
-  await action('Edit Account');
+  await action('Manage decks', true);
+  await action('Edit deck');
   await visible('Second');
   await action('Back');
-  await action('Create Account');
-  await visible('New Account');
+  await action('New deck');
+  await visible('New deck');
   await action('Back');
   for (let n = 0; n < 2; n++) {
     await action('Switch decks');
-    await action('Restore / Import');
-    await visible('Restore a Wallet');
+    await action('Restore wallet');
+    await visible('Restore a wallet');
     await action('Restore with private key');
     await wallet.waitForSelector('input[placeholder="Identity WIF private key"]');
     await action('Settings');
-    await visible('Manage Accounts');
+    await visible('Manage decks');
   }
   console.log('Account management, backup, storage, repair and repeat import navigation passed');
   await action('Apps');

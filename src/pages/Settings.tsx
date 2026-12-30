@@ -423,7 +423,7 @@ export const Settings = () => {
     );
   };
 
-  // React to query deep-links (e.g. clicking "+ Add New Account" in the TopNav
+  // React to query deep-links (e.g. clicking "+ Add New deck" in the TopNav
   // wallet switcher while already on the Settings page).
   useEffect(() => {
     if (selected !== 'settings') return;
@@ -528,8 +528,8 @@ export const Settings = () => {
     setDecisionType('save-profile');
     setSpeedBumpMessage(
       identity.isPublished
-        ? 'Updating your profile will broadcast a transaction. A small fee will be deducted from your wallet.'
-        : 'This will create your on-chain identity and save your profile. A small fee will be deducted from your wallet.',
+        ? 'Publish the changes to your public profile? Your wallet will pay a network fee.'
+        : 'Create your on-chain identity and publish your profile? Your wallet will pay a network fee.',
     );
     setShowSpeedBump(true);
   };
@@ -852,11 +852,11 @@ export const Settings = () => {
     <motion.div key="main" variants={stagger} initial="initial" animate="animate" exit="exit" className="w-full px-4">
       <h1 className="text-display mb-4 text-[28px]">Settings</h1>
       {/* Account section */}
-      <Section title="Account">
+      <Section title="Decks and wallets">
         <SettingRow
           icon={<Users size={16} />}
-          label="Manage Accounts"
-          description="Create, restore, or edit accounts"
+          label="Manage decks"
+          description="Create, restore or edit a deck"
           onClick={() => setPage('manage-accounts')}
         />
         <SettingRow
@@ -871,8 +871,8 @@ export const Settings = () => {
       <Section title="Security">
         <SettingRow
           icon={<Key size={16} />}
-          label="Wallet Backup"
-          description="Backup seed, download JSON, or QR code"
+          label="Back up this wallet"
+          description="Save your recovery phrase, backup file or QR code"
           onClick={() => setPage('export-keys-options')}
         />
         {usbSupported && (
@@ -912,7 +912,7 @@ export const Settings = () => {
         />
         <SettingRow
           icon={<Gauge size={16} />}
-          label="Custom Fee Rate"
+          label="Custom fee rate"
           description="Default: 100 sat/kb"
           right={
             <Input
@@ -929,7 +929,7 @@ export const Settings = () => {
         />
         <SettingRow
           icon={<Lock size={16} />}
-          label="Auto-Lock (min)"
+          label="Auto-lock (minutes)"
           description="Lock wallet after inactivity"
           right={
             <Input
@@ -957,16 +957,16 @@ export const Settings = () => {
       </Section>
 
       {/* Danger Zone */}
-      <Section title="Danger Zone">
+      <Section title="Wallet access">
         <SettingRow
           icon={<Lock size={16} />}
-          label="Lock Wallet"
+          label="Lock wallet"
           description="Immediately lock the wallet"
           onClick={handleLockWallet}
         />
         <SettingRow
           icon={<LogOut size={16} />}
-          label="Sign Out"
+          label="Sign out"
           description={`Sign out of ${theme.settings.walletName} Wallet completely`}
           onClick={handleSignOutIntent}
           danger
@@ -1075,25 +1075,25 @@ export const Settings = () => {
       exit="exit"
       className="w-full px-4 pb-4"
     >
-      <SubPageHeader title="Manage Accounts" onBack={() => setPage('main')} />
+      <SubPageHeader title="Manage decks" onBack={() => setPage('main')} />
       <motion.div variants={stagger} initial="initial" animate="animate" className="w-full">
         <Section title="Actions">
           <SettingRow
             icon={<Plus size={16} />}
-            label="Create Account"
-            description="Create a new account"
+            label="New deck"
+            description="Create an independent wallet with its own recovery phrase"
             onClick={() => setPage('create-account')}
           />
           <SettingRow
             icon={<Download size={16} />}
-            label="Restore / Import"
-            description="Import or restore an existing account"
+            label="Restore wallet"
+            description="Use an existing recovery phrase, backup or key"
             onClick={() => setPage('restore-account')}
           />
           <SettingRow
             icon={<Pencil size={16} />}
-            label="Edit Account"
-            description="Edit an existing account"
+            label="Edit deck"
+            description="Change a deck name or picture"
             onClick={() => setPage('account-list')}
           />
         </Section>
@@ -1155,7 +1155,7 @@ export const Settings = () => {
       exit="exit"
       className="w-full px-4 pb-4"
     >
-      <SubPageHeader title="Wallet Backup" onBack={() => setPage('main')} />
+      <SubPageHeader title="Back up this wallet" onBack={() => setPage('main')} />
       <motion.div variants={stagger} initial="initial" animate="animate" className="w-full space-y-4">
         {/* Remote Backup — featured card */}
         <motion.div variants={rowVariant}>
@@ -1343,13 +1343,13 @@ export const Settings = () => {
             <Button
               theme={theme}
               type="primary"
-              label={identity.isPublished ? 'Update Profile' : 'Create Identity'}
-              onClick={handleSaveProfile}
+              label={identity.isPublished ? 'Review profile update' : 'Review identity'}
+              onClick={handleSaveProfileIntent}
               loading={identity.loading}
               disabled={avatarUploading}
             />
             <p className="text-[10px] text-center mt-1.5" style={{ color: '#667085' }}>
-              This will broadcast a small transaction
+              Publishing your profile makes it public and costs a network fee.
             </p>
           </motion.div>
 
@@ -1379,7 +1379,7 @@ export const Settings = () => {
       exit="exit"
       className="w-full px-4 pb-4"
     >
-      <SubPageHeader title="Edit Account" onBack={() => setPage('manage-accounts')} />
+      <SubPageHeader title="Edit deck" onBack={() => setPage('manage-accounts')} />
       <motion.div variants={stagger} initial="initial" animate="animate" className="w-full space-y-2">
         {chromeStorageService.getAllAccounts().map((account) => (
           <motion.button
@@ -1417,7 +1417,7 @@ export const Settings = () => {
       className="w-full px-4 pb-4"
     >
       <SubPageHeader
-        title="Edit Account"
+        title="Edit deck"
         onBack={() => {
           setSelectedAccountIdentityAddress(undefined);
           setPage('account-list');
@@ -1530,7 +1530,7 @@ export const Settings = () => {
         ) : (
           <>
             <Section title="Registered keys">
-              {usbSecurity.sticks.map((stick, i) => {
+              {usbSecurity.sticks.map((stick) => {
                 const inserted = presentSticks.includes(stick.id);
                 const unchecked = uncheckedSticks.includes(stick.id);
                 const backup = usbBackupSummary.find((s) => s.stickId === stick.id);

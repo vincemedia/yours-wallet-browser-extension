@@ -1,10 +1,8 @@
 import { useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Send } from 'lucide-react';
-import { Theme } from '../theme.types';
-import { Button } from './Button';
-import { Show } from './Show';
-import { PageLoader } from './PageLoader';
+import { ArrowUpRight, Loader2 } from 'lucide-react';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { useServiceContext } from '../hooks/useServiceContext';
+import type { Theme } from '../theme.types';
 
 export type SendLineItem = {
   address: string;
@@ -23,13 +21,8 @@ export type SendConfirmationProps = {
   onCancel: () => void;
 };
 
-const truncateAddress = (addr: string) => {
-  if (addr.length <= 16) return addr;
-  return `${addr.slice(0, 8)}...${addr.slice(-8)}`;
-};
-
 export const SendConfirmation = (props: SendConfirmationProps) => {
-  const { show, theme, icon, lineItems, total, isProcessing = false, onConfirm, onCancel } = props;
+  const { show, icon, lineItems, total, isProcessing = false, onConfirm, onCancel } = props;
 
   // The closing animation keeps the buttons mounted briefly after a click.
   const settled = useRef(false);
@@ -41,136 +34,95 @@ export const SendConfirmation = (props: SendConfirmationProps) => {
     settled.current = true;
     action();
   };
-  const contrast = theme.color.global.contrast;
-  const gray = theme.color.global.gray;
-  const bg = theme.color.global.walletBackground;
-  const primary = theme.color.component.primaryButtonLeftGradient;
 
+  const { chromeStorageService } = useServiceContext();
+  const { account } = chromeStorageService.getCurrentAccountObject();
+  const cancel = useRef<HTMLButtonElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
   return (
-    <AnimatePresence>
-      {show && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          className="flex items-center justify-center"
-          style={{
-            position: 'absolute',
-            inset: 0,
-            width: '100%',
-            height: '100%',
-            backgroundColor: bg,
-            zIndex: 100,
-          }}
-        >
-          <Show
-            when={isProcessing}
-            whenFalseContent={
-              <motion.div
-                initial={{ scale: 0.95, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ duration: 0.2, ease: 'easeOut' }}
-                className="flex max-h-full flex-col items-center overflow-y-auto text-center px-6 py-4 w-full"
-              >
-                {/* Icon cluster: asset icon ··· → send icon */}
-                <div className="flex items-center gap-3 mb-4">
-                  {icon ? (
-                    <img src={icon} alt="" className="w-10 h-10 rounded-full object-cover" />
-                  ) : (
-                    <div
-                      className="flex items-center justify-center w-10 h-10 rounded-full"
-                      style={{ backgroundColor: `${contrast}12` }}
-                    >
-                      <Send size={18} style={{ color: contrast }} />
-                    </div>
-                  )}
-
-                  {/* Animated dots connecting the icons */}
-                  <div className="flex items-center" style={{ gap: '6px' }}>
-                    {[0, 1, 2].map((i) => (
-                      <motion.div
-                        key={i}
-                        style={{
-                          width: 8,
-                          height: 8,
-                          borderRadius: '50%',
-                          backgroundColor: primary,
-                        }}
-                        animate={{ opacity: [0.4, 1, 0.4], scale: [0.85, 1.15, 0.85] }}
-                        transition={{
-                          duration: 1.4,
-                          repeat: Infinity,
-                          delay: i * 0.25,
-                          ease: 'easeInOut',
-                        }}
-                      />
-                    ))}
-                  </div>
-
-                  <div
-                    className="flex items-center justify-center"
-                    style={{ width: 40, height: 40, borderRadius: '50%', backgroundColor: 'rgba(59,130,246,0.15)' }}
-                  >
-                    <Send size={18} style={{ color: '#3B82F6' }} />
-                  </div>
-                </div>
-
-                {/* Title */}
-                <h2 className="text-xl font-bold mb-4" style={{ color: contrast }}>
-                  Confirm Send
-                </h2>
-
-                {/* Line items */}
-                <div className="w-full shrink-0 mb-4 space-y-3 overflow-y-auto" style={{ maxHeight: '12rem' }}>
-                  {lineItems.map((item, i) => (
-                    <div
-                      key={i}
-                      className="flex justify-between items-center px-3 py-2 rounded-lg text-sm"
-                      style={{ backgroundColor: `${contrast}08` }}
-                    >
-                      <span className="font-mono" style={{ color: gray }}>
-                        {truncateAddress(item.address)}
-                      </span>
-                      <span className="font-semibold" style={{ color: contrast }}>
-                        {item.amount}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Total */}
-                <Show when={!!total}>
-                  <div
-                    className="flex justify-between items-center w-full px-3 py-2 mb-6 rounded-lg text-sm font-bold"
-                    style={{ borderTop: `1px solid ${gray}33` }}
-                  >
-                    <span style={{ color: gray }}>Total</span>
-                    <span style={{ color: contrast }}>{total}</span>
-                  </div>
-                </Show>
-
-                <Show when={!total}>
-                  <div className="mb-6" />
-                </Show>
-
-                {props.notice && <p className="mb-4 text-sm text-amber-300">{props.notice}</p>}
-                {/* Action buttons */}
-                <div className="flex items-center gap-3 w-[87%]">
-                  <div className="flex-1">
-                    <Button theme={theme} type="secondary-outline" label="Cancel" onClick={() => settle(onCancel)} />
-                  </div>
-                  <div className="flex-1">
-                    <Button theme={theme} type="primary" label="Send" onClick={() => settle(onConfirm)} />
-                  </div>
-                </div>
-              </motion.div>
-            }
+    <Dialog
+      open={show}
+      onOpenChange={(open) => {
+        if (!open) settle(onCancel);
+      }}
+    >
+      <DialogContent
+        showCloseButton={false}
+        onOpenAutoFocus={(event) => {
+          opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          event.preventDefault();
+          cancel.current?.focus({ preventScroll: true });
+        }}
+        onCloseAutoFocus={(event) => {
+          if (opener.current?.isConnected) {
+            event.preventDefault();
+            opener.current.focus({ preventScroll: true });
+          }
+        }}
+        onInteractOutside={(event) => event.preventDefault()}
+        onEscapeKeyDown={(event) => {
+          if (isProcessing) event.preventDefault();
+        }}
+        className="max-h-[calc(100dvh-2rem)] w-[calc(100%-1.5rem)] max-w-sm gap-3 overflow-y-auto rounded-[1.6rem] bg-surface p-4"
+      >
+        <div className="flex items-center gap-3">
+          {icon ? (
+            <img src={icon} alt="" className="size-10 rounded-full object-cover" />
+          ) : (
+            <span className="grid size-10 place-items-center rounded-full bg-surface-raised text-brand-ink">
+              <ArrowUpRight />
+            </span>
+          )}
+          <div className="min-w-0">
+            <DialogTitle className="text-xl">Review payment</DialogTitle>
+            <DialogDescription className="break-words text-xs">
+              <strong className="capitalize text-brand-ink">{account?.network}</strong> · {account?.name}
+            </DialogDescription>
+          </div>
+        </div>
+        <div className="min-w-0 rounded-2xl bg-surface-raised p-3">
+          <p className="text-xs text-muted-foreground">{props.notice ? 'Available before fees' : 'Amount to send'}</p>
+          <p className="text-display break-words text-2xl tabular-nums">{total ?? lineItems[0]?.amount}</p>
+          <ol className="mt-2 grid min-w-0 gap-2">
+            {lineItems.map((item, i) => (
+              <li className="min-w-0 border-t border-border pt-2" key={i}>
+                <p className="flex flex-wrap justify-between gap-1 text-xs">
+                  <span className="text-muted-foreground">{lineItems.length > 1 ? 'Recipient ' + (i + 1) : 'To'}</span>
+                  {lineItems.length > 1 && <strong>{item.amount}</strong>}
+                </p>
+                <bdi dir="ltr" className="mt-1 block select-text break-all text-balance font-mono text-[11px] leading-5 min-[360px]:text-xs">
+                  {item.address}
+                </bdi>
+              </li>
+            ))}
+          </ol>
+        </div>
+        {props.notice && (
+          <p role="note" className="rounded-xl bg-amber-400/10 p-3 text-sm text-amber-200">
+            {props.notice}
+          </p>
+        )}
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            ref={cancel}
+            disabled={isProcessing}
+            className="min-h-12 rounded-2xl bg-surface-raised font-semibold"
+            onClick={() => settle(onCancel)}
           >
-            <PageLoader theme={theme} message="Sending..." />
-          </Show>
-        </motion.div>
-      )}
-    </AnimatePresence>
+            Cancel
+          </button>
+          <button
+            type="button"
+            disabled={isProcessing || !account || !lineItems.length}
+            className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-brand font-bold disabled:opacity-50"
+            onClick={() => settle(onConfirm)}
+          >
+            {isProcessing && <Loader2 className="animate-spin" size={16} />}
+            {isProcessing ? 'Sending…' : 'Send'}
+          </button>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 };

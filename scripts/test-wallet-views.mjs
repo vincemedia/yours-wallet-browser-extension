@@ -85,9 +85,9 @@ try {
   await page.goto(url);
   await page.waitForSelector('iframe');
   await page.click('button');
-  await page.waitForFunction(() => document.body.innerText.includes('Create New Wallet'));
+  await page.waitForFunction(() => document.body.innerText.includes('Create a wallet'));
   await page.evaluate(() =>
-    [...document.querySelectorAll('button')].find((b) => b.innerText.includes('Create New Wallet')).click(),
+    [...document.querySelectorAll('button')].find((b) => b.innerText.includes('Create a wallet')).click(),
   );
   await page.waitForSelector('[aria-pressed=true]');
   assert.equal(await page.$eval('[aria-pressed=true]', (b) => b.innerText), 'Mainnet');
@@ -217,6 +217,10 @@ try {
     );
     await button.asElement().click();
   };
+  await wallet.waitForSelector('[aria-label="Next page"]:not(:disabled)', { visible: true });
+  await wallet.evaluate(async () => {
+    await Promise.allSettled(document.getAnimations().filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished));
+  });
   await wallet.click('[aria-label="Next page"]');
   await wallet.waitForFunction(() => !document.body.innerText.includes('Front cover'));
   await wallet.click('section.leather [aria-label="Art 2"]');
@@ -302,13 +306,15 @@ try {
   await wallet.click('[title="Tap to fill max balance"]');
   await tap('Send 1 BSV');
   await wallet.waitForFunction(() => document.body.innerText.includes('MAX cancels'));
-  await tap('Cancel');
-  await wallet.waitForFunction(() => !document.body.innerText.includes('Confirm Send'));
+  await wallet.waitForFunction(() => document.activeElement?.textContent === 'Cancel');
+  assert.equal(await wallet.$eval('[role=dialog] bdi', (el) => el.textContent), valid);
+  await wallet.keyboard.press('Escape');
+  await wallet.waitForSelector('[role=dialog]', { hidden: true });
   const amount = '[placeholder="Enter BSV Amount"]';
   await wallet.$eval(amount, (el) => el.select());
   await wallet.type(amount, '0.25');
   await tap('Send 0.25 BSV');
-  await wallet.waitForFunction(() => document.body.innerText.includes('Confirm Send'));
+  await wallet.waitForFunction(() => document.body.innerText.includes('Review payment'));
   assert.ok(
     await wallet.evaluate(
       () => !document.body.innerText.includes('MAX cancels') && document.body.innerText.includes('0.25 BSV'),
